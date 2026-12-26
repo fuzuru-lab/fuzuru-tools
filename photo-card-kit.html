@@ -1,0 +1,1016 @@
+<!doctype html>
+<!--
+  写真絵カード制作キット v1.0.1
+  実物の写真から絵カードを作って印刷・保存できる単体HTMLツール。
+  外部通信・外部リソースなし。データ（写真含む）は端末内 localStorage のみ。
+  ふずる先生 © 2026
+  教室・家庭で自由に使ってください。再配布や販売はしないでください。
+
+  更新履歴:
+    v1.0.1 (2026-12-26) 著作表示と利用条件を追加。
+      - フッターに「ふずる先生 © 2026」とバージョン・利用条件を表示
+        （利用条件はひらがな／漢字＋ルビ真上の表示切替に対応）
+      - 印刷物の各ページ下の余白（切り取り線の外側）にも著作表示を追加
+    v1.0.0 (2026-12-26) 初版。
+      - 写真アップロード（複数可・縮小圧縮して端末内保存）、切り取り調整（拡大・位置ずらし・ドラッグ）
+      - 名前入力（ひらがな／漢字＋ふりがな、ルビは漢字の真上）、表示モード切替
+      - カテゴリ色6色（ほんわかカード）＋ラベル併用、白黒印刷でも判別可能
+      - 背景色・文字色の選択（プリセット＋カラーピッカー）、印刷にも反映、
+        コントラスト不足の警告、濃い背景のインク注意
+      - 印刷レイアウト A4・1ページ4/6/8/12枚・切り取り線付き
+      - 簡易ロック（4桁・平文保存なし）、全消去、schemaVersion と移行関数
+-->
+<html lang="ja" data-dark="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#1A1A1A">
+<script>/* 起動直後の白い閃光を避けるため、保存済みの色だけ先に読む（全文は読まない） */
+try{var _r=localStorage.getItem("photo-card-kit-v1");
+var _b=_r&&_r.match(/"bg"\s*:\s*"(#[0-9a-fA-F]{6})"/);
+var _f=_r&&_r.match(/"fg"\s*:\s*"(#[0-9a-fA-F]{6})"/);
+var _h=document.documentElement;
+_h.style.setProperty("--bg",_b?_b[1]:"#1A1A1A");
+_h.style.setProperty("--ink",_f?_f[1]:"#E8E2D6");
+_h.style.background=_b?_b[1]:"#1A1A1A";
+}catch(e){}</script>
+<link rel="icon" href="data:,">
+<title>写真絵カード制作キット</title>
+<style>
+  /* ============================================================
+     共通デザイン「ほんわかカード」（視覚スケジュール作成ツールと共通）
+     カテゴリ色（意味で割り当て）:
+       あお=べんきょう / みどり=からだ・つくる / オレンジ=いちにちのながれ
+       ピンク=たのしみ・せいかつ / むらさき=じぶんのカード / きいろ=いま・たいせつ
+     既定はまぶしさ抑えたダークグレー（背景 #1A1A1A / 面 #222222 /
+     文字は真っ白を避けた #E8E2D6）。背景色・文字色はユーザーが選べる。
+     ダーク背景ではカテゴリ色の彩度・明度を落とし、色＋ラベル併用で
+     白黒印刷でも判別できるようにする。
+     ============================================================ */
+  :root{
+    --bg:#1A1A1A;
+    --ink:#E8E2D6;
+    --surface:color-mix(in srgb, var(--bg) 90%, var(--ink));
+    --surface-2:color-mix(in srgb, var(--bg) 82%, var(--ink));
+    --ink-soft:color-mix(in srgb, var(--ink) 72%, var(--bg));
+    --line:color-mix(in srgb, var(--bg) 68%, var(--ink));
+    --shadow:0 3px 0 rgba(0,0,0,.30), 0 10px 24px rgba(0,0,0,.28);
+    --radius:18px;
+    /* カテゴリ色：明るい背景用 */
+    --cat-blue-bg:#E3F0FA;   --cat-blue-ink:#2F6FA3;
+    --cat-green-bg:#E4F2DF;  --cat-green-ink:#3E7D33;
+    --cat-orange-bg:#FDEBD7; --cat-orange-ink:#C96A1B;
+    --cat-pink-bg:#FBE3EC;   --cat-pink-ink:#B84A72;
+    --cat-purple-bg:#EAE6F7; --cat-purple-ink:#6553A3;
+    --cat-yellow-bg:#FBF3D3; --cat-yellow-ink:#9A7B14;
+  }
+  /* ダーク背景用：彩度・明度を落としたカテゴリ色 */
+  html[data-dark="1"]{
+    --cat-blue-bg:#1E3448;   --cat-blue-ink:#8FC3EA;
+    --cat-green-bg:#243A22;  --cat-green-ink:#9BD18F;
+    --cat-orange-bg:#3D2C1A; --cat-orange-ink:#F0B27A;
+    --cat-pink-bg:#3D2430;   --cat-pink-ink:#F0A3BE;
+    --cat-purple-bg:#2E2A45; --cat-purple-ink:#B7AEE8;
+    --cat-yellow-bg:#3A341C; --cat-yellow-ink:#E8CE7A;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{background:#1A1A1A}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;
+    line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),16px);
+  }
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button:focus-visible,input:focus-visible,select:focus-visible{
+    outline:3px solid var(--cat-blue-ink);outline-offset:2px}
+  /* ルビは漢字の真上 */
+  ruby{ruby-align:center;ruby-position:over}
+  ruby rt{font-size:.42em;color:var(--ink-soft);font-weight:700;letter-spacing:.06em}
+
+  .toolbar{
+    position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;
+    align-items:center;gap:10px 14px;padding:12px 16px;
+    background:color-mix(in srgb, var(--bg) 94%, transparent);
+    border-bottom:3px solid var(--cat-yellow-bg);box-shadow:0 2px 0 var(--line);
+  }
+  .toolbar h1{font-size:1.15rem;margin:0;display:flex;align-items:center;gap:8px}
+  .version{font-size:.72rem;color:var(--ink-soft);font-weight:700}
+  .toolbar .spacer{flex:1}
+  .btn{
+    border:2.5px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:999px;padding:8px 16px;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.18);
+  }
+  .btn:active{transform:translateY(2px);box-shadow:none}
+  .btn.primary{background:var(--cat-orange-bg);border-color:var(--cat-orange-ink);color:var(--cat-orange-ink)}
+  .btn.blue{background:var(--cat-blue-bg);border-color:var(--cat-blue-ink);color:var(--cat-blue-ink)}
+  .btn.danger{background:var(--cat-pink-bg);border-color:var(--cat-pink-ink);color:var(--cat-pink-ink)}
+  .btn.small{padding:4px 12px;font-size:.85rem}
+  .segmented{display:inline-flex;background:var(--surface);border:2.5px solid var(--cat-blue-ink);border-radius:999px;overflow:hidden}
+  .segmented button{border:0;background:transparent;padding:8px 16px;font-weight:700;color:var(--ink-soft)}
+  .segmented button[aria-pressed="true"]{background:var(--cat-blue-bg);color:var(--cat-blue-ink)}
+
+  main{max-width:1100px;margin:0 auto;padding:16px}
+  .panel{
+    background:var(--surface);border:2.5px solid var(--line);border-radius:var(--radius);
+    padding:16px 18px;margin-bottom:16px;box-shadow:var(--shadow);scroll-margin-top:88px;
+  }
+  .panel h2{margin:0 0 10px;font-size:1rem;display:flex;gap:8px;align-items:center}
+  .hint{color:var(--ink-soft);font-size:.88rem;margin:6px 0 0}
+  .warn{
+    background:var(--cat-yellow-bg);color:var(--cat-yellow-ink);
+    border:2px solid var(--cat-yellow-ink);border-radius:12px;
+    padding:8px 12px;font-weight:700;margin-top:10px;font-size:.9rem;
+  }
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  label.field{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.88rem}
+  label.field input[type="text"],label.field input[type="password"]{
+    background:var(--bg);border:2.5px solid var(--line);border-radius:12px;
+    padding:9px 12px;color:var(--ink);min-width:0;width:100%;
+  }
+  select{background:var(--bg);border:2.5px solid var(--line);border-radius:12px;padding:8px 10px;color:var(--ink);font-weight:700}
+  input[type="color"]{width:52px;height:40px;border:2.5px solid var(--line);border-radius:12px;background:var(--surface);padding:2px;cursor:pointer}
+  input[type="range"]{accent-color:var(--cat-orange-ink);width:100%}
+
+  .preset-btn{
+    border:2.5px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:700;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .preset-btn .swatch{width:22px;height:22px;border-radius:7px;border:2px solid rgba(128,128,128,.5);display:inline-block}
+  .preset-btn[aria-pressed="true"]{border-color:var(--cat-orange-ink);outline:2px solid var(--cat-orange-ink)}
+
+  /* ---------- カード一覧 ---------- */
+  #cardGrid{
+    display:grid;gap:16px;
+    grid-template-columns:repeat(auto-fill,minmax(170px,1fr));
+  }
+  .card{
+    background:var(--surface);border:3px solid var(--line);border-radius:20px;
+    padding:10px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;
+  }
+  .card .photo{
+    position:relative;aspect-ratio:1/1;border-radius:14px;overflow:hidden;
+    background:var(--surface-2);display:flex;align-items:center;justify-content:center;
+  }
+  .card .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .card .photo .emoji{font-size:4.2rem;line-height:1}
+  .cat-pill{
+    align-self:flex-start;display:inline-flex;align-items:center;gap:5px;
+    border-radius:999px;padding:2px 11px;font-size:.78rem;font-weight:800;border:2px solid;
+  }
+  .cat-blue{background:var(--cat-blue-bg);color:var(--cat-blue-ink);border-color:var(--cat-blue-ink)}
+  .cat-green{background:var(--cat-green-bg);color:var(--cat-green-ink);border-color:var(--cat-green-ink)}
+  .cat-orange{background:var(--cat-orange-bg);color:var(--cat-orange-ink);border-color:var(--cat-orange-ink)}
+  .cat-pink{background:var(--cat-pink-bg);color:var(--cat-pink-ink);border-color:var(--cat-pink-ink)}
+  .cat-purple{background:var(--cat-purple-bg);color:var(--cat-purple-ink);border-color:var(--cat-purple-ink)}
+  .cat-yellow{background:var(--cat-yellow-bg);color:var(--cat-yellow-ink);border-color:var(--cat-yellow-ink)}
+  .card .name{
+    text-align:center;font-size:1.45rem;font-weight:800;min-height:1.7em;
+    display:flex;align-items:center;justify-content:center;line-height:1.5;
+    word-break:break-all;
+  }
+  body[data-text="kanji"] .card .name{line-height:1.75}
+  .card .name .empty{color:var(--ink-soft);font-size:.95rem;font-weight:700}
+  .card .sample-badge{font-size:.72rem;color:var(--ink-soft);font-weight:700;text-align:center}
+  .card .actions{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+  .icon-btn{
+    border:2px solid var(--line);background:var(--bg);color:var(--ink);
+    border-radius:10px;padding:4px 10px;font-weight:700;font-size:.85rem;
+  }
+
+  /* ---------- 編集パネル ---------- */
+  #editor{border-color:var(--cat-purple-ink)}
+  .editor-grid{display:grid;grid-template-columns:230px 1fr;gap:18px}
+  @media (max-width:640px){.editor-grid{grid-template-columns:1fr}}
+  #cropPreview{
+    position:relative;aspect-ratio:1/1;border-radius:16px;overflow:hidden;
+    background:var(--surface-2);border:3px dashed var(--line);
+    display:flex;align-items:center;justify-content:center;touch-action:none;
+  }
+  #cropPreview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+  #cropPreview .emoji{font-size:5rem}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:640px){.form-grid{grid-template-columns:1fr}}
+  .cat-choices{display:flex;flex-wrap:wrap;gap:8px}
+  .cat-choices label{cursor:pointer}
+  .cat-choices input{position:absolute;opacity:0;width:1px;height:1px}
+  .cat-choices .cat-pill{font-size:.88rem;padding:6px 14px}
+  .cat-choices input:checked + .cat-pill{outline:3px solid currentColor;outline-offset:2px}
+  .cat-choices input:focus-visible + .cat-pill{outline:3px solid var(--cat-blue-ink);outline-offset:2px}
+  .slider-row{display:grid;grid-template-columns:5.5em 1fr;align-items:center;gap:10px;font-weight:700;font-size:.88rem;margin-top:6px}
+
+  /* ---------- ロック画面・ダイアログ ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+    background:var(--bg);padding:20px;
+  }
+  .overlay .box{
+    background:var(--surface);border:3px solid var(--line);border-radius:22px;
+    padding:26px;max-width:380px;width:100%;text-align:center;box-shadow:var(--shadow);
+  }
+  .overlay .box .big{font-size:2.6rem}
+  .pin-input{
+    font-size:1.8rem;letter-spacing:.5em;text-align:center;width:100%;
+    background:var(--bg);border:2.5px solid var(--line);border-radius:14px;
+    padding:10px;color:var(--ink);margin:12px 0;
+  }
+  .overlay .box .row{justify-content:center;margin-top:12px}
+  #toast{
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;
+    background:var(--surface-2);color:var(--ink);border:2.5px solid var(--line);
+    border-radius:999px;padding:10px 22px;font-weight:700;box-shadow:var(--shadow);
+    max-width:92vw;text-align:center;
+  }
+  footer{max-width:1100px;margin:0 auto;padding:4px 16px 24px;color:var(--ink-soft);font-size:.85rem}
+  footer .terms{margin:10px 0 4px;font-weight:700;line-height:2;font-size:.95rem}
+  footer .terms ruby rt{font-size:.52em}
+  footer .copyright{margin:2px 0 0;font-size:.78rem}
+  details{margin-top:8px}
+  summary{cursor:pointer;font-weight:700}
+
+  /* ---------- 印刷 ---------- */
+  #printArea{display:none}
+  @media print{
+    @page{size:A4 portrait;margin:10mm}
+    body{background:#fff;padding:0}
+    body > *:not(#printArea){display:none !important}
+    #printArea{display:block}
+    .print-page{
+      display:flex;flex-direction:column;height:277mm;page-break-after:always;
+    }
+    .print-page:last-child{page-break-after:auto}
+    .print-grid{display:grid;gap:6mm;flex:1;min-height:0}
+    .print-footer{
+      flex:none;padding-top:2.5mm;text-align:right;
+      font-size:7.5pt;line-height:1.4;color:#666;
+    }
+    .print-card{
+      border:1.5px dashed #888;border-radius:5mm;padding:4mm;
+      display:flex;flex-direction:column;align-items:center;gap:2.5mm;
+      print-color-adjust:exact;-webkit-print-color-adjust:exact;
+      overflow:hidden;
+    }
+    .print-card .cat-pill{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+    .print-card .photo{
+      position:relative;width:100%;flex:1;min-height:0;border-radius:4mm;overflow:hidden;
+      display:flex;align-items:center;justify-content:center;
+      print-color-adjust:exact;-webkit-print-color-adjust:exact;
+    }
+    .print-card .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .print-card .photo .emoji{font-size:26mm;line-height:1}
+    .print-card .name{
+      font-weight:800;text-align:center;line-height:1.5;word-break:break-all;
+    }
+    .print-card .name ruby rt{color:inherit;opacity:.75}
+  }
+</style>
+</head>
+<body data-text="hiragana">
+<header class="toolbar">
+  <h1>🖼️ 写真絵カード制作キット</h1>
+  <div class="segmented" role="group" aria-label="文字の表示">
+    <button type="button" id="modeHiragana" aria-pressed="true">ひらがな</button>
+    <button type="button" id="modeKanji" aria-pressed="false">漢字（ルビ）</button>
+  </div>
+  <span class="spacer"></span>
+  <button type="button" class="btn small" id="lockBtn">🔒 ロックを設定</button>
+  <button type="button" class="btn small danger" id="wipeBtn">🗑️ 全消去</button>
+</header>
+
+<main id="appMain">
+  <section class="panel" aria-labelledby="addHeading">
+    <h2 id="addHeading">📷 カードをつくる</h2>
+    <div class="row">
+      <button type="button" class="btn primary" id="addPhotoBtn">📷 写真をえらぶ（複数OK）</button>
+      <input type="file" id="fileInput" accept="image/*" multiple hidden>
+      <button type="button" class="btn blue" id="addNoPhotoBtn">😀 写真なしカードを追加</button>
+    </div>
+    <p class="hint">実物の写真（トイレ・給食・教室など）からカードを作れます。写真は小さく圧縮して、この端末の中だけに保存します。外には送信されません。カードの「✏️ 編集」で名前・色・切り取りを調整できます。</p>
+  </section>
+
+  <section class="panel" id="editor" hidden aria-labelledby="editorHeading">
+    <h2 id="editorHeading">✏️ カードを編集</h2>
+    <div class="editor-grid">
+      <div>
+        <div id="cropPreview" aria-label="切り取りプレビュー（ドラッグで位置調整）"></div>
+        <div class="slider-row"><span>🔍 拡大</span><input type="range" id="cropScale" min="1" max="3" step="0.01" value="1"></div>
+        <div class="slider-row"><span>↔️ よこ</span><input type="range" id="cropX" min="-40" max="40" step="0.5" value="0"></div>
+        <div class="slider-row"><span>↕️ たて</span><input type="range" id="cropY" min="-40" max="40" step="0.5" value="0"></div>
+        <div class="row" style="margin-top:10px">
+          <button type="button" class="btn small blue" id="edPhotoBtn">📷 写真をかえる</button>
+          <input type="file" id="edPhotoInput" accept="image/*" hidden>
+          <button type="button" class="btn small" id="edRemovePhotoBtn">写真を消す</button>
+          <button type="button" class="btn small" id="cropResetBtn">切り取りリセット</button>
+        </div>
+        <p class="hint">プレビューをドラッグしても位置を動かせます。</p>
+      </div>
+      <div>
+        <div class="form-grid">
+          <label class="field">ひらがなの名前
+            <input type="text" id="edHiragana" placeholder="例：てあらい" autocomplete="off">
+          </label>
+          <label class="field">漢字の名前
+            <input type="text" id="edKanji" placeholder="例：手洗い" autocomplete="off">
+          </label>
+          <label class="field">ふりがな（漢字の真上に出ます）
+            <input type="text" id="edFurigana" placeholder="例：てあらい" autocomplete="off">
+          </label>
+          <label class="field">絵文字（写真がないとき）
+            <input type="text" id="edEmoji" placeholder="例：🧼" maxlength="8" autocomplete="off">
+          </label>
+        </div>
+        <p class="hint" style="margin:14px 0 6px;font-weight:700">カテゴリの色（色＋ラベルで、白黒印刷でも分かります）</p>
+        <div class="cat-choices" id="catChoices"></div>
+        <div class="row" style="margin-top:16px">
+          <button type="button" class="btn primary" id="closeEditorBtn">✅ できた（閉じる）</button>
+          <button type="button" class="btn danger" id="deleteCardBtn">🗑️ このカードを削除</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="listHeading">
+    <h2 id="listHeading">🃏 カード一覧 <span class="version" id="cardCount"></span></h2>
+    <div id="cardGrid"></div>
+    <p class="hint" id="emptyHint" hidden>カードがありません。「写真をえらぶ」から作ってみましょう。</p>
+    <p class="hint">◀ ▶ で順番を変えられます。絵と文字は1対1で、全体が見える並びです。</p>
+  </section>
+
+  <section class="panel" aria-labelledby="colorHeading">
+    <h2 id="colorHeading">🎨 背景色・文字色</h2>
+    <div class="row" id="presetRow"></div>
+    <div class="row" style="margin-top:14px">
+      <label class="field">背景色<input type="color" id="bgPicker" value="#1a1a1a"></label>
+      <label class="field">文字色<input type="color" id="fgPicker" value="#e8e2d6"></label>
+      <span class="hint" id="contrastInfo"></span>
+    </div>
+    <div class="warn" id="contrastWarn" hidden>⚠️ 背景色と文字色が近くて、文字が読みにくいかもしれません（コントラスト比 4.5:1 未満）。文字色を変えるのがおすすめです。</div>
+    <div class="warn" id="inkWarn" hidden>🖨️ 濃い背景色で印刷するとインクをたくさん使います。印刷のときだけ明るい色（クリーム・白など）に変えるのもおすすめです。</div>
+    <p class="hint">選んだ色は画面にも印刷にも反映されます。既定は、まぶしさを抑えたダークグレーです。</p>
+  </section>
+
+  <section class="panel" aria-labelledby="printHeading">
+    <h2 id="printHeading">🖨️ 印刷</h2>
+    <div class="row">
+      <label class="field">A4 1ページの枚数
+        <select id="printPerPage">
+          <option value="4">4枚（2×2・大きめ）</option>
+          <option value="6">6枚（2×3）</option>
+          <option value="8" selected>8枚（2×4）</option>
+          <option value="12">12枚（3×4・小さめ）</option>
+        </select>
+      </label>
+      <button type="button" class="btn primary" id="printBtn">🖨️ 印刷する</button>
+    </div>
+    <p class="hint">切り取り線（点線）付きで印刷されます。印刷ダイアログで「背景のグラフィック」をオンにすると、選んだ背景色・カテゴリ色がそのまま出ます。</p>
+  </section>
+</main>
+
+<footer>
+  <p>データ（写真・名前・色の設定）はこの端末の中（localStorage）だけに保存され、外に送信されません。共有パソコンでは「🔒 ロックを設定」と「🗑️ 全消去」を使ってください。</p>
+  <p class="terms" id="termsText">きょうしつ・かていで じゆうに つかってください。さいはいふや はんばいは しないでください。</p>
+  <p class="copyright">ふずる先生 © 2026 ・ v1.0.1</p>
+  <details>
+    <summary>更新履歴</summary>
+    <p>v1.0.1（2026-12-26）著作表示と利用条件を追加：フッターに「ふずる先生 © 2026」とバージョン・利用条件（ひらがな／漢字＋ルビ真上の切替対応）、印刷物の各ページ下の余白にも著作表示。</p>
+    <p>v1.0.0（2026-12-26）初版：写真アップロードと切り取り調整、ひらがな／漢字（ルビ真上）切替、カテゴリ色6色、背景色・文字色の選択と印刷反映、A4印刷（4/6/8/12枚・切り取り線）、簡易ロック、全消去。</p>
+  </details>
+</footer>
+
+<div class="overlay" id="lockOverlay" hidden>
+  <div class="box" role="dialog" aria-labelledby="lockTitle">
+    <div class="big">🔒</div>
+    <h2 id="lockTitle">ロックされています</h2>
+    <p class="hint">4桁の暗証番号を入れてください。</p>
+    <input class="pin-input" type="password" id="pinInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="暗証番号">
+    <div class="row">
+      <button type="button" class="btn primary" id="unlockBtn">開く</button>
+    </div>
+    <div class="row">
+      <button type="button" class="btn small danger" id="forgotBtn">暗証番号を忘れた（全部消して初期化）</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="pinDialog" hidden>
+  <div class="box" role="dialog" aria-labelledby="pinDialogTitle">
+    <div class="big">🔑</div>
+    <h2 id="pinDialogTitle">ロックを設定</h2>
+    <p class="hint" id="pinDialogHint">4桁の暗証番号を決めてください。番号そのものは保存されません。</p>
+    <input class="pin-input" type="password" id="pinNew1" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="新しい暗証番号">
+    <input class="pin-input" type="password" id="pinNew2" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="暗証番号の確認">
+    <div class="row">
+      <button type="button" class="btn primary" id="pinSaveBtn">設定する</button>
+      <button type="button" class="btn" id="pinCancelBtn">やめる</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" hidden role="status"></div>
+<div id="printArea" aria-hidden="true"></div>
+<script>
+"use strict";
+/* ================= 写真絵カード制作キット v1.0.1 ================= */
+var VERSION = "1.0.1";
+var COPYRIGHT = "ふずる先生 © 2026";
+/* 利用条件。漢字版のルビは漢字の真上（ruby-position:over）。 */
+var TERMS_HTML = {
+  hiragana: "きょうしつ・かていで じゆうに つかってください。さいはいふや はんばいは しないでください。",
+  kanji: "<ruby>教室<rt>きょうしつ</rt></ruby>・<ruby>家庭<rt>かてい</rt></ruby>で" +
+    "<ruby>自由<rt>じゆう</rt></ruby>に<ruby>使<rt>つか</rt></ruby>ってください。" +
+    "<ruby>再配布<rt>さいはいふ</rt></ruby>や<ruby>販売<rt>はんばい</rt></ruby>はしないでください。"
+};
+var STORAGE_KEY = "photo-card-kit-v1";
+var SCHEMA_VERSION = 1;
+
+var CATEGORIES = [
+  { id:"blue",   icon:"📘", label:"べんきょう" },
+  { id:"green",  icon:"🌱", label:"からだ・つくる" },
+  { id:"orange", icon:"🕐", label:"いちにちのながれ" },
+  { id:"pink",   icon:"🎵", label:"たのしみ・せいかつ" },
+  { id:"purple", icon:"⭐", label:"じぶんのカード" },
+  { id:"yellow", icon:"📌", label:"いま・たいせつ" }
+];
+var PRESETS = [
+  { name:"ダークグレー（既定）", bg:"#1A1A1A", fg:"#E8E2D6" },
+  { name:"クリーム",             bg:"#FFF9EE", fg:"#333333" },
+  { name:"白",                   bg:"#FFFFFF", fg:"#222222" },
+  { name:"やさしい青",           bg:"#E3F0FA", fg:"#1F3A4D" },
+  { name:"やさしい緑",           bg:"#E4F2DF", fg:"#243A22" },
+  { name:"こくばん",             bg:"#22392E", fg:"#F2EED8" }
+];
+var PRINT_LAYOUTS = { "4":[2,2], "6":[2,3], "8":[2,4], "12":[3,4] };
+
+function uid(){ return "c" + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function sampleCards(){
+  return [
+    { id:uid(), hiragana:"あさごはん", kanji:"朝ご飯", furigana:"あさごはん", emoji:"🍚", category:"orange", photo:null, crop:{scale:1,x:0,y:0}, sample:true },
+    { id:uid(), hiragana:"てあらい",   kanji:"手洗い", furigana:"てあらい",   emoji:"🧼", category:"blue",   photo:null, crop:{scale:1,x:0,y:0}, sample:true },
+    { id:uid(), hiragana:"といれ",     kanji:"",       furigana:"",           emoji:"🚻", category:"pink",   photo:null, crop:{scale:1,x:0,y:0}, sample:true },
+    { id:uid(), hiragana:"ほん",       kanji:"本",     furigana:"ほん",       emoji:"📖", category:"purple", photo:null, crop:{scale:1,x:0,y:0}, sample:true },
+    { id:uid(), hiragana:"そと",       kanji:"外",     furigana:"そと",       emoji:"🌳", category:"green",  photo:null, crop:{scale:1,x:0,y:0}, sample:true }
+  ];
+}
+function defaultState(){
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    settings: { bg:"#1A1A1A", fg:"#E8E2D6", textMode:"hiragana", printPerPage:8 },
+    cards: sampleCards(),
+    lock: null
+  };
+}
+/* 保存データの移行。古い形（schemaVersion なし = v0）や欠けた項目を補う。 */
+function migrate(raw){
+  if (!raw || typeof raw !== "object") return defaultState();
+  var s = defaultState();
+  if (raw.settings && typeof raw.settings === "object"){
+    if (/^#[0-9a-fA-F]{6}$/.test(raw.settings.bg||"")) s.settings.bg = raw.settings.bg;
+    if (/^#[0-9a-fA-F]{6}$/.test(raw.settings.fg||"")) s.settings.fg = raw.settings.fg;
+    if (raw.settings.textMode === "kanji" || raw.settings.textMode === "hiragana")
+      s.settings.textMode = raw.settings.textMode;
+    if (PRINT_LAYOUTS[String(raw.settings.printPerPage)])
+      s.settings.printPerPage = Number(raw.settings.printPerPage);
+  }
+  if (Array.isArray(raw.cards)){
+    s.cards = raw.cards.map(function(c){
+      c = (c && typeof c === "object") ? c : {};
+      var crop = (c.crop && typeof c.crop === "object") ? c.crop : {};
+      return {
+        id: typeof c.id === "string" && c.id ? c.id : uid(),
+        /* v0 は name 1項目だった */
+        hiragana: String(c.hiragana != null ? c.hiragana : (c.name || "")),
+        kanji: String(c.kanji || ""),
+        furigana: String(c.furigana || ""),
+        emoji: String(c.emoji || "🖼️"),
+        category: CATEGORIES.some(function(k){return k.id===c.category;}) ? c.category : "purple",
+        photo: (typeof c.photo === "string" && c.photo.indexOf("data:image/") === 0) ? c.photo : null,
+        crop: {
+          scale: Math.min(3, Math.max(1, Number(crop.scale) || 1)),
+          x: Math.min(40, Math.max(-40, Number(crop.x) || 0)),
+          y: Math.min(40, Math.max(-40, Number(crop.y) || 0))
+        },
+        sample: !!c.sample
+      };
+    });
+  }
+  if (raw.lock && typeof raw.lock.salt === "string" && typeof raw.lock.hash === "string")
+    s.lock = { salt: raw.lock.salt, hash: raw.lock.hash };
+  s.schemaVersion = SCHEMA_VERSION;
+  return s;
+}
+function loadState(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    return migrate(JSON.parse(raw));
+  }catch(e){ return defaultState(); }
+}
+
+var state = loadState();
+var locked = !!state.lock;
+var editingId = null;
+
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(ch){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+  });
+}
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.hidden = true; }, 3400);
+}
+
+/* 保存。容量超過などで失敗したら false（呼び出し側で変更を戻す）。 */
+function save(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
+  }catch(e){ return false; }
+}
+/* 変更を適用して保存。失敗したら元に戻して知らせる。 */
+function commit(mutator, failMsg){
+  var snapshot = JSON.stringify(state);
+  mutator(state);
+  if (!save()){
+    state = migrate(JSON.parse(snapshot));
+    render();
+    toast(failMsg || "保存できませんでした（端末の空き容量がいっぱいかもしれません）。変更を戻しました。");
+    return false;
+  }
+  return true;
+}
+
+/* ---------- 色 ---------- */
+function hexToRgb(hex){
+  var m = /^#?([0-9a-fA-F]{6})$/.exec(hex || "");
+  if (!m) return null;
+  var n = parseInt(m[1], 16);
+  return { r:(n>>16)&255, g:(n>>8)&255, b:n&255 };
+}
+function luminance(hex){
+  var c = hexToRgb(hex); if (!c) return 0;
+  function f(v){ v /= 255; return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); }
+  return 0.2126*f(c.r) + 0.7152*f(c.g) + 0.0722*f(c.b);
+}
+function contrastRatio(a, b){
+  var la = luminance(a), lb = luminance(b);
+  var hi = Math.max(la, lb), lo = Math.min(la, lb);
+  return (hi + 0.05) / (lo + 0.05);
+}
+function applyColors(){
+  var bg = state.settings.bg, fg = state.settings.fg;
+  var root = document.documentElement;
+  root.style.setProperty("--bg", bg);
+  root.style.setProperty("--ink", fg);
+  root.style.background = bg;
+  root.dataset.dark = luminance(bg) < 0.18 ? "1" : "0";
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", bg);
+  $("bgPicker").value = bg;
+  $("fgPicker").value = fg;
+  var ratio = contrastRatio(bg, fg);
+  $("contrastInfo").textContent = "コントラスト比 " + ratio.toFixed(1) + " : 1";
+  $("contrastWarn").hidden = ratio >= 4.5;
+  $("inkWarn").hidden = luminance(bg) >= 0.08;
+  Array.prototype.forEach.call(document.querySelectorAll(".preset-btn"), function(btn){
+    btn.setAttribute("aria-pressed",
+      String(btn.dataset.bg.toLowerCase() === bg.toLowerCase() &&
+             btn.dataset.fg.toLowerCase() === fg.toLowerCase()));
+  });
+}
+function setColors(bg, fg){
+  commit(function(s){ s.settings.bg = bg; s.settings.fg = fg; });
+  applyColors();
+}
+
+/* ---------- カード表示 ---------- */
+function categoryOf(card){
+  return CATEGORIES.filter(function(k){ return k.id === card.category; })[0] || CATEGORIES[4];
+}
+function nameHTML(card){
+  if (state.settings.textMode === "kanji" && card.kanji){
+    if (card.furigana)
+      return "<ruby>" + esc(card.kanji) + "<rt>" + esc(card.furigana) + "</rt></ruby>";
+    return esc(card.kanji);
+  }
+  var name = card.hiragana || card.kanji;
+  if (!name) return '<span class="empty">名前を入れてね</span>';
+  return esc(name);
+}
+function photoHTML(card){
+  if (card.photo){
+    var c = card.crop || {scale:1,x:0,y:0};
+    return '<img alt="" decoding="async" loading="lazy" src="' + card.photo + '" style="transform:scale(' +
+      c.scale + ") translate(" + c.x + "%," + c.y + '%)">';
+  }
+  return '<span class="emoji" aria-hidden="true">' + esc(card.emoji || "🖼️") + "</span>";
+}
+function render(){
+  document.body.dataset.text = state.settings.textMode;
+  $("termsText").innerHTML = TERMS_HTML[state.settings.textMode] || TERMS_HTML.hiragana;
+  $("modeHiragana").setAttribute("aria-pressed", String(state.settings.textMode === "hiragana"));
+  $("modeKanji").setAttribute("aria-pressed", String(state.settings.textMode === "kanji"));
+  $("printPerPage").value = String(state.settings.printPerPage);
+  $("lockBtn").textContent = state.lock ? "🔓 ロックを解除・変更" : "🔒 ロックを設定";
+  $("lockOverlay").hidden = !locked;
+
+  var grid = $("cardGrid");
+  grid.innerHTML = "";
+  $("cardCount").textContent = locked ? "" : "（" + state.cards.length + "枚）";
+  $("emptyHint").hidden = locked || state.cards.length > 0;
+  if (locked){ $("editor").hidden = true; return; }
+
+  state.cards.forEach(function(card, i){
+    var cat = categoryOf(card);
+    var el = document.createElement("article");
+    el.className = "card";
+    el.dataset.id = card.id;
+    el.innerHTML =
+      '<span class="cat-pill cat-' + cat.id + '">' + cat.icon + " " + esc(cat.label) + "</span>" +
+      '<div class="photo">' + photoHTML(card) + "</div>" +
+      '<div class="name">' + nameHTML(card) + "</div>" +
+      (card.sample ? '<div class="sample-badge">見本カード（削除できます）</div>' : "") +
+      '<div class="actions">' +
+        '<button type="button" class="icon-btn" data-act="edit">✏️ 編集</button>' +
+        '<button type="button" class="icon-btn" data-act="left" aria-label="前へ"' + (i===0?" disabled":"") + ">◀</button>" +
+        '<button type="button" class="icon-btn" data-act="right" aria-label="後ろへ"' + (i===state.cards.length-1?" disabled":"") + ">▶</button>" +
+        '<button type="button" class="icon-btn" data-act="delete" aria-label="削除">🗑️</button>' +
+      "</div>";
+    el.querySelector('[data-act="edit"]').addEventListener("click", function(){ openEditor(card.id); });
+    el.querySelector('[data-act="left"]').addEventListener("click", function(){ moveCard(card.id, -1); });
+    el.querySelector('[data-act="right"]').addEventListener("click", function(){ moveCard(card.id, 1); });
+    el.querySelector('[data-act="delete"]').addEventListener("click", function(){ deleteCard(card.id); });
+    grid.appendChild(el);
+  });
+  if (editingId) refreshEditorPreview();
+}
+function findCard(id){ return state.cards.filter(function(c){ return c.id === id; })[0] || null; }
+function moveCard(id, dir){
+  commit(function(s){
+    var i = s.cards.findIndex(function(c){ return c.id === id; });
+    var j = i + dir;
+    if (i < 0 || j < 0 || j >= s.cards.length) return;
+    var tmp = s.cards[i]; s.cards[i] = s.cards[j]; s.cards[j] = tmp;
+  });
+  render();
+}
+function deleteCard(id){
+  var card = findCard(id);
+  if (!card) return;
+  if (!confirm("「" + (card.hiragana || card.kanji || "名前なし") + "」のカードを削除しますか？")) return;
+  commit(function(s){ s.cards = s.cards.filter(function(c){ return c.id !== id; }); });
+  if (editingId === id){ editingId = null; $("editor").hidden = true; }
+  render();
+  toast("カードを削除しました。");
+}
+
+/* ---------- 編集 ---------- */
+function openEditor(id){
+  var card = findCard(id);
+  if (!card) return;
+  editingId = id;
+  $("editor").hidden = false;
+  $("edHiragana").value = card.hiragana;
+  $("edKanji").value = card.kanji;
+  $("edFurigana").value = card.furigana;
+  $("edEmoji").value = card.emoji;
+  $("cropScale").value = card.crop.scale;
+  $("cropX").value = card.crop.x;
+  $("cropY").value = card.crop.y;
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="edCat"]'), function(r){
+    r.checked = r.value === card.category;
+  });
+  refreshEditorPreview();
+  $("editor").scrollIntoView({ behavior:"smooth", block:"start" });
+}
+function refreshEditorPreview(){
+  var card = findCard(editingId);
+  if (!card) return;
+  $("cropPreview").innerHTML = photoHTML(card);
+}
+function updateEditing(patch){
+  if (!editingId) return;
+  var ok = commit(function(s){
+    var card = s.cards.filter(function(c){ return c.id === editingId; })[0];
+    if (card) patch(card);
+  });
+  if (ok) render();
+}
+function bindEditor(){
+  var fields = [["edHiragana","hiragana"],["edKanji","kanji"],["edFurigana","furigana"],["edEmoji","emoji"]];
+  fields.forEach(function(pair){
+    $(pair[0]).addEventListener("input", function(){
+      var v = this.value;
+      updateEditing(function(card){ card[pair[1]] = v; card.sample = false; });
+    });
+  });
+  [["cropScale","scale"],["cropX","x"],["cropY","y"]].forEach(function(pair){
+    $(pair[0]).addEventListener("input", function(){
+      var v = Number(this.value);
+      updateEditing(function(card){ card.crop[pair[1]] = v; });
+    });
+  });
+  $("catChoices").addEventListener("change", function(e){
+    if (e.target.name !== "edCat") return;
+    var v = e.target.value;
+    updateEditing(function(card){ card.category = v; });
+  });
+  $("cropResetBtn").addEventListener("click", function(){
+    updateEditing(function(card){ card.crop = {scale:1,x:0,y:0}; });
+    $("cropScale").value = 1; $("cropX").value = 0; $("cropY").value = 0;
+  });
+  $("edRemovePhotoBtn").addEventListener("click", function(){
+    updateEditing(function(card){ card.photo = null; });
+  });
+  $("closeEditorBtn").addEventListener("click", function(){
+    editingId = null; $("editor").hidden = true;
+  });
+  $("deleteCardBtn").addEventListener("click", function(){
+    if (editingId) deleteCard(editingId);
+  });
+  /* プレビューのドラッグで位置調整 */
+  var preview = $("cropPreview"), drag = null;
+  preview.addEventListener("pointerdown", function(e){
+    var card = findCard(editingId);
+    if (!card || !card.photo) return;
+    drag = { x:e.clientX, y:e.clientY, cx:card.crop.x, cy:card.crop.y,
+             w:preview.clientWidth, h:preview.clientHeight };
+    preview.setPointerCapture(e.pointerId);
+  });
+  preview.addEventListener("pointermove", function(e){
+    if (!drag) return;
+    var nx = Math.min(40, Math.max(-40, drag.cx + (e.clientX - drag.x) / drag.w * 100));
+    var ny = Math.min(40, Math.max(-40, drag.cy + (e.clientY - drag.y) / drag.h * 100));
+    $("cropX").value = nx; $("cropY").value = ny;
+    updateEditing(function(card){ card.crop.x = nx; card.crop.y = ny; });
+  });
+  preview.addEventListener("pointerup", function(){ drag = null; });
+  preview.addEventListener("pointercancel", function(){ drag = null; });
+}
+
+/* ---------- 写真の取り込み（縮小・圧縮して端末内保存） ---------- */
+function compressPhoto(file){
+  return new Promise(function(resolve, reject){
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      try{
+        var MAX = 720;
+        var scale = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+        var w = Math.max(1, Math.round(img.naturalWidth * scale));
+        var h = Math.max(1, Math.round(img.naturalHeight * scale));
+        var canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL("image/jpeg", 0.8));
+      }catch(e){ URL.revokeObjectURL(url); reject(e); }
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("load")); };
+    img.src = url;
+  });
+}
+function addPhotoFiles(files){
+  var list = Array.prototype.slice.call(files || []);
+  if (!list.length) return;
+  var added = 0, failed = 0, firstId = null;
+  var chain = Promise.resolve();
+  list.forEach(function(file){
+    chain = chain.then(function(){
+      return compressPhoto(file).then(function(dataUrl){
+        var card = {
+          id: uid(), hiragana:"", kanji:"", furigana:"", emoji:"🖼️",
+          category:"purple", photo:dataUrl, crop:{scale:1,x:0,y:0}, sample:false
+        };
+        var ok = commit(function(s){ s.cards.push(card); },
+          "写真を保存できませんでした（端末の空き容量がいっぱいかもしれません）。カードは追加していません。");
+        if (ok){ added++; if (!firstId) firstId = card.id; }
+        else failed++;
+      }).catch(function(){ failed++; });
+    });
+  });
+  chain.then(function(){
+    render();
+    if (added) toast("写真カードを" + added + "枚追加しました。名前を入れてください。");
+    if (failed && !added) toast("写真を読み込めませんでした。");
+    if (firstId) openEditor(firstId);
+  });
+}
+
+/* ---------- 印刷 ---------- */
+function buildPrintArea(){
+  var per = state.settings.printPerPage;
+  var layout = PRINT_LAYOUTS[String(per)] || [2,4];
+  var cols = layout[0], rows = layout[1];
+  var area = $("printArea");
+  area.innerHTML = "";
+  var nameSize = per <= 4 ? "11mm" : per <= 6 ? "9mm" : per <= 8 ? "8mm" : "6.5mm";
+  for (var p = 0; p < state.cards.length; p += per){
+    var page = document.createElement("div");
+    page.className = "print-page";
+    var grid = document.createElement("div");
+    grid.className = "print-grid";
+    grid.style.gridTemplateColumns = "repeat(" + cols + ",1fr)";
+    grid.style.gridTemplateRows = "repeat(" + rows + ",1fr)";
+    page.appendChild(grid);
+    state.cards.slice(p, p + per).forEach(function(card){
+      var cat = categoryOf(card);
+      var el = document.createElement("div");
+      el.className = "print-card";
+      el.style.background = state.settings.bg;
+      el.style.color = state.settings.fg;
+      el.innerHTML =
+        '<span class="cat-pill cat-' + cat.id + '">' + cat.icon + " " + esc(cat.label) + "</span>" +
+        '<div class="photo" style="background:' + esc(state.settings.bg) + '">' + photoHTML(card) + "</div>" +
+        '<div class="name" style="font-size:' + nameSize + '">' + nameHTML(card) + "</div>";
+      grid.appendChild(el);
+    });
+    /* 著作表示は切り取り線の外側（ページ下の余白）に小さく入れる */
+    var foot = document.createElement("div");
+    foot.className = "print-footer";
+    foot.textContent = COPYRIGHT + " ・ v" + VERSION;
+    page.appendChild(foot);
+    area.appendChild(page);
+  }
+}
+
+/* ---------- 簡易ロック（平文保存なし） ---------- */
+function hashPin(salt, pin){
+  var text = salt + ":" + pin;
+  if (window.crypto && crypto.subtle && crypto.subtle.digest){
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(b){
+        return ("0" + b.toString(16)).slice(-2);
+      }).join("");
+    });
+  }
+  /* crypto.subtle が使えない環境向けの代替（平文は保存しない） */
+  var h1 = 0x811c9dc5, h2 = 0x01000193;
+  for (var round = 0; round < 2000; round++){
+    for (var i = 0; i < text.length; i++){
+      h1 = Math.imul(h1 ^ text.charCodeAt(i), 0x01000193) >>> 0;
+      h2 = Math.imul(h2 + text.charCodeAt(i) + round, 0x85ebca6b) >>> 0;
+    }
+  }
+  return Promise.resolve("fnv" + h1.toString(16) + "-" + h2.toString(16));
+}
+function wipeAll(message){
+  try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+  state = defaultState();
+  locked = false;
+  editingId = null;
+  $("editor").hidden = true;
+  $("pinDialog").hidden = true;
+  save();
+  applyColors();
+  render();
+  toast(message || "全部消しました。見本カードだけの状態に戻りました。");
+}
+
+/* ---------- 初期化 ---------- */
+function init(){
+  /* カテゴリ選択肢 */
+  $("catChoices").innerHTML = CATEGORIES.map(function(cat){
+    return '<label><input type="radio" name="edCat" value="' + cat.id + '">' +
+      '<span class="cat-pill cat-' + cat.id + '">' + cat.icon + " " + esc(cat.label) + "</span></label>";
+  }).join("");
+  /* 色プリセット */
+  $("presetRow").innerHTML = PRESETS.map(function(p){
+    return '<button type="button" class="preset-btn" data-bg="' + p.bg + '" data-fg="' + p.fg +
+      '" style="background:' + p.bg + ";color:" + p.fg + '" aria-pressed="false">' +
+      '<span class="swatch" style="background:' + p.bg + '"></span>' + esc(p.name) + "</button>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll(".preset-btn"), function(btn){
+    btn.addEventListener("click", function(){ setColors(btn.dataset.bg, btn.dataset.fg); });
+  });
+  $("bgPicker").addEventListener("input", function(){ setColors(this.value.toUpperCase(), state.settings.fg); });
+  $("fgPicker").addEventListener("input", function(){ setColors(state.settings.bg, this.value.toUpperCase()); });
+
+  $("modeHiragana").addEventListener("click", function(){
+    commit(function(s){ s.settings.textMode = "hiragana"; }); render();
+  });
+  $("modeKanji").addEventListener("click", function(){
+    commit(function(s){ s.settings.textMode = "kanji"; }); render();
+  });
+
+  $("addPhotoBtn").addEventListener("click", function(){ $("fileInput").click(); });
+  $("fileInput").addEventListener("change", function(){
+    addPhotoFiles(this.files); this.value = "";
+  });
+  $("addNoPhotoBtn").addEventListener("click", function(){
+    var card = { id:uid(), hiragana:"", kanji:"", furigana:"", emoji:"⭐",
+                 category:"purple", photo:null, crop:{scale:1,x:0,y:0}, sample:false };
+    if (commit(function(s){ s.cards.push(card); })){ render(); openEditor(card.id); }
+  });
+  $("edPhotoBtn").addEventListener("click", function(){ $("edPhotoInput").click(); });
+  $("edPhotoInput").addEventListener("change", function(){
+    var file = this.files && this.files[0];
+    this.value = "";
+    if (!file || !editingId) return;
+    compressPhoto(file).then(function(dataUrl){
+      updateEditing(function(card){ card.photo = dataUrl; card.sample = false; });
+    }).catch(function(){ toast("写真を読み込めませんでした。"); });
+  });
+
+  $("printPerPage").addEventListener("change", function(){
+    var v = Number(this.value);
+    commit(function(s){ s.settings.printPerPage = v; });
+  });
+  $("printBtn").addEventListener("click", function(){
+    if (!state.cards.length){ toast("印刷するカードがありません。"); return; }
+    buildPrintArea();
+    window.print();
+  });
+  window.addEventListener("beforeprint", buildPrintArea);
+
+  /* ロック */
+  $("lockBtn").addEventListener("click", function(){
+    if (state.lock){
+      var pin = prompt("ロックを解除・変更するには、今の暗証番号（4桁）を入れてください。\n（空欄のままOKで「今すぐロック」します）");
+      if (pin === null) return;
+      if (pin === ""){
+        locked = true; editingId = null; $("editor").hidden = true; render();
+        return;
+      }
+      hashPin(state.lock.salt, pin).then(function(hash){
+        if (hash !== state.lock.hash){ toast("暗証番号が違います。"); return; }
+        if (confirm("ロックを解除しますか？（キャンセルで暗証番号の変更）")){
+          commit(function(s){ s.lock = null; }); render();
+          toast("ロックを解除しました。");
+        }else{
+          $("pinDialogTitle").textContent = "暗証番号を変更";
+          $("pinNew1").value = ""; $("pinNew2").value = "";
+          $("pinDialog").hidden = false; $("pinNew1").focus();
+        }
+      });
+    }else{
+      $("pinDialogTitle").textContent = "ロックを設定";
+      $("pinNew1").value = ""; $("pinNew2").value = "";
+      $("pinDialog").hidden = false; $("pinNew1").focus();
+    }
+  });
+  $("pinCancelBtn").addEventListener("click", function(){ $("pinDialog").hidden = true; });
+  $("pinSaveBtn").addEventListener("click", function(){
+    var p1 = $("pinNew1").value, p2 = $("pinNew2").value;
+    if (!/^\d{4}$/.test(p1)){ toast("暗証番号は数字4桁で入れてください。"); return; }
+    if (p1 !== p2){ toast("2つの暗証番号が合いません。"); return; }
+    var salt = uid() + uid();
+    hashPin(salt, p1).then(function(hash){
+      if (commit(function(s){ s.lock = { salt:salt, hash:hash }; })){
+        $("pinDialog").hidden = true;
+        render();
+        toast("ロックを設定しました。次に開いたとき暗証番号が必要です。");
+      }
+    });
+  });
+  function tryUnlock(){
+    var pin = $("pinInput").value;
+    if (!state.lock){ locked = false; render(); return; }
+    hashPin(state.lock.salt, pin).then(function(hash){
+      if (hash === state.lock.hash){
+        locked = false; $("pinInput").value = ""; render();
+        toast("ロックを開きました。");
+      }else{
+        toast("暗証番号が違います。");
+        $("pinInput").value = ""; $("pinInput").focus();
+      }
+    });
+  }
+  $("unlockBtn").addEventListener("click", tryUnlock);
+  $("pinInput").addEventListener("keydown", function(e){ if (e.key === "Enter") tryUnlock(); });
+  $("forgotBtn").addEventListener("click", function(){
+    if (confirm("暗証番号を忘れた場合、カード・写真・設定を全部消して初期化します。よろしいですか？"))
+      wipeAll("初期化しました。見本カードだけの状態に戻りました。");
+  });
+  $("wipeBtn").addEventListener("click", function(){
+    if (confirm("カード・写真・色の設定・ロックを全部消します。元に戻せません。よろしいですか？") &&
+        confirm("本当に全部消しますか？"))
+      wipeAll();
+  });
+
+  bindEditor();
+  applyColors();
+  render();
+  if (locked) setTimeout(function(){ $("pinInput").focus(); }, 50);
+}
+document.addEventListener("DOMContentLoaded", init);
+
+/* 自動テスト用（通常利用では使いません） */
+window.__photoCardKit = {
+  VERSION: VERSION,
+  getState: function(){ return JSON.parse(JSON.stringify(state)); },
+  migrate: migrate,
+  contrastRatio: contrastRatio,
+  buildPrintArea: buildPrintArea,
+  isLocked: function(){ return locked; }
+};
+</script>
+</body>
+</html>

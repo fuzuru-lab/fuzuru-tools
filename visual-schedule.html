@@ -1,0 +1,2942 @@
+<!doctype html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#1A1A1A">
+<script>/* 起動直後の白い閃光を避けるため、保存済みの色だけ先に読む（全文は読まない・正規表現のみで高速） */
+try{var _r=localStorage.getItem("visual-schedule-meta-v1")||localStorage.getItem("visual-schedule-v1")||"";
+var _bg=_r.match(/"bg"\s*:\s*"(#[0-9a-fA-F]{6})"/),_ink=_r.match(/"ink"\s*:\s*"(#[0-9a-fA-F]{6})"/);
+var _th=_r.match(/"theme"\s*:\s*"(dark|light)"/);
+var _d=document.documentElement;
+if(_bg){_d.style.background=_bg[1];_d.style.setProperty("--bg",_bg[1]);}
+if(_ink){_d.style.setProperty("--ink",_ink[1]);}
+if(_bg){var _n=parseInt(_bg[1].slice(1),16),_lum=(0.2126*((_n>>16)&255)+0.7152*((_n>>8)&255)+0.0722*(_n&255))/255;
+_d.dataset.theme=_lum>0.62?"light":"dark";}
+else{_d.dataset.theme=_th?_th[1]:"dark";}
+}catch(e){document.documentElement.dataset.theme="dark";}</script>
+<link rel="icon" href="data:,">
+<title>視覚スケジュール作成ツール</title>
+<style>
+  /* ============================================================
+     共通デザインシステム「ほんわかカード」
+     パレット（淡い塗り / 濃い枠・文字）:
+       あお     #E3F0FA / #2F6FA3
+       みどり   #E4F2DF / #3E7D33
+       オレンジ #FDEBD7 / #C96A1B
+       ピンク   #FBE3EC / #B84A72
+       むらさき #EAE6F7 / #6553A3
+       きいろ   #FBF3D3 / #9A7B14
+     背景はクリーム #FFF9EE 系、文字 #333。
+     カード・ボタンは大きな角丸（14〜20px）、枠線はっきり、余白ゆったり。
+     見出し・ツールバーは色帯ピル＋絵文字アイコン。
+     カテゴリ色（意味で割り当て、画面と印刷で共通）:
+       いちにちのながれ=オレンジ / べんきょう=あお /
+       からだ・つくる=みどり / たのしみ・せいかつ=ピンク /
+       じぶんのカード=むらさき / いま・タイトル=きいろ
+     色だけに頼らず、絵文字アイコンとラベルを必ず併用する。
+     ============================================================ */
+  :root{
+    color-scheme:light;
+    --bg:#FFF9EE;
+    --surface:#FFFDF7;
+    --surface-2:#FFF6E3;
+    --ink:#333333;
+    --ink-soft:#5C554B;
+    --line:#E7DCC4;
+    --shadow:0 3px 0 rgba(154,123,20,.10), 0 10px 24px rgba(120,90,20,.08);
+    --blue-bg:#E3F0FA;   --blue-ink:#2F6FA3;
+    --green-bg:#E4F2DF;  --green-ink:#3E7D33;
+    --orange-bg:#FDEBD7; --orange-ink:#C96A1B;
+    --pink-bg:#FBE3EC;   --pink-ink:#B84A72;
+    --purple-bg:#EAE6F7; --purple-ink:#6553A3;
+    --yellow-bg:#FBF3D3; --yellow-ink:#9A7B14;
+    --cat-flow:var(--orange-bg);   --cat-flow-ink:var(--orange-ink);
+    --cat-study:var(--blue-bg);    --cat-study-ink:var(--blue-ink);
+    --cat-body:var(--green-bg);    --cat-body-ink:var(--green-ink);
+    --cat-fun:var(--pink-bg);      --cat-fun-ink:var(--pink-ink);
+    --cat-custom:var(--purple-bg); --cat-custom-ink:var(--purple-ink);
+    --radius:18px;
+    --toolbar-bg:rgba(255,249,238,.96);
+    --toast-bg:#333333; --toast-fg:#FFF9EE;
+    --progress-stripe:#5C9A4E;
+    --dot-a:rgba(201,106,27,.07); --dot-b:rgba(47,111,163,.06);
+    --lock-dot-a:rgba(101,83,163,.10); --lock-dot-b:rgba(184,74,114,.08);
+  }
+  /* ダークテーマ（既定）: 背景は #1A1A1A〜#222222 のダークグレー寄りの黒。
+     目の疲れ・光のまぶしさを抑えるため、真っ白な文字・面は使わず、
+     カテゴリ色は意味を保ったまま彩度・明度を落とす。
+     文字と地のコントラスト比は 6.5:1 以上を確保。 */
+  html{background:#1A1A1A; -webkit-text-size-adjust:100%; text-size-adjust:100%}
+  html[data-theme="light"]{background:#FFF9EE}
+  html[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#1A1A1A;
+    --surface:#222222;
+    --surface-2:#2A2A2A;
+    --ink:#E8E2D6;
+    --ink-soft:#B8B0A0;
+    --line:#3A3A3A;
+    --shadow:0 3px 0 rgba(0,0,0,.35), 0 10px 24px rgba(0,0,0,.35);
+    --blue-bg:#1E3448;   --blue-ink:#8FC3EA;
+    --green-bg:#243A22;  --green-ink:#9BD18F;
+    --orange-bg:#3D2C1A; --orange-ink:#F0B27A;
+    --pink-bg:#3D2430;   --pink-ink:#F0A3BE;
+    --purple-bg:#2E2A45; --purple-ink:#B7AEE8;
+    --yellow-bg:#3A341C; --yellow-ink:#E8CE7A;
+    --toolbar-bg:rgba(26,26,26,.96);
+    --toast-bg:#2A2A2A; --toast-fg:#E8E2D6;
+    --progress-stripe:#6FA85F;
+    --dot-a:rgba(240,178,122,.05); --dot-b:rgba(143,195,234,.04);
+    --lock-dot-a:rgba(183,174,232,.06); --lock-dot-b:rgba(240,163,190,.05);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *{transition:none !important; animation:none !important}
+  }
+  body{
+    margin:0;
+    background-color:var(--bg);
+    /* 淡い水玉の地模様（外部画像なし・CSSのみ） */
+    background-image:
+      radial-gradient(circle, var(--dot-a) 2.2px, transparent 2.6px),
+      radial-gradient(circle, var(--dot-b) 2.2px, transparent 2.6px);
+    background-size:56px 56px, 56px 56px;
+    background-position:0 0, 28px 28px;
+    color:var(--ink);
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;
+    line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  ::selection{background:var(--yellow-bg)}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{
+    outline:3px solid var(--blue-ink); outline-offset:2px;
+  }
+  /* ルビは漢字の真上 */
+  ruby{ruby-align:center; ruby-position:over}
+  body[data-text="kanji"] .card-label{line-height:1.65}
+  body[data-text="kanji"] .palette-card .p-label{line-height:1.6}
+  ruby rt{font-size:.42em; color:var(--ink-soft); font-weight:700; letter-spacing:.06em}
+  /* ルビ付きボタン・見出しでルビが枠に切れないよう行間を確保 */
+  body[data-text="kanji"] .segmented button,
+  body[data-text="kanji"] .btn,
+  body[data-text="kanji"] .flow-hint,
+  body[data-text="kanji"] .remaining-pill{line-height:1.85}
+
+  /* ---------- toolbar：クリームの色帯＋ピル ---------- */
+  .toolbar{
+    position:sticky; top:0; z-index:20;
+    display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px;
+    padding:12px 16px;
+    background:var(--toolbar-bg);
+    border-bottom:3px solid var(--yellow-bg);
+    box-shadow:0 2px 0 var(--line);
+  }
+  .segmented{
+    display:inline-flex; background:var(--surface);
+    border:2.5px solid var(--blue-ink); border-radius:18px; padding:4px; gap:4px;
+  }
+  .segmented.text-toggle{border-color:var(--purple-ink)}
+  .segmented button{
+    border:2.5px solid transparent; background:transparent; border-radius:14px;
+    min-height:48px; padding:6px 20px; font-weight:900; font-size:1.05rem;
+    color:var(--ink-soft);
+  }
+  .text-toggle button{padding:6px 16px}
+  /* 選択中は淡い塗り＋濃い枠＋●印（色だけに頼らない） */
+  .segmented button[aria-pressed="true"]{
+    background:var(--blue-bg); color:var(--blue-ink); border-color:var(--blue-ink);
+  }
+  .segmented.text-toggle button[aria-pressed="true"]{
+    background:var(--purple-bg); color:var(--purple-ink); border-color:var(--purple-ink);
+  }
+  .segmented button[aria-pressed="true"]::before{content:"● "; font-size:.72em; vertical-align:.18em}
+  .progress-wrap{
+    display:flex; align-items:center; gap:10px; min-width:190px; flex:1 1 210px; max-width:360px;
+    background:var(--green-bg); border:2.5px solid var(--green-ink);
+    border-radius:999px; padding:6px 14px 6px 10px;
+  }
+  .progress-wrap::before{content:"🌱"; font-size:1.25rem; line-height:1}
+  .progress-track{
+    flex:1; height:16px; border-radius:999px; background:var(--surface);
+    border:2px solid var(--green-ink); overflow:hidden;
+  }
+  .progress-bar{
+    height:100%; width:0; border-radius:999px; transition:width .35s ease;
+    background:repeating-linear-gradient(45deg, var(--green-ink) 0 10px, var(--progress-stripe) 10px 20px);
+  }
+  .progress-text{font-weight:900; white-space:nowrap; font-size:.98rem; color:var(--ink)}
+  .toolbar .spacer{flex:1}
+  .btn{
+    border:2.5px solid var(--blue-ink); background:var(--blue-bg); color:var(--ink);
+    border-radius:16px; min-height:48px; padding:6px 20px; font-weight:900; font-size:1.02rem;
+    box-shadow:0 3px 0 rgba(51,51,51,.14);
+    transition:transform .1s ease, box-shadow .1s ease;
+  }
+  .btn:hover{transform:translateY(-1px); box-shadow:0 4px 0 rgba(51,51,51,.14)}
+  .btn:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(51,51,51,.14)}
+  .btn-primary{
+    background:var(--orange-bg); border-color:var(--orange-ink); color:var(--orange-ink);
+    font-size:1.12rem; padding:6px 26px;
+  }
+  #lockBtn{background:var(--purple-bg); border-color:var(--purple-ink); color:var(--purple-ink)}
+  .btn-danger-ghost{background:var(--pink-bg); border-color:var(--pink-ink); color:var(--pink-ink)}
+  .btn-danger{background:var(--pink-ink); border-color:var(--pink-ink); color:var(--bg)}
+  .jump-link{
+    display:none; align-items:center; min-height:48px; padding:6px 16px;
+    font-weight:900; color:var(--blue-ink); text-decoration:none;
+    background:var(--blue-bg); border:2.5px solid var(--blue-ink); border-radius:999px;
+  }
+
+  /* ---------- layout ---------- */
+  main{
+    max-width:1180px; margin:0 auto; padding:22px 16px 56px;
+    display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+    gap:24px; align-items:start;
+  }
+  body[data-mode="view"] main{grid-template-columns:minmax(0,1180px); justify-content:center}
+  body[data-mode="view"] .palette{display:none}
+
+  .panel{
+    background:var(--surface); border:3px solid var(--blue-bg);
+    border-radius:20px; box-shadow:var(--shadow);
+    padding:22px;
+  }
+  .palette{position:sticky; top:86px; max-height:calc(100vh - 104px); overflow:auto; border-color:var(--pink-bg)}
+
+  /* ---------- schedule head：きいろの色帯ピル見出し ---------- */
+  .schedule-head{display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin-bottom:8px}
+  .title-input{
+    flex:1 1 240px; min-width:0;
+    border:3px solid var(--yellow-ink); border-radius:18px; background:var(--yellow-bg);
+    color:var(--ink);
+    font-size:clamp(1.7rem,4.5vw,2.4rem); font-weight:900; padding:8px 18px;
+  }
+  .title-input:focus{outline:3px solid var(--orange-ink); outline-offset:2px}
+  body[data-mode="view"] .title-input{pointer-events:none}
+  .date-field{display:flex; flex-direction:column; gap:3px; font-size:.85rem; font-weight:900; color:var(--blue-ink); line-height:2; padding-top:2px}
+  .date-field input{
+    border:2.5px solid var(--blue-ink); border-radius:14px; background:var(--blue-bg);
+    min-height:48px; padding:4px 12px; font-weight:800; color:var(--ink);
+  }
+  body[data-mode="view"] .date-field{display:none}
+  .date-label{
+    font-size:1.12rem; font-weight:900; color:var(--ink); display:none;
+    background:var(--blue-bg); border:2.5px solid var(--blue-ink);
+    border-radius:999px; padding:6px 18px;
+  }
+  body[data-mode="view"] .date-label{display:block}
+  .status-line{
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+    background:var(--green-bg); border:3px solid var(--green-ink); border-radius:18px;
+    padding:12px 18px; font-size:1.22rem; font-weight:900; margin:14px 0 18px;
+  }
+  .status-line .status-emoji{
+    font-size:1.7rem; line-height:1; background:var(--surface); flex:none;
+    border:2.5px solid var(--green-ink); border-radius:14px; padding:6px 8px;
+  }
+  /* 「」だけが次の行に落ちるような変な改行を防ぐ */
+  .status-line .status-text{line-height:1.9}
+  .status-line .status-nowrap{white-space:nowrap}
+
+  /* ---------- schedule cards: 左から右へ進む横並び（視覚支援の流れ） ---------- */
+  .flow-hint{
+    display:inline-flex; align-items:center; gap:8px; margin:0 0 6px;
+    background:var(--yellow-bg); border:2.5px solid var(--yellow-ink);
+    border-radius:999px; padding:5px 18px; font-weight:900; font-size:1.02rem; color:var(--ink);
+  }
+  /* 全体と最後のカードまで見える形。カードには時刻が切れない最小幅を持たせ、
+     入り切らない分は次の行へ折り返す（1行に潰して時刻を切らない）。
+     列数はJS（layoutScheduleGrid）が画面幅から決める。 */
+  .schedule-list{
+    --flow-gap:26px;
+    list-style:none; margin:0; padding:16px 4px 20px;
+    display:grid; justify-content:center; gap:var(--flow-gap);
+    overflow:visible;
+  }
+  .sched-card{
+    position:relative; min-width:0;
+    display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px;
+    border:3px solid var(--line); border-radius:20px;
+    background:var(--surface); padding:44px 14px 16px;
+    transition:background .25s ease, border-color .25s ease, opacity .25s ease;
+  }
+  /* 次のカードへの矢印（流れは左→右）。行の終わりは次の行への折り返し矢印 */
+  .sched-card.has-next::after{
+    content:"➜"; position:absolute; top:50%;
+    right:calc(-0.5 * var(--flow-gap) - 0.55em); transform:translateY(-50%);
+    font-size:1.5rem; font-weight:900; color:var(--yellow-ink); z-index:2; pointer-events:none;
+  }
+  /* 行末のカードから次の行の左端へ戻る案内。
+     右下に下向き矢印だけを置くと「真下のカードへ進む」と誤解するため、
+     行と行の間いっぱいに、右から左へ戻って左端を指す大きな矢印と
+     「つぎは ひだり」の札を出す（JSが .wrap-guide を差し込む）。 */
+  .wrap-guide{
+    grid-column:1 / -1; position:relative; height:40px; margin:-8px 0;
+    list-style:none; pointer-events:none;
+  }
+  .wrap-guide svg{
+    position:absolute; inset:0; width:100%; height:100%; overflow:visible;
+  }
+  .wrap-guide .wrap-line{
+    fill:none; stroke:var(--yellow-ink); stroke-width:4.5;
+    stroke-linecap:round; stroke-linejoin:round;
+  }
+  .wrap-guide .wrap-head{fill:var(--yellow-ink)}
+  .wrap-guide .wrap-label{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    background:var(--yellow-bg); border:2.5px solid var(--yellow-ink);
+    border-radius:999px; padding:2px 16px; white-space:nowrap;
+    font-weight:900; font-size:1rem; color:var(--ink); line-height:1.7;
+  }
+  /* 1列しか入らない幅では次は真下。下向き矢印で示す */
+  .sched-card.wraps-down::after{
+    content:"⬇"; position:absolute; left:50%; transform:translateX(-50%);
+    bottom:calc(-0.5 * var(--flow-gap) - 0.55em);
+    font-size:1.4rem; font-weight:900; color:var(--yellow-ink); z-index:2; pointer-events:none;
+  }
+  /* カテゴリ色：カード全体を淡く塗り、枠は濃い色（絵文字タイルの色で判定） */
+  .sched-card:has(> .card-emoji.cat-flow)  {background:var(--cat-flow);   border-color:var(--cat-flow-ink)}
+  .sched-card:has(> .card-emoji.cat-study) {background:var(--cat-study);  border-color:var(--cat-study-ink)}
+  .sched-card:has(> .card-emoji.cat-body)  {background:var(--cat-body);   border-color:var(--cat-body-ink)}
+  .sched-card:has(> .card-emoji.cat-fun)   {background:var(--cat-fun);    border-color:var(--cat-fun-ink)}
+  .sched-card:has(> .card-emoji.cat-custom){background:var(--cat-custom); border-color:var(--cat-custom-ink)}
+  /* いま：きいろの太枠＋外側リング＋「いま」ピル（色だけに頼らない） */
+  body[data-mode] .sched-card.is-now{
+    border-color:var(--yellow-ink); border-width:4px;
+    box-shadow:0 0 0 4px var(--yellow-bg), var(--shadow);
+  }
+  /* おわった：みどりの塗り＋はなまる◎＋「✓ おわった」ピル。文字は読みやすく残す */
+  body[data-mode] .sched-card.is-done{background:var(--green-bg); border-color:var(--green-ink)}
+  .sched-card.is-done .card-emoji{filter:saturate(.75)}
+  .sched-card.is-done .card-emoji::after{
+    content:"◎"; position:absolute; top:-14px; right:-14px;
+    width:40px; height:40px; display:grid; place-items:center;
+    background:var(--surface); color:var(--pink-ink);
+    border:3px solid var(--pink-ink); border-radius:50%;
+    font-size:1.55rem; font-weight:900; line-height:1;
+    transform:rotate(-10deg);
+    box-shadow:0 2px 0 rgba(51,51,51,.15);
+  }
+  body[data-mode="view"] .sched-card{cursor:pointer; padding:48px 16px 20px; gap:12px}
+  /* おわったら消える（既定）: 「みる」画面では終わったカードを目の前から消し、
+     残りの活動だけを並べる。印刷では全予定を出す（print側で上書き）。 */
+  @media screen{
+    body[data-mode="view"][data-done-style="hide"] .sched-card.is-done{display:none}
+  }
+  .sched-card.is-leaving{opacity:0; transform:scale(.95)}
+  /* カードが多いときの自動縮小（JSが data-density を付ける） */
+    .schedule-list[data-density="compact"] .sched-card.has-next::after{font-size:1.3rem}
+  .schedule-list[data-density="compact"] .sched-card{padding:40px 8px 14px; gap:8px}
+  body[data-mode="view"] .schedule-list[data-density="compact"] .card-emoji{width:78px; height:78px; font-size:2.9rem}
+  .schedule-list[data-density="compact"] .card-emoji{width:64px; height:64px; font-size:2.3rem}
+  .schedule-list[data-density="compact"] .card-label{font-size:1.25rem}
+  body[data-mode="view"] .schedule-list[data-density="compact"] .card-label{font-size:1.45rem}
+  .schedule-list[data-density="compact"] .done-btn{width:50px; height:50px}
+  body[data-mode="view"] .schedule-list[data-density="compact"] .done-btn{width:60px; height:60px}
+    .schedule-list[data-density="tiny"] .sched-card.has-next::after{font-size:1.1rem}
+  .schedule-list[data-density="tiny"] .sched-card{padding:34px 4px 10px; gap:6px; border-radius:16px}
+  body[data-mode="view"] .schedule-list[data-density="tiny"] .card-emoji{width:54px; height:54px; font-size:2rem; border-radius:14px}
+  .schedule-list[data-density="tiny"] .card-emoji{width:48px; height:48px; font-size:1.7rem; border-radius:12px}
+  .schedule-list[data-density="tiny"] .card-label{font-size:1rem; white-space:normal; line-height:1.3}
+  body[data-mode="view"] .schedule-list[data-density="tiny"] .card-label{font-size:1.08rem}
+  .schedule-list[data-density="tiny"] .done-btn{width:42px; height:42px; border-width:3px}
+  body[data-mode="view"] .schedule-list[data-density="tiny"] .done-btn{width:48px; height:48px}
+  .schedule-list[data-density="tiny"] .order-num{width:28px; height:28px; font-size:.88rem; top:6px; left:6px}
+  .schedule-list[data-density="tiny"] .icon-btn{width:34px; height:34px; font-size:.95rem; border-radius:10px}
+  .schedule-list[data-density="tiny"] .time-view{font-size:.92rem; padding:1px 8px}
+  .schedule-list[data-density="tiny"] .now-pill,
+  .schedule-list[data-density="tiny"] .last-pill{font-size:.85rem; padding:1px 9px}
+  /* 残り数と「さいご」の目印：終わりが見えると安心できる */
+  .flow-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .remaining-pill{
+    display:inline-flex; align-items:center; gap:4px; margin:0 0 6px;
+    background:var(--blue-bg); border:2.5px solid var(--blue-ink);
+    border-radius:999px; padding:5px 18px; font-weight:900; font-size:1.02rem; color:var(--ink);
+  }
+  .remaining-pill .remaining-num{font-size:1.3rem; color:var(--blue-ink)}
+  .last-pill{
+    background:var(--purple-bg, #EAE6F7); color:var(--ink); font-weight:900;
+    border:2.5px solid var(--purple-ink, #6553A3); white-space:nowrap; max-width:100%;
+    border-radius:999px; padding:2px 16px; font-size:1rem;
+  }
+  .last-pill::before{content:"★ "}
+  /* おわったもの置き場: 消えたカードを小さくまとめ、タップで戻せる（誤タップ対策） */
+  .done-tray{
+    margin-top:20px; background:var(--green-bg); border:3px dashed var(--green-ink);
+    border-radius:20px; padding:14px 18px;
+  }
+  .done-tray-label{margin:0 0 10px; font-weight:900; font-size:1.05rem; color:var(--green-ink)}
+  .done-chips{display:flex; flex-wrap:wrap; gap:10px}
+  .done-chip{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--surface); border:2.5px solid var(--green-ink); border-radius:999px;
+    min-height:48px; padding:6px 18px; font-weight:900; font-size:1.05rem; color:var(--ink);
+    box-shadow:0 2px 0 rgba(51,51,51,.12);
+  }
+  .done-chip:active{transform:scale(.96)}
+  .done-chip .chip-undo{color:var(--green-ink)}
+  /* ぜんぶ終わったときの穏やかな完了表示 */
+  .all-done-panel{
+    text-align:center; padding:44px 20px; color:var(--ink);
+    background:var(--green-bg); border:3.5px solid var(--green-ink); border-radius:20px;
+  }
+  .all-done-panel .big{font-size:3.6rem; display:block; margin-bottom:10px}
+  .all-done-panel .all-done-title{font-size:clamp(1.9rem,5vw,2.6rem); font-weight:900; margin:0}
+  .all-done-panel .all-done-sub{font-size:1.2rem; font-weight:800; color:var(--ink-soft); margin:8px 0 0}
+  /* おわったときの見せ方の設定（つくる画面） */
+  .done-style-setting{display:inline-flex; align-items:center; gap:10px; flex-wrap:wrap; font-weight:900}
+  .segmented.small button{min-height:44px; padding:4px 16px; font-size:.98rem}
+  .print-order-num{display:none}
+  .order-num{
+    position:absolute; top:10px; left:10px;
+    flex:none; width:38px; height:38px; border-radius:50%;
+    display:grid; place-items:center;
+    background:var(--surface); border:2.5px solid var(--ink-soft);
+    font-weight:900; font-size:1.05rem; color:var(--ink);
+  }
+  .sched-card.is-now .order-num{background:var(--yellow-bg); border-color:var(--yellow-ink); color:var(--ink)}
+  .sched-card.is-done .order-num{background:var(--green-ink); border-color:var(--green-ink); color:var(--bg)}
+  .card-emoji{
+    position:relative;
+    flex:none; width:80px; height:80px; border-radius:18px;
+    display:grid; place-items:center; font-size:2.9rem; line-height:1;
+    background:var(--surface); border:3px solid var(--line);
+  }
+  body[data-mode="view"] .card-emoji{width:104px; height:104px; font-size:3.9rem; border-radius:20px}
+  .card-emoji.cat-flow{border-color:var(--cat-flow-ink)}
+  .card-emoji.cat-study{border-color:var(--cat-study-ink)}
+  .card-emoji.cat-body{border-color:var(--cat-body-ink)}
+  .card-emoji.cat-fun{border-color:var(--cat-fun-ink)}
+  .card-emoji.cat-custom{border-color:var(--cat-custom-ink)}
+  .card-main{flex:1; min-width:0; width:100%}
+  .card-label{font-size:clamp(1.45rem,3vw,1.8rem); font-weight:900; line-height:1.4; overflow-wrap:anywhere; color:var(--ink)}
+  body[data-mode="view"] .card-label{font-size:clamp(1.15rem,2.7vw,2.1rem); white-space:normal; overflow-wrap:anywhere}
+  .card-meta{display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:6px}
+  .now-pill{
+    background:var(--yellow-bg); color:var(--ink); font-weight:900;
+    border:2.5px solid var(--yellow-ink); white-space:nowrap; max-width:100%;
+    border-radius:999px; padding:2px 16px; font-size:1rem;
+  }
+  .now-pill::before{content:"▶ "}
+  .done-pill{
+    background:var(--surface); color:var(--green-ink); font-weight:900;
+    border:2.5px solid var(--green-ink); white-space:nowrap; max-width:100%;
+    border-radius:999px; padding:2px 16px; font-size:1rem; display:none;
+  }
+  .is-done .done-pill{display:inline-block}
+  /* 時刻は絶対に折り返さない・切らない（等幅数字＋nowrap）。
+     カード側に最小幅があるので、このピルは必ず1行で収まる。 */
+  .time-view{
+    font-size:1.15rem; font-weight:900; color:var(--ink); display:none;
+    background:var(--surface); border:2.5px solid var(--line);
+    border-radius:999px; padding:2px 12px; line-height:1.45;
+    white-space:nowrap; max-width:100%;
+    font-variant-numeric:tabular-nums; letter-spacing:.02em;
+  }
+  body[data-mode="view"] .time-view{display:inline-block}
+  .time-input{
+    border:2.5px solid var(--blue-ink); border-radius:14px; background:var(--surface);
+    min-height:48px; padding:2px 6px; font-weight:800; font-size:1.05rem;
+    width:100%; max-width:168px; min-width:0; color:var(--ink);
+    font-variant-numeric:tabular-nums; text-align:center;
+  }
+  body[data-mode="view"] .time-input{display:none}
+  .card-controls{display:flex; align-items:center; justify-content:center; gap:8px; flex:none}
+  .icon-btn{
+    width:48px; height:48px; border-radius:14px; flex:none;
+    border:2.5px solid var(--blue-ink); background:var(--surface);
+    font-size:1.2rem; font-weight:900; display:grid; place-items:center; padding:0; color:var(--blue-ink);
+  }
+  .icon-btn:hover{background:var(--blue-bg)}
+  .icon-btn:disabled{opacity:.3; cursor:default}
+  .icon-btn.delete{border-color:var(--pink-ink); color:var(--pink-ink)}
+  .icon-btn.delete:hover{background:var(--pink-bg)}
+  body[data-mode="view"] .edit-only{display:none !important}
+  /* チェックボタン：未完了は白い丸、完了はピンクのはなまる◎スタンプ */
+  .done-btn{
+    margin-top:auto;
+    width:60px; height:60px; border-radius:50%; flex:none;
+    border:3.5px solid var(--green-ink); background:var(--surface);
+    font-size:1.8rem; font-weight:900; color:transparent;
+    display:grid; place-items:center; padding:0;
+    box-shadow:0 3px 0 rgba(51,51,51,.14);
+    transition:transform .12s ease, background .2s ease;
+  }
+  .done-btn:hover{background:var(--green-bg); transform:scale(1.06)}
+  .done-btn:active{transform:scale(.94)}
+  .is-done .done-btn{
+    background:var(--pink-bg); border-color:var(--pink-ink); color:transparent;
+    transform:rotate(-8deg);
+  }
+  .is-done .done-btn::before{
+    content:"◎"; color:var(--pink-ink); font-size:2.1rem; line-height:1; font-weight:900;
+  }
+  body[data-mode="view"] .done-btn{width:78px; height:78px; font-size:2.4rem}
+  body[data-mode="view"] .is-done .done-btn::before{font-size:2.7rem}
+
+  .empty-state{
+    text-align:center; padding:46px 20px; color:var(--ink);
+    background:var(--yellow-bg);
+    border:3.5px dashed var(--yellow-ink); border-radius:20px;
+    font-size:1.22rem; font-weight:800;
+  }
+  .empty-state .big{font-size:3.4rem; display:block; margin-bottom:10px}
+
+  .schedule-actions{
+    display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; align-items:center;
+  }
+  body[data-mode="view"] .schedule-actions{display:none}
+  #uncheckBtn{background:var(--green-bg); border-color:var(--green-ink); color:var(--green-ink)}
+  .confirm-box{
+    display:none; align-items:center; gap:10px; flex-wrap:wrap;
+    background:var(--pink-bg); border:3px solid var(--pink-ink);
+    border-radius:18px; padding:12px 16px; font-weight:900; color:var(--ink);
+  }
+  .confirm-box.show{display:flex}
+
+  /* ---------- palette ---------- */
+  .palette h2{
+    margin:0 0 12px; font-size:1.45rem; font-weight:900; color:var(--pink-ink);
+    display:inline-flex; align-items:center; gap:10px;
+    background:var(--pink-bg); border:3px solid var(--pink-ink);
+    border-radius:999px; padding:8px 22px;
+  }
+  .palette h2::before{content:"🎴"; font-size:1.5rem; line-height:1}
+  .palette .hint{margin:0 0 16px; color:var(--ink-soft); font-weight:800; font-size:1.02rem}
+  .palette-group{margin-bottom:22px; content-visibility:auto; contain-intrinsic-size:auto 320px}
+  .palette-group h3{
+    margin:0 0 10px; font-size:1.08rem; font-weight:900;
+    display:inline-flex; align-items:center; gap:8px;
+    padding:5px 18px; border-radius:999px; border:2.5px solid;
+  }
+  h3.cat-flow{background:var(--cat-flow); border-color:var(--cat-flow-ink); color:var(--cat-flow-ink)}
+  h3.cat-study{background:var(--cat-study); border-color:var(--cat-study-ink); color:var(--cat-study-ink)}
+  h3.cat-body{background:var(--cat-body); border-color:var(--cat-body-ink); color:var(--cat-body-ink)}
+  h3.cat-fun{background:var(--cat-fun); border-color:var(--cat-fun-ink); color:var(--cat-fun-ink)}
+  h3.cat-custom{background:var(--cat-custom); border-color:var(--cat-custom-ink); color:var(--cat-custom-ink)}
+  h3.cat-flow::before{content:"🌈"}
+  h3.cat-study::before{content:"📚"}
+  h3.cat-body::before{content:"🤸"}
+  h3.cat-fun::before{content:"🎈"}
+  h3.cat-custom::before{content:"⭐"}
+  .palette-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:12px}
+  .palette-card{
+    position:relative; border:3px solid var(--line); background:var(--surface);
+    border-radius:18px; padding:14px 6px 12px; min-height:118px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+    box-shadow:0 3px 0 rgba(51,51,51,.10);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  /* パレットカードもカテゴリ色で淡く塗り、枠は濃い色（予定カードと同色で対応） */
+  .palette-card:has(> .p-emoji.cat-flow)  {background:var(--cat-flow);   border-color:var(--cat-flow-ink)}
+  .palette-card:has(> .p-emoji.cat-study) {background:var(--cat-study);  border-color:var(--cat-study-ink)}
+  .palette-card:has(> .p-emoji.cat-body)  {background:var(--cat-body);   border-color:var(--cat-body-ink)}
+  .palette-card:has(> .p-emoji.cat-fun)   {background:var(--cat-fun);    border-color:var(--cat-fun-ink)}
+  .palette-card:has(> .p-emoji.cat-custom){background:var(--cat-custom); border-color:var(--cat-custom-ink)}
+  .palette-card:hover{transform:translateY(-3px); box-shadow:0 6px 0 rgba(51,51,51,.10)}
+  .palette-card:active{transform:scale(.96); box-shadow:0 1px 0 rgba(51,51,51,.10)}
+  .palette-card .p-emoji{
+    width:62px; height:62px; border-radius:16px; display:grid; place-items:center;
+    font-size:2.3rem; line-height:1;
+    background:var(--surface); border:2.5px solid var(--line);
+  }
+  .p-emoji.cat-flow{border-color:var(--cat-flow-ink)}
+  .p-emoji.cat-study{border-color:var(--cat-study-ink)}
+  .p-emoji.cat-body{border-color:var(--cat-body-ink)}
+  .p-emoji.cat-fun{border-color:var(--cat-fun-ink)}
+  .p-emoji.cat-custom{border-color:var(--cat-custom-ink)}
+  .palette-card .p-label{font-weight:900; font-size:1.12rem; line-height:1.35; text-align:center; color:var(--ink)}
+  .palette-card .p-plus{
+    position:absolute; top:7px; right:7px; width:28px; height:28px;
+    border-radius:50%; background:var(--surface); color:var(--green-ink);
+    border:2.5px solid var(--green-ink);
+    font-weight:900; display:grid; place-items:center; font-size:1.05rem; line-height:1;
+  }
+  .custom-form{
+    border:3px dashed var(--purple-ink); background:var(--purple-bg);
+    border-radius:20px; padding:18px; margin-top:6px;
+  }
+  .custom-form h3{
+    margin:0 0 12px; font-size:1.15rem; font-weight:900; color:var(--purple-ink);
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--surface); border:2.5px solid var(--purple-ink);
+    border-radius:999px; padding:5px 18px;
+  }
+  .custom-row{display:flex; gap:10px; flex-wrap:wrap}
+  .custom-row select,.custom-row input{
+    border:2.5px solid var(--purple-ink); border-radius:14px; background:var(--surface);
+    min-height:52px; padding:4px 12px; font-weight:800; color:var(--ink); font-size:1.05rem;
+  }
+  .custom-row select{font-size:1.5rem; width:82px; text-align:center}
+  .custom-row input[name="customLabel"]{flex:1 1 140px; min-width:0}
+  .custom-row input[name="customReading"]{flex:1 1 120px; min-width:0}
+  #customSubmit{background:var(--surface); border-color:var(--purple-ink); color:var(--purple-ink)}
+  .palette-foot{margin-top:18px; display:flex; justify-content:flex-end}
+  .link-btn{
+    border:0; background:none; color:var(--blue-ink); font-weight:900;
+    min-height:48px; padding:6px 12px; text-decoration:underline; text-underline-offset:3px;
+  }
+
+  /* ---------- toast（警告・お知らせ） ----------
+     消えるときは画面外へ完全に退避＋visibility:hidden で残像を残さない。
+     表示中はタップ／×ボタンでも閉じられる。 */
+  .toast{
+    position:fixed; left:50%; bottom:calc(24px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translate(-50%, calc(100% + 48px)); z-index:30;
+    background:var(--toast-bg); color:var(--toast-fg); font-weight:900; font-size:1.05rem;
+    border:3px solid var(--yellow-ink);
+    border-radius:18px; padding:14px 48px 14px 22px; box-shadow:var(--shadow);
+    transition:transform .3s ease, opacity .3s ease, visibility .3s;
+    opacity:0; visibility:hidden; pointer-events:none;
+    max-width:min(92vw,560px); text-align:left; line-height:1.6;
+  }
+  .toast.show{transform:translate(-50%,0); opacity:1; visibility:visible; pointer-events:auto}
+  .toast-close{
+    position:absolute; top:6px; right:6px; width:36px; height:36px;
+    border:2.5px solid var(--yellow-ink); border-radius:50%;
+    background:var(--surface); color:var(--ink);
+    font-size:1rem; font-weight:900; line-height:1; padding:0;
+    display:grid; place-items:center;
+  }
+
+  .print-head{display:none}
+  .print-foot{display:none}
+
+  /* ---------- lock / footer ---------- */
+  body.locked{overflow:hidden}
+  .lock-overlay{
+    position:fixed; inset:0; z-index:100; display:none;
+    place-items:center; padding:20px; background-color:var(--bg);
+    background-image:
+      radial-gradient(circle, var(--lock-dot-a) 2.2px, transparent 2.6px),
+      radial-gradient(circle, var(--lock-dot-b) 2.2px, transparent 2.6px);
+    background-size:56px 56px, 56px 56px;
+    background-position:0 0, 28px 28px;
+  }
+  .lock-overlay.show{display:grid}
+  .lock-box{
+    width:min(440px,100%); background:var(--surface); border:3.5px solid var(--purple-ink);
+    border-radius:20px; box-shadow:var(--shadow);
+    padding:30px 26px; text-align:center;
+  }
+  .lock-box .lock-emoji{
+    font-size:2.9rem; line-height:1; display:inline-grid; place-items:center;
+    width:88px; height:88px; border-radius:50%;
+    background:var(--purple-bg); border:3px solid var(--purple-ink);
+  }
+  .lock-box h2{
+    margin:14px auto 8px; font-size:1.45rem; font-weight:900; color:var(--purple-ink);
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--purple-bg); border:2.5px solid var(--purple-ink);
+    border-radius:999px; padding:6px 22px;
+  }
+  .lock-box p{margin:8px 0 16px; color:var(--ink-soft); font-weight:800; font-size:1.02rem}
+  .lock-box label{display:block; text-align:left; font-weight:900; margin:14px 0 5px; color:var(--ink)}
+  .lock-box input{
+    width:100%; min-height:60px; text-align:center; font-size:1.7rem; font-weight:900;
+    letter-spacing:.35em; border:3px solid var(--purple-ink); border-radius:16px;
+    background:var(--purple-bg); color:var(--ink);
+  }
+  .lock-box .btn{
+    width:100%; margin-top:18px; min-height:56px; font-size:1.15rem;
+    background:var(--blue-bg); border-color:var(--blue-ink); color:var(--blue-ink);
+  }
+  .lock-error{min-height:1.5em; margin-top:12px; color:var(--pink-ink); font-weight:900; font-size:1.05rem}
+  .lock-reset{margin-top:22px; border-top:3px dashed var(--line); padding-top:16px}
+  .lock-reset .confirm-box{justify-content:center; text-align:left}
+  .app-foot{
+    max-width:1180px; margin:0 auto; padding:0 16px 30px;
+    display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; justify-content:space-between;
+    color:var(--ink-soft); font-size:.9rem; font-weight:800;
+  }
+  .app-foot .foot-note{
+    background:var(--surface); border:2.5px solid var(--line);
+    border-radius:20px; padding:10px 18px;
+    display:flex; flex-direction:column; gap:2px;
+  }
+  /* 著作表示・利用条件は小さく。漢字版のルビは漢字の真上（ruby-position:over）で、
+     小さい文字でも読めるようルビだけ少し大きくする */
+  .app-foot .foot-terms{font-size:.85rem; line-height:2.35; padding-top:4px}
+  .app-foot .foot-terms ruby{ruby-position:over}
+  .app-foot .foot-terms rt{font-size:.58em}
+  .app-foot .foot-copy{font-size:.82rem; color:var(--ink-soft)}
+  .app-foot .foot-storage{font-size:.82rem; color:var(--ink-soft); line-height:1.7}
+  .app-foot .foot-actions{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .app-foot .link-btn{font-size:.9rem; min-height:40px; color:var(--pink-ink)}
+  .app-foot .confirm-box{padding:10px 14px}
+
+
+  /* ---------- 表示モード3種 ----------
+     h-lr: 横書き・左から右（既定） / h-tb: 横書き・上から下 /
+     v-lr: 縦書き・左から右（カード内の文字が縦書き、ルビは漢字の右側） */
+  .layout-setting,.theme-setting{display:inline-flex; align-items:center; gap:10px; flex-wrap:wrap; font-weight:900}
+  /* 背景色・文字色の設定（プリセット＋カラーピッカー）。選んだ色は印刷にも使う */
+  .color-setting{
+    flex:1 1 100%; display:flex; flex-direction:column; gap:12px;
+    background:var(--surface-2); border:3px solid var(--yellow-ink);
+    border-radius:20px; padding:16px 18px; font-weight:900;
+  }
+  .color-setting-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .color-setting-title{
+    background:var(--yellow-bg); border:2.5px solid var(--yellow-ink); color:var(--ink);
+    border-radius:999px; padding:4px 18px; font-size:1.05rem;
+  }
+  .color-presets{display:flex; flex-wrap:wrap; gap:10px}
+  .color-preset{
+    display:flex; flex-direction:column; align-items:center; gap:5px;
+    border:3px solid var(--line); border-radius:16px; background:var(--surface);
+    padding:8px 10px 7px; min-width:92px; font-weight:900; font-size:.92rem; color:var(--ink);
+  }
+  .color-preset .swatch{
+    width:56px; height:40px; border-radius:12px; border:2.5px solid var(--line);
+    display:grid; place-items:center; font-size:1.25rem; line-height:1;
+  }
+  .color-preset[aria-pressed="true"]{border-color:var(--yellow-ink); box-shadow:0 0 0 3px var(--yellow-bg)}
+  .color-preset[aria-pressed="true"] .preset-name::before{content:"● "; font-size:.72em; vertical-align:.18em}
+  .color-pickers{display:flex; flex-wrap:wrap; gap:12px 26px; align-items:center}
+  .color-picker{display:inline-flex; align-items:center; gap:10px; font-weight:900}
+  .color-picker input[type="color"]{
+    width:64px; height:52px; padding:3px; cursor:pointer;
+    border:3px solid var(--line); border-radius:14px; background:var(--surface);
+  }
+  .color-hex{font-variant-numeric:tabular-nums; color:var(--ink-soft); font-size:.95rem}
+  .contrast-line{font-weight:900; color:var(--ink)}
+  .contrast-warn{
+    background:var(--pink-bg); border:3px solid var(--pink-ink); color:var(--ink);
+    border-radius:16px; padding:10px 16px; font-weight:900;
+    display:flex; align-items:flex-start; gap:12px; line-height:1.7;
+  }
+  .contrast-warn[hidden]{display:none !important}
+  .warn-close{
+    flex:none; min-height:40px; padding:4px 14px;
+    border:2.5px solid var(--pink-ink); border-radius:999px;
+    background:var(--surface); color:var(--pink-ink); font-weight:900;
+  }
+  .ink-note{margin:0; color:var(--ink-soft); font-weight:800; font-size:.98rem}
+  /* 写真アイコン（絵文字の代わりに実際の写真） */
+  .card-emoji.has-photo,.p-emoji.has-photo{overflow:hidden; padding:0}
+  .card-emoji img,.p-emoji img{width:100%; height:100%; object-fit:cover; display:block; border-radius:inherit}
+  .done-chip img.chip-photo{width:34px; height:34px; object-fit:cover; border-radius:50%; border:2px solid var(--green-ink)}
+  .status-line .status-emoji img{width:44px; height:44px; object-fit:cover; border-radius:10px; display:block}
+  .palette-card-wrap{position:relative}
+  .palette-card-wrap .palette-card{width:100%; height:100%}
+  .palette-photo-btn,.palette-photo-remove{
+    position:absolute; bottom:7px; z-index:3;
+    width:36px; height:36px; border-radius:50%; padding:0;
+    display:grid; place-items:center; font-size:1rem; line-height:1;
+    background:var(--surface); border:2.5px solid var(--purple-ink); color:var(--purple-ink);
+    box-shadow:0 2px 0 rgba(51,51,51,.12);
+  }
+  .palette-photo-btn{right:7px}
+  .palette-photo-remove{left:7px; border-color:var(--pink-ink); color:var(--pink-ink); font-weight:900}
+  .custom-photo-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px}
+  .custom-photo-label{
+    display:inline-flex; align-items:center; gap:8px; min-height:48px; padding:6px 18px;
+    background:var(--surface); border:2.5px solid var(--purple-ink); border-radius:14px;
+    font-weight:900; color:var(--purple-ink); cursor:pointer;
+  }
+  .custom-photo-label input[type="file"]{position:absolute; width:1px; height:1px; opacity:0}
+  .custom-photo-preview{width:52px; height:52px; object-fit:cover; border-radius:14px; border:2.5px solid var(--purple-ink)}
+  .custom-photo-note{font-size:.9rem; font-weight:800; color:var(--ink-soft)}
+  .card-controls{flex-wrap:wrap}
+
+  /* h-tb: 横書き・上から下。カードは横長の行になり、上から下へ進む。
+     全体が一画面に収まるよう、「みる」画面では高さを画面内に収める。 */
+  body[data-layout="h-tb"] .schedule-list{display:flex; flex-direction:column; gap:26px; align-items:stretch}
+  body[data-layout="h-tb"] .sched-card{
+    flex-direction:row; text-align:left; align-items:center;
+    max-width:none; padding:16px 18px 16px 62px; gap:16px;
+  }
+  body[data-mode="view"][data-layout="h-tb"] .sched-card{padding:16px 20px 16px 66px}
+  body[data-layout="h-tb"] .sched-card.has-next::after{
+    content:"⬇"; top:auto; bottom:-24px; right:auto; left:50%; transform:translateX(-50%);
+  }
+  body[data-layout="h-tb"] .card-main{width:auto}
+  body[data-layout="h-tb"] .card-meta{justify-content:flex-start}
+  body[data-layout="h-tb"] .done-btn{margin-top:0; margin-left:auto}
+  body[data-layout="h-tb"] .order-num{top:50%; transform:translateY(-50%); left:14px}
+  /* 多いときに縦へ潰して時刻や名前を切らない。カードの高さは確保し、
+     入り切らない分はページをスクロールして全体と最後が見える形にする。 */
+  body[data-mode="view"][data-layout="h-tb"] .sched-card{flex:none; min-height:88px}
+  body[data-layout="h-tb"] .schedule-list[data-density="compact"]{gap:22px}
+  body[data-layout="h-tb"] .schedule-list[data-density="compact"] .sched-card.has-next::after{bottom:-20px; right:auto; font-size:1.2rem}
+  body[data-layout="h-tb"] .schedule-list[data-density="tiny"]{gap:17px}
+  body[data-layout="h-tb"] .schedule-list[data-density="tiny"] .sched-card.has-next::after{bottom:-15px; right:auto; font-size:.95rem}
+  body[data-layout="h-tb"] .schedule-list[data-density="tiny"] .sched-card{padding:8px 12px 8px 48px}
+  body[data-mode="view"][data-layout="h-tb"] .card-emoji{width:56px; height:56px; font-size:2.1rem; border-radius:14px}
+  body[data-mode="view"][data-layout="h-tb"] .schedule-list[data-density="compact"] .card-emoji{width:48px; height:48px; font-size:1.8rem}
+  body[data-mode="view"][data-layout="h-tb"] .schedule-list[data-density="tiny"] .card-emoji{width:40px; height:40px; font-size:1.5rem}
+  body[data-layout="h-tb"] .card-main{display:flex; flex-direction:column; align-items:flex-start; gap:4px; flex:1 1 auto; min-width:0}
+  body[data-layout="h-tb"] .card-label{white-space:normal; overflow-wrap:anywhere; line-height:1.7; text-align:left}
+  body[data-layout="h-tb"] .card-meta{margin-top:0}
+  body[data-mode="view"][data-layout="h-tb"] .done-btn{width:56px; height:56px}
+  /* 縦書きでも時刻入力は横書きのまま、切れない大きさで出す */
+  body[data-layout="v-lr"] .time-input{width:100%; min-width:0; max-width:156px; min-height:48px; font-size:1.05rem; padding:2px 6px; text-align:center}
+  body[data-layout="v-lr"] .card-main{width:100%}
+  body[data-layout="v-lr"] .card-meta{width:100%}
+  body[data-layout="v-lr"] .card-meta{flex-direction:column; gap:6px}
+  body[data-layout="v-lr"] .card-controls{width:100%}
+  body[data-layout="v-lr"] .schedule-list[data-density="compact"] .icon-btn,
+  body[data-layout="v-lr"] .schedule-list[data-density="tiny"] .icon-btn{width:36px; height:36px; font-size:.95rem; border-radius:10px}
+
+  /* v-lr: 縦書き・左から右。カードは左から右へ並び、文字は縦書き。
+     縦書きではルビは漢字の右側に付く（ruby-position:over が右側になる）。 */
+  body[data-layout="v-lr"] .card-label{
+    writing-mode:vertical-rl; text-orientation:upright;
+    max-height:230px; line-height:1.9; letter-spacing:.08em;
+  }
+  body[data-layout="v-lr"] .card-label ruby{ruby-position:over}
+  body[data-layout="v-lr"] .sched-card{min-height:330px; justify-content:flex-start}
+  body[data-mode="view"][data-layout="v-lr"] .sched-card{min-height:380px}
+  body[data-layout="v-lr"] .schedule-list[data-density="compact"] .sched-card{min-height:290px}
+  body[data-layout="v-lr"] .schedule-list[data-density="tiny"] .sched-card{min-height:250px}
+  body[data-layout="v-lr"] .schedule-list[data-density="tiny"] .card-label{max-height:170px}
+  body[data-layout="v-lr"] .card-main{display:flex; flex-direction:column; align-items:center; gap:8px}
+
+  /* ---------- mobile ---------- */
+  @media (max-width:860px){
+    main{grid-template-columns:minmax(0,1fr); padding:16px 12px 48px; gap:18px}
+    .palette{position:static; max-height:none; overflow:visible}
+    .jump-link{display:inline-flex}
+    body[data-mode="view"] .jump-link{display:none}
+    .panel{padding:18px 14px}
+    .card-emoji{width:66px; height:66px; font-size:2.4rem; border-radius:16px}
+    body[data-mode="view"] .card-emoji{width:84px; height:84px; font-size:3.2rem}
+    .sched-card.is-done .card-emoji::after{width:34px; height:34px; font-size:1.3rem; top:-11px; right:-11px}
+    .order-num{width:32px; height:32px; font-size:.95rem}
+    .schedule-list{--flow-gap:20px; padding:14px 2px 18px}
+    .sched-card{gap:9px; padding:40px 8px 14px}
+    .sched-card.has-next::after{font-size:1.25rem}
+    body[data-mode="view"] .sched-card{padding:44px 10px 16px; gap:10px}
+    body[data-mode="view"] .schedule-list[data-density="tiny"] .card-emoji{width:42px; height:42px; font-size:1.55rem}
+    body[data-mode="view"] .schedule-list[data-density="tiny"] .card-label{font-size:.92rem}
+    body[data-mode="view"] .schedule-list[data-density="tiny"] .done-btn{width:42px; height:42px}
+    .card-controls{flex-direction:row; gap:8px; justify-content:center}
+    .icon-btn{width:48px; height:48px}
+    .done-btn{width:54px; height:54px}
+    body[data-mode="view"] .done-btn{width:66px; height:66px}
+    .progress-wrap{order:3; flex-basis:100%; max-width:none}
+    .palette-grid{grid-template-columns:repeat(auto-fill,minmax(102px,1fr))}
+    .segmented button{padding:6px 14px}
+    .text-toggle button{padding:6px 12px}
+  }
+
+
+  /* ---------- スマホ（iPhone実機・アプリ内ブラウザ） ----------
+     上→下モードのつくる画面で、操作ボタン列が名前の領域を
+     圧迫して名前が縦に崩れ、ボタンが重なる問題への対応。
+     カード内をグリッドにし、操作ボタンは2段目へ回す。 */
+  @media (max-width:700px){
+    .toolbar{padding:8px 10px; gap:8px 10px}
+    .segmented button{min-height:44px; padding:4px 12px; font-size:.98rem}
+    .text-toggle button{padding:4px 10px}
+    .btn{min-height:44px; padding:4px 14px; font-size:.98rem}
+    .btn-primary{font-size:1.02rem; padding:4px 16px}
+    .jump-link{min-height:44px; padding:4px 12px}
+    .progress-wrap{min-width:0; padding:5px 12px 5px 8px}
+    .progress-text{font-size:.92rem}
+    main{padding:12px 10px 44px; gap:16px}
+    .panel{padding:14px 10px; border-radius:16px}
+    .title-input{font-size:1.35rem; padding:6px 14px; flex-basis:180px}
+    .status-line{font-size:1.05rem; padding:10px 12px; gap:8px}
+    .flow-hint,.remaining-pill{font-size:.95rem; padding:4px 14px}
+    .icon-btn{width:44px; height:44px}
+    .toast{font-size:.95rem; padding:12px 44px 12px 16px; max-width:calc(100vw - 24px)}
+    .palette-grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+    .color-preset{min-width:76px}
+    .schedule-actions{gap:8px}
+    /* 上→下: 1段目=アイコン・名前/時刻・チェック、2段目=操作ボタン */
+    body[data-layout="h-tb"] .sched-card{
+      display:grid; align-items:center;
+      grid-template-columns:auto minmax(0,1fr) auto;
+      grid-template-areas:"emoji main done" "controls controls controls";
+      padding:12px 12px 12px 48px; gap:10px 12px;
+    }
+    body[data-mode="view"][data-layout="h-tb"] .sched-card{
+      grid-template-areas:"emoji main done"; padding:12px 12px 12px 48px;
+    }
+    body[data-layout="h-tb"] .card-emoji{grid-area:emoji; width:52px; height:52px; font-size:1.9rem; border-radius:14px}
+    body[data-mode="view"][data-layout="h-tb"] .card-emoji{width:56px; height:56px; font-size:2rem}
+    body[data-layout="h-tb"] .card-main{grid-area:main; min-width:0}
+    body[data-layout="h-tb"] .card-label{font-size:1.3rem; overflow-wrap:break-word; width:100%; text-align:left}
+    body[data-layout="h-tb"] .card-controls{
+      grid-area:controls; width:100%; justify-content:flex-end; gap:8px;
+    }
+    body[data-layout="h-tb"] .done-btn{grid-area:done; width:48px; height:48px; margin:0}
+    body[data-mode="view"][data-layout="h-tb"] .done-btn{width:56px; height:56px}
+    body[data-layout="h-tb"] .order-num{left:8px; width:30px; height:30px; font-size:.92rem}
+    body[data-layout="h-tb"] .time-input{max-width:150px; min-height:44px}
+    body[data-layout="h-tb"] .schedule-list{gap:20px}
+    body[data-layout="h-tb"] .sched-card.has-next::after{bottom:-19px}
+    /* 左→右／縦書き: 2列でも操作ボタンが重ならないよう小さめに */
+    body[data-layout="h-lr"] .card-label,
+    body[data-layout="v-lr"] .card-label{overflow-wrap:break-word}
+  }
+
+  /* ---------- print: A4 portrait, big cards（画面と同じほんわかカード） ---------- */
+  @media print{
+    @page{size:A4 landscape; margin:11mm}
+    /* 印刷も画面で選んだ背景色・文字色（とカテゴリ色）をそのまま使う。
+       濃い背景色はインクを多く使う旨は設定画面に常時表示している。 */
+    html,body{print-color-adjust:exact; -webkit-print-color-adjust:exact}
+    /* 色を変えた直後に印刷しても、遷移途中の色にならないようにする */
+    *{print-color-adjust:exact; -webkit-print-color-adjust:exact; transition:none !important; animation:none !important}
+    body{background:var(--bg); color:var(--ink); padding:0}
+    .toolbar,.palette,.schedule-actions,.toast,.status-line,.app-foot,.lock-overlay,
+    .date-field,.card-controls,.done-btn,.time-input,
+    .done-tray,.all-done-panel,.remaining-pill{display:none !important}
+    /* 消える設定でも、印刷では終わった分も含め全予定を出す */
+    .sched-card{display:flex !important}
+    .order-num{display:none !important}
+    .print-order-num{
+      position:absolute; top:3mm; left:3mm;
+      display:grid !important; flex:none; width:9mm; height:9mm; border-radius:50%;
+      place-items:center; font-size:13pt; font-weight:900;
+      border:2.5pt solid var(--ink-soft); background:var(--surface); color:var(--ink);
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    .sched-card.is-done .print-order-num{background:var(--green-ink); border-color:var(--green-ink); color:var(--bg)}
+    body.locked main{display:none !important}
+    main{display:block; max-width:none; padding:0}
+    .panel{border:0; box-shadow:none; padding:0; background:var(--bg)}
+    .print-head{display:block; text-align:center; margin-bottom:5mm}
+    .print-head .print-title{
+      display:inline-block;
+      font-size:26pt; font-weight:900; margin:0; color:var(--ink);
+      background:var(--yellow-bg); border:3pt solid var(--yellow-ink);
+      border-radius:8mm; padding:3mm 10mm;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    .print-head .print-title::before{content:"🌈 "}
+    .print-head .print-date{
+      display:inline-block;
+      font-size:15pt; font-weight:800; color:var(--ink); margin:4mm 0 0;
+      background:var(--blue-bg); border:2.5pt solid var(--blue-ink);
+      border-radius:999px; padding:1.5mm 7mm;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    .schedule-head{display:none}
+    .schedule-list{display:flex; flex-direction:row; flex-wrap:wrap; justify-content:flex-start; overflow:visible; gap:4mm 9mm; padding:4mm 2mm}
+    /* 印刷の左→右（横書き・縦書き）はカード36mm＋間隔9mmで1行6枚。
+       行末では画面と同じ戻り矢印の案内を全幅で差し込む（beforeprint）。
+       右向き矢印だけだと行末で次の行先頭が分からなくなるため。 */
+    .wrap-guide{
+      flex:0 0 100%; height:5mm; min-height:0; margin:-5.5mm 0;
+      break-inside:avoid; page-break-inside:avoid;
+    }
+    .wrap-guide svg{height:5mm}
+    .wrap-guide .wrap-label{font-size:9.5pt; padding:0 4mm; line-height:1.45}
+    .sched-card.print-wraps::after{content:none !important}
+    .flow-hint{display:none !important}
+    body[data-mode] .sched-card{
+      flex:0 0 36mm; width:36mm;
+      border:3pt solid var(--ink-soft); border-radius:7mm;
+      padding:11mm 2.5mm 3.5mm; gap:2.5mm; break-inside:avoid; box-shadow:none;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    .sched-card:not(:last-child)::after{content:"➜"; position:absolute; top:50%; right:-7.5mm; transform:translateY(-50%); font-size:15pt; font-weight:900; color:var(--yellow-ink)}
+    /* 印刷でもカテゴリの淡い塗り＋濃い枠（全面ベタ塗りはしない） */
+    .sched-card:has(> .card-emoji.cat-flow)  {background:var(--cat-flow);   border-color:var(--cat-flow-ink)}
+    .sched-card:has(> .card-emoji.cat-study) {background:var(--cat-study);  border-color:var(--cat-study-ink)}
+    .sched-card:has(> .card-emoji.cat-body)  {background:var(--cat-body);   border-color:var(--cat-body-ink)}
+    .sched-card:has(> .card-emoji.cat-fun)   {background:var(--cat-fun);    border-color:var(--cat-fun-ink)}
+    .sched-card:has(> .card-emoji.cat-custom){background:var(--cat-custom); border-color:var(--cat-custom-ink)}
+    .sched-card.is-done{background:var(--green-bg); border-color:var(--green-ink); color:var(--ink)}
+    .sched-card.is-now{box-shadow:none; border-color:var(--yellow-ink); border-width:3.5pt}
+    .order-num{
+      width:11mm; height:11mm; font-size:15pt;
+      border:2.5pt solid var(--ink-soft); background:var(--surface); color:var(--ink);
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    .sched-card.is-done .order-num{background:var(--green-ink); border-color:var(--green-ink); color:var(--bg)}
+    body[data-mode] .card-emoji{
+      width:19mm; height:19mm; font-size:31pt; border-radius:6mm;
+      background:var(--surface); border:3pt solid var(--line);
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    .card-emoji.cat-flow{border-color:var(--cat-flow-ink)}
+    .card-emoji.cat-study{border-color:var(--cat-study-ink)}
+    .card-emoji.cat-body{border-color:var(--cat-body-ink)}
+    .card-emoji.cat-fun{border-color:var(--cat-fun-ink)}
+    .card-emoji.cat-custom{border-color:var(--cat-custom-ink)}
+    .sched-card.is-done .card-emoji::after{
+      width:13mm; height:13mm; font-size:22pt; top:-5mm; right:-5mm;
+      border-width:3pt; box-shadow:none;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    body[data-mode] .card-label{font-size:17pt; color:var(--ink); line-height:1.5; white-space:nowrap}
+    .card-label rt{color:var(--ink-soft)}
+    .time-view{
+      display:inline-block !important; font-size:12pt; color:var(--ink); white-space:nowrap;
+      background:var(--surface); border:2.5pt solid var(--line);
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    .now-pill{display:none}
+    .last-pill{font-size:11pt; white-space:nowrap; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+    .done-pill{
+      background:var(--surface); color:var(--green-ink); border:2.5pt solid var(--green-ink);
+      font-size:11pt; white-space:nowrap;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    /* 印刷のチェック欄：おわったら はなまる◎ */
+    .print-check{
+      margin-top:auto;
+      flex:none; width:10.5mm; height:10.5mm; border:3pt solid var(--green-ink); border-radius:4mm;
+      display:grid; place-items:center; font-size:20pt; font-weight:900; color:transparent;
+      background:var(--surface);
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    .sched-card.is-done .print-check{background:var(--pink-bg); border-color:var(--pink-ink)}
+    .sched-card.is-done .print-check::before{content:"◎"; color:var(--pink-ink); line-height:1}
+    .empty-state{
+      border-color:var(--yellow-ink); color:var(--ink); background:var(--yellow-bg);
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+
+    /* 印刷も表示モードに合わせる */
+    body[data-layout="h-tb"]{page:portrait}
+    body[data-layout="h-lr"],body[data-layout="v-lr"]{page:landscape}
+    body[data-layout="h-tb"] .schedule-list{flex-direction:column; flex-wrap:nowrap; gap:8mm; align-items:stretch}
+    body[data-mode][data-layout="h-tb"] .sched-card{
+      flex:none; width:auto; flex-direction:row; text-align:left; align-items:center;
+      padding:4mm 6mm 4mm 16mm; gap:5mm;
+    }
+    body[data-layout="h-tb"] .sched-card:not(:last-child)::after{
+      content:"⬇"; top:auto; bottom:-7mm; right:auto; left:50%; transform:translateX(-50%);
+    }
+    body[data-layout="h-tb"] .print-order-num{top:50%; transform:translateY(-50%); left:4mm}
+    body[data-layout="h-tb"] .card-meta{justify-content:flex-start}
+    body[data-layout="h-tb"] .print-check{margin-top:0; margin-left:auto}
+    body[data-layout="v-lr"] .card-label{
+      writing-mode:vertical-rl; text-orientation:upright; white-space:normal;
+      max-height:52mm; line-height:1.9;
+    }
+    body[data-layout="v-lr"] .card-label ruby{ruby-position:over}
+    body[data-mode][data-layout="v-lr"] .sched-card{min-height:78mm; justify-content:flex-start}
+    .card-emoji img{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+    /* 印刷物の著作表示：予定の邪魔にならないよう右下に小さく */
+    .print-foot{
+      display:block; text-align:right; margin:4mm 1mm 0;
+      font-size:8pt; font-weight:700; color:var(--ink-soft);
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+  }
+  @page portrait{size:A4 portrait; margin:11mm}
+  @page landscape{size:A4 landscape; margin:11mm}
+  @media screen{ .print-check{display:none} }
+</style>
+</head>
+<body data-mode="edit" data-done-style="hide" data-layout="h-lr" data-theme="dark">
+
+<header class="toolbar no-print">
+  <div class="segmented" role="group" aria-label="モード切り替え">
+    <button type="button" id="modeEdit" aria-pressed="true">✏️ つくる</button>
+    <button type="button" id="modeView" aria-pressed="false">👀 みる</button>
+  </div>
+  <div class="segmented text-toggle" role="group" aria-label="ひらがなと漢字の切り替え">
+    <button type="button" id="textKana" aria-pressed="false">ひらがな</button>
+    <button type="button" id="textKanji" aria-pressed="true"><ruby>漢字<rt>かんじ</rt></ruby></button>
+  </div>
+  <div class="progress-wrap" aria-label="進み具合">
+    <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+    <span class="progress-text" id="progressText">0 / 0 おわった</span>
+  </div>
+  <div class="spacer"></div>
+  <a class="jump-link" id="jumpLink" href="#palette">カードへ ↓</a>
+  <button type="button" class="btn" id="lockBtn">🔒 ロック</button>
+  <button type="button" class="btn btn-primary" id="printBtn">🖨️ いんさつ</button>
+</header>
+
+<main>
+  <section class="panel" aria-label="今日のスケジュール">
+    <div class="print-head">
+      <p class="print-title" id="printTitle">きょうのよてい</p>
+      <p class="print-date" id="printDate"></p>
+    </div>
+
+    <div class="schedule-head">
+      <input class="title-input" id="titleInput" type="text" value="きょうのよてい"
+             aria-label="スケジュールのタイトル" maxlength="30">
+      <span class="date-label" id="dateLabel"></span>
+      <label class="date-field"><span id="dateFieldLabel">ひづけ</span>
+        <input type="date" id="dateInput" aria-label="日付">
+      </label>
+    </div>
+
+    <p class="status-line" id="statusLine" aria-live="polite"></p>
+
+    <div class="flow-row">
+      <p class="flow-hint" id="flowHint">⬅ ひだりから みぎへ すすむよ ➡</p>
+      <p class="remaining-pill" id="remainingPill" aria-live="polite" hidden></p>
+    </div>
+    <ol class="schedule-list" id="scheduleList"></ol>
+    <div class="empty-state" id="emptyState" hidden>
+      <span class="big">🗓️</span>
+      <span id="emptyText">まだ カードが ありません。<br>カードを えらんで つくろう！</span>
+    </div>
+
+    <div class="all-done-panel" id="allDonePanel" hidden>
+      <span class="big" aria-hidden="true">🌈</span>
+      <p class="all-done-title" id="allDoneTitle">ぜんぶ おわった</p>
+      <p class="all-done-sub" id="allDoneSub">きょうの よていは おわりだよ</p>
+    </div>
+
+    <section class="done-tray" id="doneTray" hidden aria-label="おわったもの">
+      <p class="done-tray-label" id="doneTrayLabel">おわったもの（タップで もどす）</p>
+      <div class="done-chips" id="doneChips"></div>
+    </section>
+
+    <p class="print-foot">ふずる先生 © 2026　<span id="printVersion"></span></p>
+
+    <div class="schedule-actions">
+      <span class="layout-setting">
+        <span id="layoutLabel">ならびかた</span>
+        <span class="segmented small" role="group" aria-label="表示モード">
+          <button type="button" id="layoutHLr" aria-pressed="true">よこ →</button>
+          <button type="button" id="layoutHTb" aria-pressed="false">よこ ↓</button>
+          <button type="button" id="layoutVLr" aria-pressed="false">たて →</button>
+        </span>
+      </span>
+      <span class="theme-setting">
+        <span id="themeLabel">あかるさ</span>
+        <span class="segmented small" role="group" aria-label="背景の明るさ">
+          <button type="button" id="themeDark" aria-pressed="true">くらい</button>
+          <button type="button" id="themeLight" aria-pressed="false">あかるい</button>
+        </span>
+      </span>
+      <div class="color-setting" id="colorSetting">
+        <div class="color-setting-head">
+          <span class="color-setting-title" id="colorLabel">🎨 いろ</span>
+          <span id="colorHint">はいけいと もじの いろを えらべます。いんさつにも おなじ いろを つかいます。</span>
+        </div>
+        <div class="color-presets" id="colorPresets" role="group" aria-label="色のプリセット"></div>
+        <div class="color-pickers">
+          <label class="color-picker"><span id="bgColorLabel">はいけいの いろ</span>
+            <input type="color" id="bgColorInput" value="#1a1a1a" aria-label="背景色を選ぶ">
+            <span class="color-hex" id="bgColorHex">#1A1A1A</span>
+          </label>
+          <label class="color-picker"><span id="inkColorLabel">もじの いろ</span>
+            <input type="color" id="inkColorInput" value="#e8e2d6" aria-label="文字色を選ぶ">
+            <span class="color-hex" id="inkColorHex">#E8E2D6</span>
+          </label>
+          <span class="contrast-line" id="contrastLine" aria-live="polite"></span>
+        </div>
+        <div class="contrast-warn" id="contrastWarn" role="alert" hidden>
+          <span>⚠️ この色の組み合わせは、背景と文字の差が小さくて文字が読みにくくなります（目安 4.5:1 未満）。そのまま使うこともできますが、読めるか確かめてください。</span>
+          <button type="button" class="warn-close" id="contrastWarnClose" aria-label="警告を閉じる">✕ 閉じる</button>
+        </div>
+        <p class="ink-note" id="inkNote">🖨️ 印刷にも、選んだ背景色・文字色を使います。濃い背景色で印刷するとインクをたくさん使います。印刷する前にプレビューで確かめてください。</p>
+      </div>
+      <span class="done-style-setting">
+        <span id="doneStyleLabel">おわったら</span>
+        <span class="segmented small" role="group" aria-label="おわったときの見せ方">
+          <button type="button" id="doneStyleHide" aria-pressed="true">きえる</button>
+          <button type="button" id="doneStyleHanamaru" aria-pressed="false">はなまる</button>
+        </span>
+      </span>
+      <button type="button" class="btn" id="uncheckBtn">↩️ <span id="uncheckText">チェックを ぜんぶ 外す</span></button>
+      <button type="button" class="btn btn-danger-ghost" id="clearBtn">🗑️ <span id="clearText">ぜんぶ 消す</span></button>
+      <span class="confirm-box" id="confirmBox">
+        <span id="confirmText">ほんとうに ぜんぶ 消しますか？</span>
+        <button type="button" class="btn btn-danger" id="clearYes">消す</button>
+        <button type="button" class="btn" id="clearNo">やめる</button>
+      </span>
+    </div>
+  </section>
+
+  <aside class="panel palette" id="palette" aria-label="活動カード一覧">
+    <h2 id="paletteTitle">カードを えらぶ</h2>
+    <p class="hint" id="paletteHint">タップすると、よていに ふえます。</p>
+    <div id="paletteGroups"></div>
+
+    <form class="custom-form" id="customForm">
+      <h3 id="customTitle">✨ じぶんで カードを つくる</h3>
+      <div class="custom-row">
+        <select name="customEmoji" aria-label="絵文字を選ぶ">
+          <option>⭐</option><option>🎈</option><option>🚶</option><option>🧸</option>
+          <option>🎤</option><option>🏊</option><option>🌳</option><option>🍎</option>
+          <option>✂️</option><option>📷</option><option>💻</option><option>🤝</option>
+        </select>
+        <input name="customLabel" type="text" placeholder="なまえ（例：散歩）" maxlength="14" required aria-label="カードの名前">
+        <input name="customReading" type="text" placeholder="ふりがな（例：さんぽ）" maxlength="18" aria-label="ふりがな">
+        <button type="submit" class="btn btn-primary" id="customSubmit">＋ ついか</button>
+      </div>
+      <div class="custom-photo-row">
+        <label class="custom-photo-label">📷 <span id="customPhotoText">しゃしんを つける</span>
+          <input type="file" id="customPhotoInput" accept="image/*" aria-label="カードの写真を選ぶ">
+        </label>
+        <img class="custom-photo-preview" id="customPhotoPreview" alt="" hidden>
+        <button type="button" class="link-btn" id="customPhotoClear" hidden>しゃしんを 外す</button>
+        <span class="custom-photo-note" id="customPhotoNote">写真はこの端末の中だけに保存されます</span>
+      </div>
+    </form>
+    <input type="file" id="photoPicker" accept="image/*" hidden aria-hidden="true" tabindex="-1">
+
+    <div class="palette-foot">
+      <button type="button" class="link-btn" id="sampleBtn">サンプルに もどす</button>
+    </div>
+  </aside>
+</main>
+
+<footer class="app-foot no-print">
+  <span class="foot-note">
+    <span>入力した内容はこの端末の中だけに保存されます（外部送信なし）</span>
+    <span class="foot-storage" id="storageInfo"></span>
+    <span class="foot-terms" id="termsText">教室・家庭で自由に使ってください。再配布や販売はしないでください。</span>
+    <span class="foot-copy">ふずる先生 © 2026　<span id="versionLabel"></span></span>
+  </span>
+  <span class="foot-actions">
+    <button type="button" class="link-btn" id="eraseAllBtn">データをすべて消去（引き継ぎ・廃棄用）</button>
+    <span class="confirm-box" id="eraseConfirmBox">
+      <span>予定・自作カード・写真・ロック番号をすべて消して初期状態に戻しますか？</span>
+      <button type="button" class="btn btn-danger" id="eraseYes">すべて消去</button>
+      <button type="button" class="btn" id="eraseNo">やめる</button>
+    </span>
+  </span>
+</footer>
+
+<div class="lock-overlay no-print" id="lockOverlay" role="dialog" aria-modal="true" aria-labelledby="lockTitle" hidden>
+  <div class="lock-box">
+    <div class="lock-emoji" aria-hidden="true">🔒</div>
+    <h2 id="lockTitle">ロック中</h2>
+    <p id="lockMessage">4桁の番号を入力してください。</p>
+    <form id="lockForm">
+      <label for="lockPin" id="lockPinLabel">番号（4桁）</label>
+      <input id="lockPin" type="password" inputmode="numeric" autocomplete="off"
+             pattern="[0-9]{4}" maxlength="4" required aria-describedby="lockError">
+      <div id="lockConfirmWrap" hidden>
+        <label for="lockPinConfirm">もう一度入力</label>
+        <input id="lockPinConfirm" type="password" inputmode="numeric" autocomplete="off"
+               pattern="[0-9]{4}" maxlength="4">
+      </div>
+      <button type="submit" class="btn btn-primary" id="lockSubmit">解除する</button>
+      <div class="lock-error" id="lockError" role="alert" aria-live="polite"></div>
+    </form>
+    <div class="lock-reset" id="lockResetWrap">
+      <button type="button" class="link-btn" id="lockResetBtn">番号を忘れた場合：データを消去して初期化</button>
+      <span class="confirm-box" id="lockResetConfirmBox">
+        <span>予定・自作カード・写真・ロック番号をすべて消して初期状態に戻しますか？</span>
+        <button type="button" class="btn btn-danger" id="lockResetYes">消去して初期化</button>
+        <button type="button" class="btn" id="lockResetNo">やめる</button>
+      </span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" class="toast-close" id="toastClose" aria-label="お知らせを閉じる">✕</button></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     視覚スケジュール作成ツール
+     更新履歴:
+       1.9.1 (2026-12-26) 行末の折り返し矢印を修正。右下の下向き
+                          矢印だけでは真下のカードへ進むように見える
+                          （2→4に見える）ため、行間いっぱいに右から
+                          左へ戻る大きな矢印と「つぎは ひだり」の札を
+                          出し、次の行の左端を指す形にした。
+                          横書き左→右・縦書き左→右の画面と印刷
+                          （印刷は1行6枚に固定して行末に案内）で対応。
+                          1列幅では下向き矢印、上→下モードは従来どおり。
+                          保存形式は変更なし
+       1.9.0 (2026-12-26) 保存先をIndexedDB優先に変更（localStorageより
+                          容量が大きく、写真が多くても保存しやすい）。
+                          使えない環境ではlocalStorageへ自動で切り替え、
+                          既存のlocalStorageデータは移行して読み込む。
+                          どちらも使えない／容量不足の開き方では、
+                          理由と対処（SafariやChromeで開く）を一度だけ
+                          案内し、警告を繰り返さない。写真なしの予定だけ
+                          保存できる場合はその旨も知らせる。
+                          起動時の初期表示は保存確認を待たず先に出す。
+                          保存形式（schemaVersion 6）は変更なし
+       1.8.3 (2026-12-26) iPhone実機（アプリ内ブラウザ）で上→下
+                          モードのつくる画面が崩れる問題を修正。
+                          操作ボタンが名前の領域を圧迫していたため、
+                          スマホ幅ではカード内をグリッドにし操作を
+                          2段目へ。文字の自動拡大も止めた。
+                          旧データの大きい写真は、保存を試みる前に
+                          起動直後に自動圧縮・重複解消し、それでも
+                          保存できないときはさらに強く圧縮して再試行。
+                          警告は短くし、自動で消えるまでの時間を短縮。
+                          保存形式は変更なし
+       1.8.2 (2026-12-26) 時刻表示が切れて見える問題を修正。カードに
+                          時刻が収まる最小幅を持たせ、入り切らない分は
+                          次の行へ折り返す形に（列数と密度は画面幅から
+                          決定。全体と最後のカードは常に見える）。
+                          時刻ピルは折り返し禁止・等幅数字にし、
+                          時刻入力も幅いっぱい・大きめの文字に。
+                          縦書きの時刻入力も小さくしない。
+                          上から下モードでカードが縦に潰れる問題、
+                          ステータスの変な改行、ルビの行の重なりも修正。
+                          写真の圧縮を強め（256px・1枚約28KB以下目標）、
+                          同じ写真の重複保存をやめ、既存の大きい写真は
+                          起動後に自動で小さくする。保存容量の目安を
+                          フッターに表示。警告・お知らせは自動で消え、
+                          ×ボタンでも閉じられるようにした。
+                          保存形式は変更なし（個別に写真を外した印のみ追加）
+       1.8.1 (2026-12-26) フッターに著作表示「ふずる先生 © 2026」と
+                          利用条件を追加（ひらがな／漢字切り替えに連動し、
+                          漢字版はルビ真上）。印刷物にも右下に小さく
+                          著作表示を入れる。保存形式は変更なし
+       1.8.0 (2026-12-26) 背景色と文字色を選べる設定を追加
+                          （プリセット8種＋カラーピッカー。既定は
+                          ダークグレー #1A1A1A／文字 #E8E2D6、明るい
+                          クリームもプリセットに維持）。選んだ色は
+                          印刷にも反映し（print-color-adjust:exact）、
+                          濃い背景のインク使用量の注意を設定画面に
+                          常時表示。コントラスト比4.5:1未満は警告。
+                          起動直後の色の先読みも拡張（白い閃光防止）。
+                          保存形式に colors を追加
+                          （schemaVersion 6、旧データは移行で保持し、
+                          theme から色へ引き継ぐ）
+       1.7.0 (2026-12-26) 背景をダークグレー（#1A1A1A〜#222222）基調の
+                          テーマを既定に（目の疲れ・まぶしさ対策。
+                          明るいテーマも設定で選択可、印刷は明るいまま）。
+                          起動高速化: パレット描画を初期表示の後へ回し、
+                          写真は非同期デコード、起動直後の白い閃光を防止。
+                          保存形式に theme を追加
+                          （schemaVersion 5、旧データは移行で保持）
+       1.6.0 (2026-12-26) 表示モード3種（横書き・左から右／横書き・
+                          上から下／縦書き・左から右）を追加。縦書きでは
+                          ルビは漢字の右側。カードのアイコンに実際の
+                          写真を使えるように（自作カード・既存カードとも。
+                          写真は縮小して端末内のみに保存、外部送信なし）。
+                          保存形式に layoutMode と cardPhotos を追加
+                          （schemaVersion 4、旧データは移行で保持）
+       1.5.0 (2026-12-26) 全体の予定が一画面に収まり最後まで見える形に
+                          （横スクロールをやめ、多いときはカードを
+                          自動で小さくする）。「あと○つ」の残り数と
+                          最後のカードの「さいご」の目印を追加。
+                          保存形式は変更なし
+       1.4.0 (2026-12-26) 予定の並びを縦リストから左→右の横並びに変更
+                          （「いま」は左端、終わって消えると左へ詰まる。
+                          多いときは横スクロール、印刷は横向きで
+                          左→右に折り返す。保存形式は変更なし）
+       1.3.0 (2026-12-26) 「みる」画面で終わったカードが目の前から消える
+                          スタイルを既定に（設定ではなまる表示にも切替可）。
+                          消えた分は「おわったもの」から戻せ、印刷では
+                          全予定が出る。保存形式に doneStyle を追加
+                          （schemaVersion 3、旧データは移行で保持）
+       1.2.0 (2026-12-25) 共通デザインシステム「ほんわかカード」で
+                          見た目を刷新（機能・保存データ形式は変更なし）
+       1.1.0 (2026-12-25) 簡易ロック（4桁番号）・全消去ボタン・
+                          バージョン表示・保存データ移行を追加
+       1.0.0              初版（ひらがな／漢字ルビ切り替え等）
+     方針: 入力データは端末内（IndexedDB優先、使えなければ
+           localStorage）のみに保存し、外部通信・外部リソース
+           読み込みは行わない。
+     ============================================================ */
+  var APP_VERSION = "1.9.1";
+  var SCHEMA_VERSION = 6;
+  var STORAGE_KEY = "visual-schedule-v1";
+  var META_KEY = "visual-schedule-meta-v1"; /* 色だけの小さな控え（起動時の色先読み用） */
+  var IDB_NAME = "visual-schedule-db";
+  var IDB_STORE = "kv";
+  var IDB_KEY = "state";
+
+  var GROUPS = [
+    { id:"flow",  name:"いちにちの ながれ", nameKanji:"<ruby>一日<rt>いちにち</rt></ruby>の<ruby>流<rt>なが</rt></ruby>れ", cards:[
+      ["🎒","登校","とうこう"],["🌅","朝の会","あさのかい"],["🍱","給食","きゅうしょく"],
+      ["🧹","掃除","そうじ"],["👋","帰りの会","かえりのかい"],["🏠","下校","げこう"]
+    ]},
+    { id:"study", name:"べんきょう", nameKanji:"<ruby>勉強<rt>べんきょう</rt></ruby>", cards:[
+      ["📖","国語","こくご"],["🧮","算数","さんすう"],["🔬","理科","りか"],
+      ["🗺️","社会","しゃかい"],["🔤","英語","えいご"],["🌱","生活","せいかつ"],
+      ["💛","道徳","どうとく"],["🔎","総合","そうごう"]
+    ]},
+    { id:"body",  name:"からだ・つくる", nameKanji:"<ruby>体<rt>からだ</rt></ruby>・<ruby>作<rt>つく</rt></ruby>る", cards:[
+      ["🎵","音楽","おんがく"],["🎨","図工","ずこう"],["🏃","体育","たいいく"],
+      ["🍳","家庭科","かていか"],["🛠️","作業","さぎょう"],["🎯","自立活動","じりつかつどう"]
+    ]},
+    { id:"fun",   name:"たのしみ・せいかつ", nameKanji:"<ruby>楽<rt>たの</rt></ruby>しみ・<ruby>生活<rt>せいかつ</rt></ruby>", cards:[
+      ["🛝","休み時間","やすみじかん"],["📚","図書","としょ"],
+      ["🧼","手洗い","てあらい"],["🪥","歯みがき","はみがき"]
+    ]}
+  ];
+
+  function sampleItems(){
+    return [
+      mk("🌅","朝の会","あさのかい","flow","08:45"),
+      mk("📖","国語","こくご","study","09:00"),
+      mk("🧮","算数","さんすう","study","09:50"),
+      mk("🍱","給食","きゅうしょく","flow","12:15"),
+      mk("🧹","掃除","そうじ","flow","13:00"),
+      mk("👋","帰りの会","かえりのかい","flow","14:45")
+    ];
+  }
+
+  var uid = 0;
+  function mk(emoji,label,reading,cat,time,photo){
+    uid += 1;
+    return { id:"i"+Date.now().toString(36)+"-"+uid+"-"+Math.floor(Math.random()*1e6),
+             emoji:emoji, label:label, reading:reading||"", cat:cat||"custom",
+             time:time||"", done:false, photo:photo||null };
+  }
+  function isPhoto(v){ return typeof v==="string" && v.indexOf("data:image/")===0; }
+  function cardKey(cat,label){ return cat+"|"+label; }
+
+  function todayStr(){
+    var d = new Date();
+    var m = String(d.getMonth()+1).padStart(2,"0");
+    var day = String(d.getDate()).padStart(2,"0");
+    return d.getFullYear()+"-"+m+"-"+day;
+  }
+
+  /* ---------- 背景色・文字色 ---------- */
+  var DEFAULT_COLORS = { bg:"#1A1A1A", ink:"#E8E2D6", preset:"dark-gray" };
+  var COLOR_PRESETS = [
+    { id:"dark-gray", name:"くらいグレー",   bg:"#1A1A1A", ink:"#E8E2D6" },
+    { id:"cream",     name:"あかるいクリーム", bg:"#FFF9EE", ink:"#333333" },
+    { id:"white",     name:"しろ",           bg:"#FFFFFF", ink:"#222222" },
+    { id:"black",     name:"くろ",           bg:"#000000", ink:"#F2F2F2" },
+    { id:"night-blue",name:"よるのあお",     bg:"#16233A", ink:"#E6EEF8" },
+    { id:"deep-green",name:"ふかいみどり",   bg:"#1C2E22", ink:"#E4F0E2" },
+    { id:"sakura",    name:"さくら",         bg:"#FDEEF3", ink:"#4A2B38" },
+    { id:"soft-yellow",name:"やわらかいきいろ", bg:"#FFF3C4", ink:"#4A3B12" }
+  ];
+  function isHexColor(v){ return typeof v==="string" && /^#[0-9a-fA-F]{6}$/.test(v); }
+  function normHex(v){ return isHexColor(v) ? v.toUpperCase() : null; }
+  function hexToRgb(hex){
+    var n = parseInt(hex.slice(1), 16);
+    return [(n>>16)&255, (n>>8)&255, n&255];
+  }
+  function rgbToHex(r,g,b){
+    return "#" + [r,g,b].map(function(v){
+      return Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2,"0");
+    }).join("").toUpperCase();
+  }
+  function mixHex(a, b, t){ /* a から b へ t だけ寄せる */
+    var ca = hexToRgb(a), cb = hexToRgb(b);
+    return rgbToHex(ca[0]+(cb[0]-ca[0])*t, ca[1]+(cb[1]-ca[1])*t, ca[2]+(cb[2]-ca[2])*t);
+  }
+  function relLuminance(hex){ /* WCAG相対輝度 */
+    var c = hexToRgb(hex).map(function(v){
+      v = v/255;
+      return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4);
+    });
+    return 0.2126*c[0] + 0.7152*c[1] + 0.0722*c[2];
+  }
+  function contrastRatio(a, b){
+    var la = relLuminance(a), lb = relLuminance(b);
+    return (Math.max(la,lb)+0.05) / (Math.min(la,lb)+0.05);
+  }
+  /* 背景の明るさでカテゴリ色の土台（ダーク／ライト）を決める。
+     カテゴリ色分けの意味（オレンジ=ながれ等）はどちらの土台でも同じ。 */
+  function themeForBg(bg){ return relLuminance(bg) > 0.35 ? "light" : "dark"; }
+
+  function defaultState(){
+    return { schemaVersion:SCHEMA_VERSION, theme:"dark",
+             colors:{ bg:DEFAULT_COLORS.bg, ink:DEFAULT_COLORS.ink, preset:DEFAULT_COLORS.preset },
+             title:"きょうのよてい", date:todayStr(),
+             items:[], customCards:[], textMode:"kanji", lockHash:null, doneStyle:"hide",
+             layoutMode:"h-lr", cardPhotos:{} };
+  }
+  var state = defaultState();
+
+  /* 保存用に、同じ写真の重複コピーを除く。
+     カード本体の写真（cardPhotos／自作カード）と同一の予定内コピーは
+     保存せず、読み込み時に戻す。容量を写真1枚分だけに抑える。 */
+  function serializeState(){
+    var customPhotoByLabel = {};
+    state.customCards.forEach(function(c){
+      if(c && isPhoto(c.photo)) customPhotoByLabel[c.label] = c.photo;
+    });
+    var copy = {};
+    Object.keys(state).forEach(function(k){ copy[k] = state[k]; });
+    copy.items = state.items.map(function(it){
+      var o = {}; Object.keys(it).forEach(function(k){ o[k] = it[k]; });
+      if(isPhoto(o.photo)
+         && (o.photo === state.cardPhotos[cardKey(o.cat, o.label)]
+             || o.photo === customPhotoByLabel[o.label])){
+        o.photo = null;
+      }
+      return o;
+    });
+    copy.customCards = state.customCards.map(function(c){
+      var o = {}; Object.keys(c).forEach(function(k){ o[k] = c[k]; });
+      if(isPhoto(o.photo) && o.photo === state.cardPhotos[cardKey("custom", o.label)]){
+        o.photo = null;
+      }
+      return o;
+    });
+    return copy;
+  }
+  function uniquePhotoCount(){
+    var seen = {};
+    Object.keys(state.cardPhotos || {}).forEach(function(k){
+      if(isPhoto(state.cardPhotos[k])) seen[state.cardPhotos[k]] = 1;
+    });
+    state.customCards.forEach(function(c){ if(c && isPhoto(c.photo)) seen[c.photo] = 1; });
+    state.items.forEach(function(it){ if(isPhoto(it.photo)) seen[it.photo] = 1; });
+    return Object.keys(seen).length;
+  }
+  /* ---------- 保存層（IndexedDB優先／localStorage予備） ----------
+     アプリ内ブラウザやファイル表示ではlocalStorageの上限が極端に
+     小さい・使えないことがあるため、容量の大きいIndexedDBを主にする。
+     どちらも使えない環境では、警告を繰り返さず一度だけ対処を案内する。
+     save()は同期で返し（写真の巻き戻し判定に使う）、実際の書き込みは
+     非同期でまとめて行う。初期表示は保存確認を待たず先に出す。 */
+  var storageMode = "unknown"; /* unknown / idb / local / schedule-only / none */
+  var storageNoticeShown = false;
+  var storageRecoveryPending = false; /* 旧写真の自動圧縮が終わるまで保存警告を出さない */
+  var saveRevision = 0;
+  var loadedSavedAt = 0;
+  var pendingSerialized = null;
+  var persistRunning = false;
+  var idbPromise = null;
+
+  function updateStorageInfo(serialized){
+    var el = document.getElementById("storageInfo");
+    if(!el) return;
+    var kb = Math.round((serialized ? serialized.length : 0) / 1024);
+    var where = storageMode === "idb" ? "保存先はこの端末（IndexedDB）"
+      : storageMode === "local" ? "保存先はこの端末（localStorage）"
+      : storageMode === "schedule-only" ? "写真なしの予定だけ保存中"
+      : storageMode === "none" ? "この開き方では保存できません"
+      : "保存先を確認中";
+    el.textContent = "保存データ 約" + kb + "KB（写真" + uniquePhotoCount()
+      + "枚）。" + where + "。上限は開き方により違います";
+  }
+  function showStorageNoticeOnce(kind){
+    if(storageNoticeShown || storageRecoveryPending) return;
+    storageNoticeShown = true;
+    if(kind === "schedule-only"){
+      toast("写真は保存できませんでしたが、写真なしの予定は保存しました。SafariやChromeで開くと写真も保存できます");
+    } else if(kind === "none"){
+      toast("この開き方では保存できません。閉じると消えます。SafariやChromeで開くと保存できます");
+    } else {
+      toast("保存できませんでした。写真を減らすか、SafariやChromeで開いてみてください");
+    }
+  }
+  function photoSaveFailToast(){
+    /* 写真を付けられなかった理由は、保存先の案内と重ねて繰り返さない */
+    if(storageNoticeShown) return;
+    storageNoticeShown = true;
+    toast(storageMode === "none" || storageMode === "schedule-only"
+      ? "この開き方では写真を保存できません。SafariやChromeで開くと保存できます"
+      : "写真を保存できませんでした。ほかの写真を減らしてから試してください");
+  }
+  function writeMeta(){
+    try{
+      localStorage.setItem(META_KEY, JSON.stringify({
+        theme:state.theme, colors:state.colors, savedAt:loadedSavedAt
+      }));
+    }catch(e){}
+  }
+  function idbOpen(){
+    if(idbPromise) return idbPromise;
+    idbPromise = new Promise(function(resolve, reject){
+      if(!window.indexedDB){ reject(new Error("no indexedDB")); return; }
+      var req;
+      try{ req = indexedDB.open(IDB_NAME, 1); }
+      catch(e){ reject(e); return; }
+      var timer = setTimeout(function(){ reject(new Error("indexedDB timeout")); }, 2500);
+      req.onupgradeneeded = function(){
+        try{ req.result.createObjectStore(IDB_STORE); }catch(e){}
+      };
+      req.onsuccess = function(){ clearTimeout(timer); resolve(req.result); };
+      req.onerror = function(){ clearTimeout(timer); reject(req.error || new Error("indexedDB error")); };
+      req.onblocked = function(){ clearTimeout(timer); reject(new Error("indexedDB blocked")); };
+    });
+    idbPromise.catch(function(){ idbPromise = null; });
+    return idbPromise;
+  }
+  function idbGet(){
+    return idbOpen().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction(IDB_STORE, "readonly");
+        var req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+        req.onsuccess = function(){ resolve(req.result || null); };
+        req.onerror = function(){ reject(req.error); };
+      });
+    });
+  }
+  function idbPut(serialized){
+    return idbOpen().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(serialized, IDB_KEY);
+        tx.oncomplete = function(){ resolve(true); };
+        tx.onerror = function(){ reject(tx.error); };
+        tx.onabort = function(){ reject(tx.error || new Error("aborted")); };
+      });
+    });
+  }
+  function idbDelete(){
+    return idbOpen().then(function(db){
+      return new Promise(function(resolve){
+        var tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).delete(IDB_KEY);
+        tx.oncomplete = function(){ resolve(true); };
+        tx.onerror = function(){ resolve(false); };
+        tx.onabort = function(){ resolve(false); };
+      });
+    }).catch(function(){ return false; });
+  }
+  /* 写真を外した版（予定・設定だけ）。容量の小さい保存先でも
+     予定そのものは残せる場合に使う。画面上の写真は消さない。 */
+  function serializedWithoutPhotos(){
+    var copy = serializeState();
+    copy.cardPhotos = {};
+    copy.customCards = copy.customCards.map(function(c){
+      var o = {}; Object.keys(c).forEach(function(k){ o[k] = c[k]; });
+      o.photo = null; return o;
+    });
+    copy.items = copy.items.map(function(it){
+      var o = {}; Object.keys(it).forEach(function(k){ o[k] = it[k]; });
+      o.photo = null; return o;
+    });
+    copy.savedAt = loadedSavedAt;
+    return JSON.stringify(copy);
+  }
+  function persist(serialized){
+    return idbPut(serialized).then(function(){
+      storageMode = "idb";
+      writeMeta();
+      /* IndexedDBへ移せたら、容量を圧迫する旧localStorage全文は片付ける */
+      try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+      updateStorageInfo(serialized);
+      return true;
+    }).catch(function(){
+      try{
+        localStorage.setItem(STORAGE_KEY, serialized);
+        storageMode = "local";
+        writeMeta();
+        updateStorageInfo(serialized);
+        return true;
+      }catch(e){
+        /* 全文が入らなくても、写真なしの予定だけ入る場合がある */
+        try{
+          localStorage.setItem(STORAGE_KEY, serializedWithoutPhotos());
+          storageMode = "schedule-only";
+          writeMeta();
+          updateStorageInfo(serialized);
+          showStorageNoticeOnce("schedule-only");
+          return false;
+        }catch(e2){
+          storageMode = "none";
+          updateStorageInfo(serialized);
+          showStorageNoticeOnce("none");
+          return false;
+        }
+      }
+    });
+  }
+  function queuePersist(serialized){
+    pendingSerialized = serialized;
+    if(persistRunning) return;
+    persistRunning = true;
+    var step = function(){
+      var current = pendingSerialized;
+      pendingSerialized = null;
+      persist(current).then(function(ok){
+        if(pendingSerialized){ step(); return; }
+        persistRunning = false;
+        if(!ok && storageMode !== "schedule-only" && storageMode !== "none"){
+          showStorageNoticeOnce("quota");
+        }
+        if(!ok && typeof optimizeStoredPhotos === "function"
+           && storageMode !== "none"){
+          optimizeStoredPhotos();
+        }
+      });
+    };
+    step();
+  }
+  function save(){
+    state.schemaVersion = SCHEMA_VERSION;
+    saveRevision += 1;
+    loadedSavedAt = Date.now();
+    var data = serializeState();
+    data.savedAt = loadedSavedAt;
+    var serialized = JSON.stringify(data);
+    updateStorageInfo(serialized);
+    writeMeta();
+    queuePersist(serialized);
+    /* 保存先が使えないと分かっている環境では、写真の付け替えを
+       巻き戻せるよう false を返す。それ以外は非同期書き込みに任せる。 */
+    return storageMode !== "none" && storageMode !== "schedule-only";
+  }
+
+  /* 保存データの移行。旧形式（schemaVersion なし = v1）も含め、
+     既存の予定・自作カード・表記設定を壊さず現行形式へそろえる。
+     今後形式を変えるときは、ここに旧→新の変換を足していく。 */
+  function migrateData(data){
+    if(!data || !Array.isArray(data.items)) return null;
+    var migrated = defaultState();
+    migrated.title = typeof data.title==="string" && data.title ? data.title : migrated.title;
+    migrated.date  = typeof data.date==="string" && data.date ? data.date : migrated.date;
+    migrated.items = data.items.filter(function(it){ return it && it.label; });
+    migrated.customCards = Array.isArray(data.customCards) ? data.customCards : [];
+    migrated.textMode = data.textMode === "kana" ? "kana" : "kanji";
+    /* 色: colors があれば保持。ない旧データは theme から引き継ぐ
+       （light=あかるいクリーム、dark／なし=くらいグレー既定） */
+    if(data.colors && isHexColor(data.colors.bg) && isHexColor(data.colors.ink)){
+      migrated.colors = { bg:normHex(data.colors.bg), ink:normHex(data.colors.ink),
+                          preset:typeof data.colors.preset==="string" ? data.colors.preset : "custom" };
+    } else if(data.theme === "light"){
+      migrated.colors = { bg:"#FFF9EE", ink:"#333333", preset:"cream" };
+    } else {
+      migrated.colors = { bg:DEFAULT_COLORS.bg, ink:DEFAULT_COLORS.ink, preset:DEFAULT_COLORS.preset };
+    }
+    migrated.theme = themeForBg(migrated.colors.bg);
+    migrated.lockHash = typeof data.lockHash==="string" && data.lockHash ? data.lockHash : null;
+    /* doneStyle がない旧データは既定の「消える」にそろえる */
+    migrated.doneStyle = data.doneStyle === "hanamaru" ? "hanamaru" : "hide";
+    migrated.layoutMode = ["h-lr","h-tb","v-lr"].indexOf(data.layoutMode) >= 0
+      ? data.layoutMode : "h-lr";
+    migrated.cardPhotos = {};
+    if(data.cardPhotos && typeof data.cardPhotos === "object"){
+      Object.keys(data.cardPhotos).forEach(function(k){
+        if(isPhoto(data.cardPhotos[k])) migrated.cardPhotos[k] = data.cardPhotos[k];
+      });
+    }
+    migrated.customCards.forEach(function(c){
+      if(!c) return;
+      if(!isPhoto(c.photo)){
+        c.photo = migrated.cardPhotos[cardKey("custom", c.label)] || null;
+      }
+    });
+    migrated.items.forEach(function(it){
+      if(!isPhoto(it.photo)){
+        it.photo = null;
+        /* 保存時に重複コピーを除いた分を、カード本体の写真から戻す。
+           個別に写真を外した予定（photoOff）は戻さない。 */
+        if(!it.photoOff){
+          var cc = migrated.customCards.find(function(c){ return c && c.label === it.label; });
+          it.photo = migrated.cardPhotos[cardKey(it.cat, it.label)]
+            || (cc && isPhoto(cc.photo) ? cc.photo : null);
+        }
+      }
+    });
+    migrated.schemaVersion = SCHEMA_VERSION;
+    return migrated;
+  }
+
+  var initialRevision = 0;
+  function load(){
+    var hadLocal = false;
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        var data = JSON.parse(raw);
+        var migrated = migrateData(data);
+        if(migrated){
+          state = migrated;
+          hadLocal = true;
+          loadedSavedAt = typeof data.savedAt === "number" ? data.savedAt : 0;
+          if(needsPhotoOptimization(raw)) storageRecoveryPending = true;
+        }
+      }
+    }catch(e){/* 壊れた保存データは無視してサンプルから始める */}
+    if(!hadLocal) state.items = sampleItems();
+    initialRevision = saveRevision;
+    /* IndexedDB側の確認は初期表示の後でよい（起動を止めない）。
+       IndexedDBに新しいデータがあればそちらを使い、なければ
+       localStorageの旧データをIndexedDBへ移行する。 */
+    setTimeout(function(){
+      idbGet().then(function(idbRaw){
+        if(idbRaw){
+          var idbData = null;
+          try{ idbData = JSON.parse(idbRaw); }catch(e){}
+          var idbMigrated = idbData ? migrateData(idbData) : null;
+          var idbSavedAt = idbData && typeof idbData.savedAt === "number" ? idbData.savedAt : 0;
+          if(idbMigrated && (idbSavedAt >= loadedSavedAt || !hadLocal)){
+            if(saveRevision !== initialRevision){
+              /* 確認中に操作されていたら、画面の内容を優先して保存する */
+              save();
+              return;
+            }
+            state = idbMigrated;
+            loadedSavedAt = idbSavedAt;
+            storageMode = "idb";
+            if(needsPhotoOptimization(idbRaw)) storageRecoveryPending = true;
+            applyStaticText();
+            renderSchedule();
+            renderPalette();
+            updateStorageInfo(idbRaw);
+            if(storageRecoveryPending) optimizeStoredPhotos();
+            return;
+          }
+        }
+        /* IndexedDBが空／古い: 現在の内容を移行保存する */
+        save();
+      }).catch(function(){
+        /* IndexedDBが使えない環境: localStorageで保存を試みる。
+           どちらもだめなら persist 側で一度だけ案内する。 */
+        save();
+      });
+    }, 0);
+  }
+
+  /* 簡易ロック用ハッシュ。番号を平文で保存しないためのもので、
+     本格的な暗号化ではない（のぞき見防止が目的）。
+     端末や保存データ自体へのアクセスを防ぐものではない。 */
+  function hashPin(pin){
+    var h1 = 0x811c9dc5, h2 = 5381, salt = "visual-schedule-lock:";
+    var text = salt + pin + ":" + salt;
+    for(var round=0; round<1000; round++){
+      for(var i=0; i<text.length; i++){
+        var c = text.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+        h2 = (Math.imul(h2, 33) ^ c) >>> 0;
+      }
+      text = h1.toString(16) + ":" + h2.toString(16) + ":" + pin;
+    }
+    return "h1:" + h1.toString(16) + ":" + h2.toString(16);
+  }
+
+  /* ---------- DOM ---------- */
+  var $ = function(id){ return document.getElementById(id); };
+  var listEl=$("scheduleList"), emptyEl=$("emptyState"), statusEl=$("statusLine"),
+      titleInput=$("titleInput"), dateInput=$("dateInput"), dateLabel=$("dateLabel"),
+      progressBar=$("progressBar"), progressText=$("progressText"),
+      toastEl=$("toast"), confirmBox=$("confirmBox");
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g,function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function labelHtml(label,reading){
+    if(isKana()) return esc(reading || label);
+    return rubyHtml(label, reading);
+  }
+  /* 漢字1文字ごとにルビを真上に付けるための分割データ */
+  var RUBY = {
+    "登校":[["登","とう"],["校","こう"]],
+    "朝の会":[["朝","あさ"],["の",""],["会","かい"]],
+    "給食":[["給","きゅう"],["食","しょく"]],
+    "掃除":[["掃","そう"],["除","じ"]],
+    "帰りの会":[["帰","かえ"],["り",""],["の",""],["会","かい"]],
+    "下校":[["下","げ"],["校","こう"]],
+    "国語":[["国","こく"],["語","ご"]],
+    "算数":[["算","さん"],["数","すう"]],
+    "理科":[["理","り"],["科","か"]],
+    "社会":[["社","しゃ"],["会","かい"]],
+    "英語":[["英","えい"],["語","ご"]],
+    "生活":[["生","せい"],["活","かつ"]],
+    "道徳":[["道","どう"],["徳","とく"]],
+    "総合":[["総","そう"],["合","ごう"]],
+    "音楽":[["音","おん"],["楽","がく"]],
+    "図工":[["図","ず"],["工","こう"]],
+    "体育":[["体","たい"],["育","いく"]],
+    "家庭科":[["家","か"],["庭","てい"],["科","か"]],
+    "作業":[["作","さ"],["業","ぎょう"]],
+    "自立活動":[["自","じ"],["立","りつ"],["活","かつ"],["動","どう"]],
+    "休み時間":[["休","やす"],["み",""],["時","じ"],["間","かん"]],
+    "図書":[["図","と"],["書","しょ"]],
+    "手洗い":[["手","て"],["洗","あら"],["い",""]],
+    "歯みがき":[["歯","は"],["みがき",""]]
+  };
+  function isKana(){ return state.textMode === "kana"; }
+  function rubyHtml(label, reading){
+    var seg = RUBY[label];
+    if(seg){
+      return seg.map(function(p){
+        return p[1] ? "<ruby>"+esc(p[0])+"<rt>"+esc(p[1])+"</rt></ruby>" : esc(p[0]);
+      }).join("");
+    }
+    if(reading && reading !== label){
+      return "<ruby>"+esc(label)+"<rt>"+esc(reading)+"</rt></ruby>";
+    }
+    return esc(label);
+  }
+  var R = function(k,r){ return "<ruby>"+k+"<rt>"+r+"</rt></ruby>"; };
+  var TEXT = {
+    kana: {
+      edit:"✏️ つくる", view:"👀 みる", print:"🖨️ いんさつ",
+      dateField:"ひづけ",
+      empty:"まだ カードが ありません。<br>カードを えらんで つくろう！",
+      uncheck:"チェックを ぜんぶ 外す", clear:"ぜんぶ 消す",
+      confirm:"ほんとうに ぜんぶ 消しますか？", yes:"消す", no:"やめる",
+      paletteTitle:"カードを えらぶ", paletteHint:"タップすると、よていに ふえます。",
+      customTitle:"✨ じぶんで カードを つくる", customSubmit:"＋ ついか",
+      sample:"サンプルに もどす", customGroup:"じぶんの カード",
+      progressDone:"おわった", now:"いま", donePill:"✓ おわった",
+      statusEmpty:"カードを えらんで、よていを つくろう",
+      statusAllDone:"ぜんぶ おわったね！ すごい！",
+      statusNowPre:"いまは 「", statusNowPost:"」の じかんだよ",
+      defaultTitle:"きょうのよてい",
+      phLabel:"なまえ（例：散歩）", phReading:"ふりがな（例：さんぽ）", lock:"🔒 ロック",
+      doneStyleLabel:"おわったら", doneStyleHide:"きえる", doneStyleHanamaru:"はなまる",
+      doneTray:"おわったもの（タップで もどす）",
+      allDoneTitle:"ぜんぶ おわった", allDoneSub:"きょうの よていは おわりだよ",
+      flowHint:"⬅ ひだりから みぎへ すすむよ ➡",
+      flowHintTb:"⬆ うえから したへ すすむよ ⬇",
+      remainingPre:"あと ", remainingPost:"つ", last:"さいご",
+      wrapNext:"⬅ つぎは ひだり",
+      layoutLabel:"ならびかた", layoutHLr:"よこ →", layoutHTb:"よこ ↓", layoutVLr:"たて →",
+      customPhoto:"しゃしんを つける", customPhotoClear:"しゃしんを 外す",
+      customPhotoNote:"写真はこの端末の中だけに保存されます",
+      themeLabel:"あかるさ", themeDark:"くらい", themeLight:"あかるい",
+      colorLabel:"🎨 いろ", colorHint:"はいけいと もじの いろを えらべます。いんさつにも おなじ いろを つかいます。",
+      bgColorLabel:"はいけいの いろ", inkColorLabel:"もじの いろ",
+      terms:"きょうしつ・かていで じゆうに つかってください。さいはいふや はんばいは しないでください。"
+    },
+    kanji: {
+      edit:"✏️ "+R("作","つく")+"る", view:"👀 "+R("見","み")+"る",
+      print:"🖨️ "+R("印刷","いんさつ"),
+      dateField:R("日付","ひづけ"),
+      empty:"まだ カードが ありません。<br>カードを "+R("選","えら")+"んで "+R("作","つく")+"ろう！",
+      uncheck:"チェックを ぜんぶ "+R("外","はず")+"す", clear:"ぜんぶ "+R("消","け")+"す",
+      confirm:"ほんとうに ぜんぶ "+R("消","け")+"しますか？", yes:R("消","け")+"す", no:"やめる",
+      paletteTitle:"カードを "+R("選","えら")+"ぶ",
+      paletteHint:"タップすると、"+R("予定","よてい")+"に "+R("増","ふ")+"えます。",
+      customTitle:"✨ じぶんで カードを "+R("作","つく")+"る",
+      customSubmit:"＋ "+R("追加","ついか"),
+      sample:"サンプルに もどす", customGroup:"じぶんの カード",
+      progressDone:R("終","お")+"わった", now:"いま", donePill:"✓ "+R("終","お")+"わった",
+      statusEmpty:"カードを "+R("選","えら")+"んで、"+R("予定","よてい")+"を "+R("作","つく")+"ろう",
+      statusAllDone:"ぜんぶ "+R("終","お")+"わったね！ すごい！",
+      statusNowPre:"いまは 「", statusNowPost:"」の "+R("時間","じかん")+"だよ",
+      defaultTitle:R("今日","きょう")+"の"+R("予定","よてい"),
+      phLabel:"なまえ（例：散歩）", phReading:"ふりがな（例：さんぽ）", lock:"🔒 ロック",
+      doneStyleLabel:R("終","お")+"わったら", doneStyleHide:R("消","き")+"える",
+      doneStyleHanamaru:"はなまる",
+      doneTray:R("終","お")+"わったもの（タップで "+R("戻","もど")+"す）",
+      allDoneTitle:"ぜんぶ "+R("終","お")+"わった",
+      allDoneSub:R("今日","きょう")+"の "+R("予定","よてい")+"は "+R("終","お")+"わりだよ",
+      flowHint:"⬅ "+R("左","ひだり")+"から "+R("右","みぎ")+"へ "+R("進","すす")+"むよ ➡",
+      flowHintTb:"⬆ "+R("上","うえ")+"から "+R("下","した")+"へ "+R("進","すす")+"むよ ⬇",
+      remainingPre:"あと ", remainingPost:"つ", last:R("最後","さいご"),
+      wrapNext:"⬅ "+R("次","つぎ")+"は "+R("左","ひだり"),
+      layoutLabel:R("並","なら")+"び"+R("方","かた"),
+      layoutHLr:R("横","よこ")+" →", layoutHTb:R("横","よこ")+" ↓", layoutVLr:R("縦","たて")+" →",
+      customPhoto:"しゃしんを "+R("付","つ")+"ける", customPhotoClear:"しゃしんを "+R("外","はず")+"す",
+      customPhotoNote:R("写真","しゃしん")+"はこの"+R("端末","たんまつ")+"の中だけに"+R("保存","ほぞん")+"されます",
+      themeLabel:R("明","あか")+"るさ", themeDark:R("暗","くら")+"い", themeLight:R("明","あか")+"るい",
+      colorLabel:"🎨 "+R("色","いろ"),
+      colorHint:R("背景","はいけい")+"と "+R("文字","もじ")+"の "+R("色","いろ")+"を "+R("選","えら")+"べます。"
+        + R("印刷","いんさつ")+"にも おなじ "+R("色","いろ")+"を "+R("使","つか")+"います。",
+      bgColorLabel:R("背景","はいけい")+"の "+R("色","いろ"),
+      inkColorLabel:R("文字","もじ")+"の "+R("色","いろ"),
+      terms:R("教室","きょうしつ")+"・"+R("家庭","かてい")+"で"+R("自由","じゆう")+"に"+R("使","つか")+"ってください。"
+        + R("再配布","さいはいふ")+"や"+R("販売","はんばい")+"はしないでください。"
+    }
+  };
+  function T(key){ return TEXT[isKana() ? "kana" : "kanji"][key]; }
+  /* 選んだ背景色・文字色を画面（と印刷）に反映する。
+     面・枠・補助文字色は2色から作り、カテゴリ色の土台は背景の明るさで切り替える。 */
+  var dismissedContrastKey = null;
+  function applyColors(){
+    var bg = normHex(state.colors && state.colors.bg) || DEFAULT_COLORS.bg;
+    var ink = normHex(state.colors && state.colors.ink) || DEFAULT_COLORS.ink;
+    state.colors = { bg:bg, ink:ink,
+      preset:(state.colors && state.colors.preset) || "custom" };
+    state.theme = themeForBg(bg);
+    var root = document.documentElement;
+    var dark = state.theme === "dark";
+    var surface  = dark ? mixHex(bg, "#FFFFFF", 0.045) : mixHex(bg, "#FFFFFF", 0.55);
+    var surface2 = dark ? mixHex(bg, "#FFFFFF", 0.09)  : mixHex(bg, ink, 0.05);
+    var line     = dark ? mixHex(bg, "#FFFFFF", 0.18)  : mixHex(bg, ink, 0.18);
+    root.dataset.theme = state.theme;
+    root.style.background = bg;
+    root.style.setProperty("--bg", bg);
+    root.style.setProperty("--ink", ink);
+    root.style.setProperty("--surface", surface);
+    root.style.setProperty("--surface-2", surface2);
+    root.style.setProperty("--line", line);
+    root.style.setProperty("--ink-soft", mixHex(ink, bg, 0.28));
+    var c = hexToRgb(bg);
+    root.style.setProperty("--toolbar-bg", "rgba("+c[0]+","+c[1]+","+c[2]+",.96)");
+    root.style.setProperty("--toast-bg", surface2);
+    root.style.setProperty("--toast-fg", ink);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if(meta) meta.setAttribute("content", bg);
+    if(document.body) document.body.dataset.theme = state.theme;
+    /* 設定UIへ現在値を反映 */
+    var bgInput = $("bgColorInput"), inkInput = $("inkColorInput");
+    if(bgInput){ bgInput.value = bg.toLowerCase(); $("bgColorHex").textContent = bg; }
+    if(inkInput){ inkInput.value = ink.toLowerCase(); $("inkColorHex").textContent = ink; }
+    Array.prototype.forEach.call(document.querySelectorAll(".color-preset"), function(btn){
+      btn.setAttribute("aria-pressed",
+        btn.dataset.preset === state.colors.preset ? "true" : "false");
+    });
+    var ratio = contrastRatio(bg, ink);
+    var line2 = $("contrastLine"), warn = $("contrastWarn");
+    if(line2) line2.textContent = "コントラスト比 " + ratio.toFixed(1) + " : 1";
+    /* 閉じた警告は、色の組み合わせが変わるまで再表示しない */
+    var warnKey = bg + "/" + ink;
+    if(warn) warn.hidden = ratio >= 4.5 || dismissedContrastKey === warnKey;
+    var closeBtn = $("contrastWarnClose");
+    if(closeBtn && !closeBtn.dataset.bound){
+      closeBtn.dataset.bound = "1";
+      closeBtn.addEventListener("click", function(){
+        dismissedContrastKey = state.colors.bg + "/" + state.colors.ink;
+        $("contrastWarn").hidden = true;
+      });
+    }
+    return ratio;
+  }
+  function renderColorPresets(){
+    var wrap = $("colorPresets");
+    if(!wrap || wrap.childNodes.length) return; /* 一度だけ作る（起動を遅くしない） */
+    wrap.innerHTML = COLOR_PRESETS.map(function(pr){
+      return '<button type="button" class="color-preset" data-preset="'+pr.id+'"'
+        + ' aria-pressed="false" aria-label="'+esc(pr.name)+'（背景 '+pr.bg+'、文字 '+pr.ink+'）">'
+        + '<span class="swatch" aria-hidden="true" style="background:'+pr.bg+';color:'+pr.ink+'">あ</span>'
+        + '<span class="preset-name">'+esc(pr.name)+"</span></button>";
+    }).join("");
+    Array.prototype.forEach.call(wrap.querySelectorAll(".color-preset"), function(btn){
+      btn.addEventListener("click", function(){
+        var pr = COLOR_PRESETS.find(function(x){ return x.id === btn.dataset.preset; });
+        if(pr) setColors(pr.bg, pr.ink, pr.id);
+      });
+    });
+  }
+  function setColors(bg, ink, preset){
+    state.colors = { bg:normHex(bg) || DEFAULT_COLORS.bg,
+                     ink:normHex(ink) || DEFAULT_COLORS.ink,
+                     preset:preset || "custom" };
+    applyColors();
+    $("themeDark").setAttribute("aria-pressed",
+      state.colors.preset==="dark-gray" ? "true" : "false");
+    $("themeLight").setAttribute("aria-pressed",
+      state.colors.preset==="cream" ? "true" : "false");
+    save();
+  }
+
+  function applyStaticText(){
+    document.body.dataset.text = state.textMode;
+    renderColorPresets();
+    applyColors();
+    $("themeDark").setAttribute("aria-pressed",
+      state.colors.preset==="dark-gray" ? "true" : "false");
+    $("themeLight").setAttribute("aria-pressed",
+      state.colors.preset==="cream" ? "true" : "false");
+    $("termsText").innerHTML = T("terms");
+    $("colorLabel").innerHTML = T("colorLabel");
+    $("colorHint").innerHTML = T("colorHint");
+    $("bgColorLabel").innerHTML = T("bgColorLabel");
+    $("inkColorLabel").innerHTML = T("inkColorLabel");
+    $("themeLabel").innerHTML = T("themeLabel");
+    $("themeDark").innerHTML = T("themeDark");
+    $("themeLight").innerHTML = T("themeLight");
+    document.body.dataset.doneStyle = state.doneStyle;
+    document.body.dataset.layout = state.layoutMode;
+    $("layoutHLr").setAttribute("aria-pressed", state.layoutMode==="h-lr" ? "true" : "false");
+    $("layoutHTb").setAttribute("aria-pressed", state.layoutMode==="h-tb" ? "true" : "false");
+    $("layoutVLr").setAttribute("aria-pressed", state.layoutMode==="v-lr" ? "true" : "false");
+    $("layoutLabel").innerHTML = T("layoutLabel");
+    $("layoutHLr").innerHTML = T("layoutHLr");
+    $("layoutHTb").innerHTML = T("layoutHTb");
+    $("layoutVLr").innerHTML = T("layoutVLr");
+    $("customPhotoText").innerHTML = T("customPhoto");
+    $("customPhotoClear").innerHTML = T("customPhotoClear");
+    $("customPhotoNote").innerHTML = T("customPhotoNote");
+    $("doneStyleHide").setAttribute("aria-pressed", state.doneStyle==="hide" ? "true" : "false");
+    $("doneStyleHanamaru").setAttribute("aria-pressed", state.doneStyle==="hanamaru" ? "true" : "false");
+    $("doneStyleLabel").innerHTML = T("doneStyleLabel");
+    $("doneStyleHide").innerHTML = T("doneStyleHide");
+    $("doneStyleHanamaru").innerHTML = T("doneStyleHanamaru");
+    $("doneTrayLabel").innerHTML = T("doneTray");
+    $("allDoneTitle").innerHTML = T("allDoneTitle");
+    $("allDoneSub").innerHTML = T("allDoneSub");
+    $("flowHint").innerHTML = state.layoutMode==="h-tb" ? T("flowHintTb") : T("flowHint");
+    $("textKana").setAttribute("aria-pressed", isKana() ? "true" : "false");
+    $("textKanji").setAttribute("aria-pressed", isKana() ? "false" : "true");
+    $("modeEdit").innerHTML = T("edit");
+    $("modeView").innerHTML = T("view");
+    $("printBtn").innerHTML = T("print");
+    $("lockBtn").innerHTML = T("lock");
+    $("dateFieldLabel").innerHTML = T("dateField");
+    $("emptyText").innerHTML = T("empty");
+    $("uncheckText").innerHTML = T("uncheck");
+    $("clearText").innerHTML = T("clear");
+    $("confirmText").innerHTML = T("confirm");
+    $("clearYes").innerHTML = T("yes");
+    $("clearNo").innerHTML = T("no");
+    $("paletteTitle").innerHTML = T("paletteTitle");
+    $("paletteHint").innerHTML = T("paletteHint");
+    $("customTitle").innerHTML = T("customTitle");
+    $("customSubmit").innerHTML = T("customSubmit");
+    $("sampleBtn").innerHTML = T("sample");
+    var form = $("customForm");
+    form.querySelector('input[name="customLabel"]').placeholder = T("phLabel");
+    form.querySelector('input[name="customReading"]').placeholder = T("phReading");
+    /* 既定タイトルのときだけ表記に合わせて切り替える（自分で変えたタイトルはそのまま） */
+    if(state.title === "きょうのよてい" || state.title === "今日の予定"){
+      state.title = isKana() ? "きょうのよてい" : "今日の予定";
+    }
+  }
+  function formatDate(str){
+    var parts = String(str).split("-");
+    if(parts.length!==3) return "";
+    var d = new Date(Number(parts[0]), Number(parts[1])-1, Number(parts[2]));
+    if(isNaN(d.getTime())) return "";
+    var youbi = ["日","月","火","水","木","金","土"][d.getDay()];
+    var youbiKana = ["にち","げつ","か","すい","もく","きん","ど"][d.getDay()];
+    if(isKana()){
+      return (d.getMonth()+1)+"がつ "+d.getDate()+"にち（"+youbiKana+"ようび）";
+    }
+    return (d.getMonth()+1)+R("月","がつ")+d.getDate()+R("日","にち")
+      +"（"+R(youbi,youbiKana)+"）";
+  }
+
+  var toastTimer = null;
+  function hideToast(){
+    clearTimeout(toastTimer);
+    toastEl.classList.remove("show");
+  }
+  function toast(msg){
+    $("toastText").textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    /* 長い警告は読める時間を確保し、そのあと必ず自動で消える */
+    var ms = msg.length > 60 ? 6500 : (msg.length > 34 ? 4500 : 2400);
+    toastTimer = setTimeout(hideToast, ms);
+  }
+  $("toastClose").addEventListener("click", hideToast);
+  toastEl.addEventListener("click", function(ev){
+    if(ev.target === toastEl || ev.target.id === "toastText") hideToast();
+  });
+
+  /* ---------- palette ---------- */
+  function renderPalette(){
+    var wrap = $("paletteGroups");
+    var html = "";
+    GROUPS.forEach(function(g){
+      html += '<div class="palette-group"><h3 class="cat-'+g.id+'">'+(isKana() ? esc(g.name) : g.nameKanji)+"</h3>"
+            + '<div class="palette-grid">';
+      g.cards.forEach(function(c){
+        html += paletteCardHtml(c[0],c[1],c[2],g.id);
+      });
+      html += "</div></div>";
+    });
+    if(state.customCards.length){
+      html += '<div class="palette-group"><h3 class="cat-custom">'+T("customGroup")+"</h3>"
+            + '<div class="palette-grid">';
+      state.customCards.forEach(function(c){
+        html += paletteCardHtml(c.emoji,c.label,c.reading,"custom",c.photo);
+      });
+      html += "</div></div>";
+    }
+    wrap.innerHTML = html;
+    Array.prototype.forEach.call(wrap.querySelectorAll(".palette-card"), function(btn){
+      btn.addEventListener("click", function(){
+        var photo = state.cardPhotos[cardKey(btn.dataset.cat, btn.dataset.label)] || null;
+        if(!photo && btn.dataset.cat === "custom"){
+          var cc = state.customCards.find(function(c){ return c.label===btn.dataset.label; });
+          if(cc && isPhoto(cc.photo)) photo = cc.photo;
+        }
+        addItem(btn.dataset.emoji, btn.dataset.label, btn.dataset.reading, btn.dataset.cat, photo);
+      });
+    });
+    Array.prototype.forEach.call(wrap.querySelectorAll(".palette-photo-btn"), function(btn){
+      btn.addEventListener("click", function(){
+        pickPhoto(function(dataUrl){
+          setCardPhoto(btn.dataset.cat, btn.dataset.label, dataUrl);
+        });
+      });
+    });
+    Array.prototype.forEach.call(wrap.querySelectorAll(".palette-photo-remove"), function(btn){
+      btn.addEventListener("click", function(){
+        setCardPhoto(btn.dataset.cat, btn.dataset.label, null);
+      });
+    });
+  }
+  function paletteCardHtml(emoji,label,reading,cat,ownPhoto){
+    var photo = state.cardPhotos[cardKey(cat,label)] || (isPhoto(ownPhoto) ? ownPhoto : null);
+    return '<div class="palette-card-wrap">'
+      + '<button type="button" class="palette-card"'
+      + ' data-emoji="'+esc(emoji)+'" data-label="'+esc(label)+'"'
+      + ' data-reading="'+esc(reading)+'" data-cat="'+esc(cat)+'"'
+      + ' aria-label="'+esc(reading||label)+'を よていに たす">'
+      + '<span class="p-plus" aria-hidden="true">＋</span>'
+      + '<span class="p-emoji cat-'+esc(cat)+(photo?" has-photo":"")+'" aria-hidden="true">'
+      +   (photo ? '<img src="'+photo+'" alt="" decoding="async" loading="lazy">' : esc(emoji)) + "</span>"
+      + '<span class="p-label">'+labelHtml(label,reading)+"</span></button>"
+      + '<button type="button" class="palette-photo-btn" data-cat="'+esc(cat)+'" data-label="'+esc(label)+'"'
+      + ' aria-label="'+esc(reading||label)+'の しゃしんを '+(photo?"かえる":"つける")+'" title="写真">📷</button>'
+      + (photo ? '<button type="button" class="palette-photo-remove" data-cat="'+esc(cat)+'" data-label="'+esc(label)+'"'
+      + ' aria-label="'+esc(reading||label)+'の しゃしんを 外して絵文字に戻す" title="写真を外す">✕</button>' : "")
+      + "</div>";
+  }
+
+  /* 既存カードの写真差し替え。予定に入っている同じカードにも反映する。
+     保存できなければ元に戻して知らせる。 */
+  function setCardPhoto(cat,label,dataUrl){
+    var key = cardKey(cat,label);
+    var prevPhoto = state.cardPhotos[key] || null;
+    var prevItems = state.items.map(function(it){ return it.photo; });
+    var prevCustom = state.customCards.map(function(c){ return c.photo; });
+    if(dataUrl) state.cardPhotos[key] = dataUrl; else delete state.cardPhotos[key];
+    state.items.forEach(function(it){
+      if(it.cat===cat && it.label===label){ it.photo = dataUrl; it.photoOff = !dataUrl; }
+    });
+    state.customCards.forEach(function(c){
+      if(cat==="custom" && c.label===label) c.photo = dataUrl;
+    });
+    if(!save()){
+      if(prevPhoto) state.cardPhotos[key] = prevPhoto; else delete state.cardPhotos[key];
+      state.items.forEach(function(it,i){ it.photo = prevItems[i]; });
+      state.customCards.forEach(function(c,i){ c.photo = prevCustom[i]; });
+      photoSaveFailToast();
+    } else {
+      toast(dataUrl ? "写真をつけました" : "写真を外して絵文字に戻しました");
+    }
+    renderPalette(); renderSchedule();
+  }
+
+  /* 写真の取り込み: 正方形に切り取り、縮小・圧縮して端末内に収まる大きさにする。
+     外部送信はしない。 */
+  var photoPickCallback = null;
+  function pickPhoto(cb){
+    photoPickCallback = cb;
+    var input = $("photoPicker");
+    input.value = "";
+    input.click();
+  }
+  /* 写真1枚の目標サイズ（dataURLの文字数）。カード表示は最大104px、
+     印刷でも19mm程度なので256pxで十分。24枚＋自作に付けても
+     合計1MB未満に収まり、ブラウザ上限（目安5MB）に余裕が出る。 */
+  var PHOTO_TARGET_CHARS = 28000;
+  function compressPhotoCanvas(sourceCanvas, targetChars){
+    var target = targetChars || PHOTO_TARGET_CHARS;
+    var sizes = target < PHOTO_TARGET_CHARS ? [192, 160, 128] : [256, 224, 192, 160];
+    var url = null;
+    for(var s = 0; s < sizes.length; s++){
+      var size = sizes[s];
+      var canvas = document.createElement("canvas");
+      canvas.width = size; canvas.height = size;
+      canvas.getContext("2d").drawImage(sourceCanvas, 0, 0, size, size);
+      var quality = 0.72;
+      url = canvas.toDataURL("image/jpeg", quality);
+      while(url.length > target && quality > 0.32){
+        quality -= 0.09;
+        url = canvas.toDataURL("image/jpeg", quality);
+      }
+      if(url.length <= target) break;
+    }
+    return url;
+  }
+  function fileToPhotoDataUrl(file, cb){
+    var done = function(bitmap){
+      try{
+        var size = 256;
+        var canvas = document.createElement("canvas");
+        canvas.width = size; canvas.height = size;
+        var ctx = canvas.getContext("2d");
+        var sw = bitmap.width, sh = bitmap.height;
+        var side = Math.min(sw, sh);
+        ctx.drawImage(bitmap, (sw-side)/2, (sh-side)/2, side, side, 0, 0, size, size);
+        cb(compressPhotoCanvas(canvas));
+      }catch(e){ toast("写真を読み込めませんでした"); }
+    };
+    if(window.createImageBitmap){
+      createImageBitmap(file, {imageOrientation:"from-image"})
+        .then(done)
+        .catch(function(){ fileToPhotoViaImg(file, done); });
+    } else {
+      fileToPhotoViaImg(file, done);
+    }
+  }
+  function fileToPhotoViaImg(file, done){
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){ URL.revokeObjectURL(url); done(img); };
+    img.onerror = function(){ URL.revokeObjectURL(url); toast("写真を読み込めませんでした"); };
+    img.src = url;
+  }
+
+  function addItem(emoji,label,reading,cat,photo){
+    state.items.push(mk(emoji,label,reading,cat,"",photo||null));
+    save(); renderSchedule();
+    toast((reading||label)+"を たしました（"+state.items.length+"こ）");
+  }
+
+  function moveArrow(dir){
+    if(state.layoutMode === "h-tb") return dir<0 ? "↑" : "↓";
+    return dir<0 ? "←" : "→";
+  }
+  function moveLabel(dir){
+    if(state.layoutMode === "h-tb") return dir<0 ? "上へ うごかす" : "下へ うごかす";
+    return dir<0 ? "左へ うごかす" : "右へ うごかす";
+  }
+
+  /* ---------- schedule ---------- */
+  /* カードの列数と密度を画面幅から決める。
+     時刻（🕐13:30）や時刻入力が切れない最小幅を確保し、
+     入り切らない分は次の行へ折り返す。全体と最後のカードは常に見える。
+     h-tb（上から下）は1列の行カードなので対象外。 */
+  /* 行末から次の行の左端へ戻る案内（大きな戻り矢印＋「つぎは ひだり」）。
+     右下の下向き矢印だけだと真下のカードへ進むように見えるため、
+     行間いっぱいを使って左端の次のカードを指す。 */
+  function makeWrapGuide(){
+    var li = document.createElement("li");
+    li.className = "wrap-guide";
+    li.setAttribute("aria-hidden", "true");
+    li.innerHTML =
+      '<svg viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">'
+      + '<path class="wrap-line" vector-effect="non-scaling-stroke" '
+      + 'd="M986 1 V15 Q986 31 970 31 H34 Q16 31 16 39"></path>'
+      + '<path class="wrap-head" d="M16 40 L5 25 L27 25 Z"></path>'
+      + "</svg>"
+      + '<span class="wrap-label">'+T("wrapNext")+"</span>";
+    return li;
+  }
+  function removeWrapGuides(){
+    Array.prototype.forEach.call(listEl.querySelectorAll(".wrap-guide"),
+      function(g){ g.remove(); });
+  }
+  function layoutScheduleGrid(){
+    removeWrapGuides();
+    var cards = Array.prototype.slice.call(listEl.querySelectorAll(".sched-card"));
+    var visible = cards.filter(function(c){
+      return getComputedStyle(c).display !== "none";
+    });
+    if(state.layoutMode === "h-tb" || visible.length === 0){
+      listEl.style.gridTemplateColumns = "";
+      listEl.dataset.density = visible.length >= 8 ? "tiny"
+        : (visible.length >= 6 ? "compact" : "normal");
+      cards.forEach(function(c){ c.classList.remove("wraps-next", "wraps-down"); });
+      return;
+    }
+    var gap = parseFloat(getComputedStyle(listEl).columnGap) || 26;
+    var avail = listEl.clientWidth
+      - parseFloat(getComputedStyle(listEl).paddingLeft)
+      - parseFloat(getComputedStyle(listEl).paddingRight);
+    /* みる: 時刻ピルが1行で収まる幅。つくる: 時刻入力が切れない幅 */
+    var minW = document.body.dataset.mode === "view" ? 138 : 150;
+    var cols = Math.max(1, Math.min(visible.length,
+      Math.floor((avail + gap) / (minW + gap))));
+    var cardW = Math.min(232, (avail - (cols - 1) * gap) / cols);
+    listEl.style.gridTemplateColumns =
+      "repeat(" + cols + ", minmax(0, 232px))";
+    listEl.dataset.density = cardW >= 190 ? "normal"
+      : (cardW >= 148 ? "compact" : "tiny");
+    cards.forEach(function(c){
+      c.classList.remove("has-next", "wraps-next", "wraps-down");
+    });
+    visible.forEach(function(c, i){
+      if(i >= visible.length - 1) return;
+      if((i + 1) % cols === 0){
+        if(cols === 1){
+          /* 1列では次は真下。下向き矢印が正しい */
+          c.classList.add("wraps-down");
+        } else {
+          c.classList.add("wraps-next");
+          c.after(makeWrapGuide());
+        }
+      } else c.classList.add("has-next");
+    });
+  }
+  var layoutResizeTimer = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(layoutResizeTimer);
+    layoutResizeTimer = setTimeout(layoutScheduleGrid, 120);
+  });
+
+  function renderSchedule(){
+    titleInput.value = state.title;
+    dateInput.value = state.date;
+    dateLabel.innerHTML = formatDate(state.date);
+    if(state.title === "きょうのよてい" || state.title === "今日の予定" || !state.title){
+      $("printTitle").innerHTML = T("defaultTitle");
+    } else {
+      $("printTitle").textContent = state.title;
+    }
+    $("printDate").innerHTML = formatDate(state.date);
+
+    var firstUndone = -1, lastUndone = -1, doneCount = 0;
+    state.items.forEach(function(it,i){
+      if(it.done) doneCount++;
+      else { if(firstUndone < 0) firstUndone = i; lastUndone = i; }
+    });
+
+    var total = state.items.length;
+    progressBar.style.width = total ? Math.round(doneCount/total*100)+"%" : "0%";
+    progressText.innerHTML = doneCount+" / "+total+" "+T("progressDone");
+
+    if(total === 0){
+      statusEl.innerHTML = '<span class="status-emoji">🗓️</span> '+T("statusEmpty");
+    } else if(firstUndone < 0){
+      statusEl.innerHTML = '<span class="status-emoji">🌈</span> '+T("statusAllDone");
+    } else {
+      var now = state.items[firstUndone];
+      statusEl.innerHTML = '<span class="status-emoji">'
+        + (isPhoto(now.photo) ? '<img src="'+now.photo+'" alt="" decoding="async">' : esc(now.emoji))
+        + '</span><span class="status-text"><span class="status-nowrap">'
+        + T("statusNowPre") + labelHtml(now.label, now.reading) + "」</span> "
+        + '<span class="status-nowrap">'
+        + T("statusNowPost").replace(/^」\s*/, "") + "</span></span>";
+    }
+
+    emptyEl.hidden = total !== 0;
+
+    /* 「みる」＋消える設定では、終わったカードは画面から消え（CSS）、
+       残りの番号を1から振り直す。印刷用の番号は元の順番のまま別に持つ。 */
+    var hideView = document.body.dataset.mode === "view" && state.doneStyle === "hide";
+    var remaining = total - doneCount;
+    var remainingPill = $("remainingPill");
+    remainingPill.hidden = !(total > 0 && remaining > 0);
+    remainingPill.innerHTML = T("remainingPre")
+      + '<span class="remaining-num">'+remaining+"</span>" + T("remainingPost");
+    /* カードの大きさと列数は画面幅から決める（layoutScheduleGrid）。
+       時刻が切れるほどカードを潰さず、入り切らない分は行を折り返す。 */
+    $("allDonePanel").hidden = !(hideView && total > 0 && firstUndone < 0);
+
+    var remainingNum = 0;
+    listEl.innerHTML = state.items.map(function(it,i){
+      var hasNext = hideView ? (!it.done && i!==lastUndone) : (i < total-1);
+      var cls = "sched-card" + (it.done ? " is-done" : "") + (i===firstUndone ? " is-now" : "")
+        + (hasNext ? " has-next" : "");
+      var timeLabel = it.time ? it.time : "";
+      if(!it.done) remainingNum++;
+      var displayNum = (hideView && !it.done) ? remainingNum : (i+1);
+      return '<li class="'+cls+'" data-id="'+esc(it.id)+'">'
+        + '<span class="order-num" aria-hidden="true">'+displayNum+"</span>"
+        + '<span class="print-order-num" aria-hidden="true">'+(i+1)+"</span>"
+        + '<span class="card-emoji cat-'+esc(it.cat)+(isPhoto(it.photo)?" has-photo":"")+'" aria-hidden="true">'
+        +   (isPhoto(it.photo) ? '<img src="'+it.photo+'" alt="" decoding="async">' : esc(it.emoji)) + "</span>"
+        + '<div class="card-main">'
+        +   '<div class="card-label">'+labelHtml(it.label,it.reading)+"</div>"
+        +   '<div class="card-meta">'
+        +     (i===firstUndone ? '<span class="now-pill">'+T("now")+"</span>" : "")
+        +     (i===lastUndone && remaining >= 2 ? '<span class="last-pill">'+T("last")+"</span>" : "")
+        +     '<span class="done-pill">'+T("donePill")+"</span>"
+        +     (timeLabel ? '<span class="time-view">🕐 '+esc(timeLabel)+"</span>" : "")
+        +     '<input type="time" class="time-input" value="'+esc(it.time)+'"'
+        +       ' aria-label="'+esc(it.reading||it.label)+'の じかん（なくてもよい）">'
+        +   "</div>"
+        + "</div>"
+        + '<div class="card-controls edit-only">'
+        +   '<button type="button" class="icon-btn up" aria-label="'+moveLabel(-1)+'"'+(i===0?" disabled":"")+">"+moveArrow(-1)+"</button>"
+        +   '<button type="button" class="icon-btn down" aria-label="'+moveLabel(1)+'"'+(i===total-1?" disabled":"")+">"+moveArrow(1)+"</button>"
+        +   '<button type="button" class="icon-btn photo-btn" aria-label="'+esc(it.reading||it.label)+'の しゃしんを '+(isPhoto(it.photo)?"かえる":"つける")+'" title="写真">📷</button>'
+        +   (isPhoto(it.photo) ? '<button type="button" class="icon-btn photo-remove" aria-label="'+esc(it.reading||it.label)+'の しゃしんを 外して絵文字に戻す" title="写真を外す">✕</button>' : "")
+        +   '<button type="button" class="icon-btn delete" aria-label="'+esc(it.reading||it.label)+'を けす">🗑️</button>'
+        + "</div>"
+        + '<button type="button" class="done-btn" aria-pressed="'+(it.done?"true":"false")+'"'
+        +   ' aria-label="'+esc(it.reading||it.label)+(it.done?'は おわった。タップで もどす':'が おわったら タップ')+'">✓</button>'
+        + '<span class="print-check" aria-hidden="true">'+(it.done?"✓":"")+"</span>"
+        + "</li>";
+    }).join("");
+
+    /* おわったもの置き場（消える設定の「みる」画面のみ） */
+    var tray = $("doneTray"), chips = $("doneChips");
+    tray.hidden = !(hideView && doneCount > 0);
+    chips.innerHTML = state.items.filter(function(it){ return it.done; }).map(function(it){
+      return '<button type="button" class="done-chip" data-id="'+esc(it.id)+'"'
+        + ' aria-label="'+esc(it.reading||it.label)+'を もどす">'
+        + (isPhoto(it.photo)
+            ? '<img class="chip-photo" src="'+it.photo+'" alt="" aria-hidden="true" decoding="async" loading="lazy">'
+            : '<span aria-hidden="true">'+esc(it.emoji)+"</span>")
+        + " "+labelHtml(it.label,it.reading)
+        + ' <span class="chip-undo" aria-hidden="true">↩</span></button>';
+    }).join("");
+    Array.prototype.forEach.call(chips.querySelectorAll(".done-chip"), function(chip){
+      chip.addEventListener("click", function(){
+        var i = state.items.findIndex(function(x){ return x.id===chip.dataset.id; });
+        if(i>=0) toggleDone(i);
+      });
+    });
+
+    Array.prototype.forEach.call(listEl.querySelectorAll(".sched-card"), function(card){
+      var id = card.dataset.id;
+      var idx = function(){ return state.items.findIndex(function(x){ return x.id===id; }); };
+
+      card.querySelector(".done-btn").addEventListener("click", function(ev){
+        ev.stopPropagation(); toggleDone(idx());
+      });
+      card.addEventListener("click", function(){
+        if(document.body.dataset.mode === "view") toggleDone(idx());
+      });
+      var up = card.querySelector(".up"), down = card.querySelector(".down"),
+          del = card.querySelector(".delete"), time = card.querySelector(".time-input");
+      if(up) up.addEventListener("click", function(){ move(idx(), -1); });
+      if(down) down.addEventListener("click", function(){ move(idx(), 1); });
+      if(del) del.addEventListener("click", function(){
+        var i = idx(); if(i<0) return;
+        var removed = state.items.splice(i,1)[0];
+        save(); renderSchedule();
+        toast((removed.reading||removed.label)+"を けしました");
+      });
+      var photoBtn = card.querySelector(".photo-btn");
+      if(photoBtn) photoBtn.addEventListener("click", function(){
+        var i = idx(); if(i<0) return;
+        pickPhoto(function(dataUrl){
+          var prev = state.items[i].photo, prevOff = state.items[i].photoOff;
+          state.items[i].photo = dataUrl; state.items[i].photoOff = false;
+          if(!save()){
+            state.items[i].photo = prev; state.items[i].photoOff = prevOff;
+            photoSaveFailToast();
+          } else {
+            toast("写真をつけました");
+          }
+          renderSchedule();
+        });
+      });
+      var photoRemove = card.querySelector(".photo-remove");
+      if(photoRemove) photoRemove.addEventListener("click", function(){
+        var i = idx(); if(i<0) return;
+        state.items[i].photo = null; state.items[i].photoOff = true;
+        save(); renderSchedule();
+        toast("写真を外して絵文字に戻しました");
+      });
+      if(time) time.addEventListener("change", function(){
+        var i = idx(); if(i<0) return;
+        state.items[i].time = time.value || "";
+        save(); renderSchedule();
+      });
+    });
+
+    layoutScheduleGrid();
+    /* フォント読み込み等で幅が変わっても時刻が切れないよう、次フレームでもそろえる */
+    if(window.requestAnimationFrame) requestAnimationFrame(layoutScheduleGrid);
+  }
+
+  var leavingIds = {};
+  function toggleDone(i){
+    if(i<0 || !state.items[i]) return;
+    var it = state.items[i];
+    /* 消える設定の「みる」画面では、ふっと消えてから次へ進む。
+       動きを減らす設定の端末ではアニメーションなしで即座に消える。 */
+    var reduceMotion = window.matchMedia
+      && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(!it.done && document.body.dataset.mode === "view"
+       && state.doneStyle === "hide" && !reduceMotion){
+      if(leavingIds[it.id]) return;
+      var card = listEl.querySelector('.sched-card[data-id="'+it.id+'"]');
+      if(card){
+        leavingIds[it.id] = true;
+        card.classList.add("is-leaving");
+        setTimeout(function(){
+          delete leavingIds[it.id];
+          it.done = true;
+          save(); renderSchedule();
+          toast("✓ "+(it.reading||it.label)+" おわったね！");
+        }, 380);
+        return;
+      }
+    }
+    it.done = !it.done;
+    save(); renderSchedule();
+    if(it.done) toast("✓ "+(it.reading||it.label)+" おわったね！");
+  }
+  function move(i,dir){
+    var j = i+dir;
+    if(i<0 || j<0 || j>=state.items.length) return;
+    var tmp = state.items[i]; state.items[i] = state.items[j]; state.items[j] = tmp;
+    save(); renderSchedule();
+    var btn = listEl.querySelectorAll(".sched-card")[j];
+    if(btn){
+      var focusBtn = btn.querySelector(dir<0 ? ".up" : ".down");
+      if(focusBtn && !focusBtn.disabled) focusBtn.focus();
+    }
+  }
+
+  /* ---------- mode ---------- */
+  function setMode(mode){
+    document.body.dataset.mode = mode;
+    $("modeEdit").setAttribute("aria-pressed", mode==="edit" ? "true" : "false");
+    $("modeView").setAttribute("aria-pressed", mode==="view" ? "true" : "false");
+    renderSchedule(); /* 消える／残るの見え方と番号を切り替える */
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  $("modeEdit").addEventListener("click", function(){ setMode("edit"); });
+  $("modeView").addEventListener("click", function(){ setMode("view"); });
+
+  /* ---------- header fields & actions ---------- */
+  titleInput.addEventListener("input", function(){
+    state.title = titleInput.value;
+    if(state.title === "きょうのよてい" || state.title === "今日の予定" || !state.title){
+      $("printTitle").innerHTML = T("defaultTitle");
+    } else {
+      $("printTitle").textContent = state.title;
+    }
+    save();
+  });
+  dateInput.addEventListener("change", function(){
+    state.date = dateInput.value || todayStr();
+    save(); renderSchedule();
+  });
+  $("printBtn").addEventListener("click", function(){ window.print(); });
+  /* 印刷は1行6枚（A4横）。画面の列数で入れた案内を外し、
+     印刷の行末に合わせて戻り矢印の案内を入れ直す。
+     印刷では終わった分も含め全カードが出るので、全カードで数える。
+     上→下モードは1列で下向き矢印が正しいので案内は入れない。 */
+  window.addEventListener("beforeprint", function(){
+    removeWrapGuides();
+    if(state.layoutMode === "h-tb") return;
+    var cards = Array.prototype.slice.call(listEl.querySelectorAll(".sched-card"));
+    cards.forEach(function(c, i){
+      c.classList.remove("print-wraps");
+      if(i < cards.length - 1 && (i + 1) % 6 === 0){
+        c.classList.add("print-wraps");
+        c.after(makeWrapGuide());
+      }
+    });
+  });
+  window.addEventListener("afterprint", function(){
+    Array.prototype.forEach.call(listEl.querySelectorAll(".print-wraps"),
+      function(c){ c.classList.remove("print-wraps"); });
+    layoutScheduleGrid();
+  });
+
+  $("uncheckBtn").addEventListener("click", function(){
+    state.items.forEach(function(it){ it.done = false; });
+    save(); renderSchedule(); toast("チェックを ぜんぶ 外しました");
+  });
+  $("clearBtn").addEventListener("click", function(){ confirmBox.classList.add("show"); });
+  $("clearNo").addEventListener("click", function(){ confirmBox.classList.remove("show"); });
+  $("clearYes").addEventListener("click", function(){
+    state.items = [];
+    confirmBox.classList.remove("show");
+    save(); renderSchedule(); toast("よていを ぜんぶ けしました");
+  });
+  $("sampleBtn").addEventListener("click", function(){
+    state.items = sampleItems();
+    confirmBox.classList.remove("show");
+    save(); renderSchedule(); toast("サンプルの よていに もどしました");
+  });
+
+  var customPhotoData = null;
+  $("customPhotoInput").addEventListener("change", function(ev){
+    var file = ev.target.files && ev.target.files[0];
+    ev.target.value = "";
+    if(!file) return;
+    fileToPhotoDataUrl(file, function(dataUrl){
+      customPhotoData = dataUrl;
+      var prev = $("customPhotoPreview");
+      prev.src = dataUrl; prev.hidden = false;
+      $("customPhotoClear").hidden = false;
+      toast("写真を選びました。「＋ ついか」でカードになります");
+    });
+  });
+  $("customPhotoClear").addEventListener("click", function(){
+    customPhotoData = null;
+    $("customPhotoPreview").hidden = true;
+    $("customPhotoPreview").removeAttribute("src");
+    $("customPhotoClear").hidden = true;
+  });
+
+  $("customForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var form = ev.target;
+    var emoji = form.querySelector('select[name="customEmoji"]').value;
+    var label = form.querySelector('input[name="customLabel"]').value.trim();
+    var reading = form.querySelector('input[name="customReading"]').value.trim();
+    if(!label) return;
+    var existing = state.customCards.find(function(c){ return c.label===label && c.emoji===emoji; });
+    var prevCustom = state.customCards.map(function(c){ return c.photo; });
+    var addedCustom = false;
+    if(!existing){
+      state.customCards.push({emoji:emoji, label:label, reading:reading, photo:customPhotoData});
+      addedCustom = true;
+    } else if(customPhotoData){
+      existing.photo = customPhotoData;
+    }
+    state.items.push(mk(emoji, label, reading, "custom", "", customPhotoData));
+    if(!save()){
+      state.items.pop();
+      if(addedCustom) state.customCards.pop();
+      state.customCards.forEach(function(c,i){ c.photo = prevCustom[i]; });
+      photoSaveFailToast();
+      renderPalette(); renderSchedule();
+      return;
+    }
+    renderPalette(); renderSchedule();
+    toast((reading||label)+"を たしました（"+state.items.length+"こ）");
+    form.querySelector('input[name="customLabel"]').value = "";
+    form.querySelector('input[name="customReading"]').value = "";
+    customPhotoData = null;
+    $("customPhotoPreview").hidden = true;
+    $("customPhotoPreview").removeAttribute("src");
+    $("customPhotoClear").hidden = true;
+  });
+
+  /* 写真ピッカー（パレット・予定カード共通） */
+  $("photoPicker").addEventListener("change", function(ev){
+    var file = ev.target.files && ev.target.files[0];
+    var cb = photoPickCallback;
+    photoPickCallback = null;
+    if(!file || !cb) return;
+    fileToPhotoDataUrl(file, cb);
+  });
+
+  /* ---------- ひらがな / 漢字（ルビ）切り替え ---------- */
+  function setTextMode(mode){
+    state.textMode = mode;
+    applyStaticText();
+    save(); renderPalette(); renderSchedule();
+  }
+  function setDoneStyle(style){
+    state.doneStyle = style;
+    applyStaticText();
+    save(); renderSchedule();
+  }
+  function setLayoutMode(mode){
+    state.layoutMode = mode;
+    applyStaticText();
+    save(); renderSchedule();
+  }
+  function setTheme(theme){ /* あかるさボタンは対応プリセットを選ぶ */
+    if(theme === "light") setColors("#FFF9EE", "#333333", "cream");
+    else setColors(DEFAULT_COLORS.bg, DEFAULT_COLORS.ink, DEFAULT_COLORS.preset);
+  }
+  $("themeDark").addEventListener("click", function(){ setTheme("dark"); });
+  $("themeLight").addEventListener("click", function(){ setTheme("light"); });
+  /* カラーピッカー: 動かしている間は即反映し、保存は少し待ってまとめる
+     （写真入りの保存データを毎回書き直して重くしないため） */
+  var colorSaveTimer = null;
+  function onColorInput(){
+    state.colors = { bg:normHex($("bgColorInput").value) || DEFAULT_COLORS.bg,
+                     ink:normHex($("inkColorInput").value) || DEFAULT_COLORS.ink,
+                     preset:"custom" };
+    applyColors();
+    $("themeDark").setAttribute("aria-pressed", "false");
+    $("themeLight").setAttribute("aria-pressed", "false");
+    clearTimeout(colorSaveTimer);
+    colorSaveTimer = setTimeout(save, 300);
+  }
+  $("bgColorInput").addEventListener("input", onColorInput);
+  $("inkColorInput").addEventListener("input", onColorInput);
+  $("bgColorInput").addEventListener("change", function(){ clearTimeout(colorSaveTimer); save(); });
+  $("inkColorInput").addEventListener("change", function(){ clearTimeout(colorSaveTimer); save(); });
+  $("layoutHLr").addEventListener("click", function(){ setLayoutMode("h-lr"); });
+  $("layoutHTb").addEventListener("click", function(){ setLayoutMode("h-tb"); });
+  $("layoutVLr").addEventListener("click", function(){ setLayoutMode("v-lr"); });
+
+  $("doneStyleHide").addEventListener("click", function(){ setDoneStyle("hide"); });
+  $("doneStyleHanamaru").addEventListener("click", function(){ setDoneStyle("hanamaru"); });
+
+  $("textKana").addEventListener("click", function(){ setTextMode("kana"); });
+  $("textKanji").addEventListener("click", function(){ setTextMode("kanji"); });
+
+  /* ---------- 簡易ロック・全消去 ---------- */
+  var lockOverlay=$("lockOverlay"), lockForm=$("lockForm"), lockPin=$("lockPin"),
+      lockPinConfirm=$("lockPinConfirm"), lockConfirmWrap=$("lockConfirmWrap"),
+      lockTitle=$("lockTitle"), lockMessage=$("lockMessage"),
+      lockSubmit=$("lockSubmit"), lockError=$("lockError"),
+      lockResetWrap=$("lockResetWrap"), lockResetConfirmBox=$("lockResetConfirmBox"),
+      eraseConfirmBox=$("eraseConfirmBox");
+  var lockMode = "unlock"; /* "setup"（初回設定）/ "unlock"（解除） */
+
+  function setBackgroundInert(on){
+    Array.prototype.forEach.call(
+      document.querySelectorAll("header.toolbar, main, footer.app-foot"),
+      function(el){ if("inert" in el) el.inert = on; el.setAttribute("aria-hidden", on ? "true" : "false"); }
+    );
+  }
+  function showLock(mode){
+    lockMode = mode;
+    lockError.textContent = "";
+    lockPin.value = ""; lockPinConfirm.value = "";
+    lockResetConfirmBox.classList.remove("show");
+    if(mode === "setup"){
+      lockTitle.textContent = "ロック番号を設定";
+      lockMessage.textContent = "画面を隠すための4桁の番号を決めてください。次回からこの番号で解除します。";
+      lockConfirmWrap.hidden = false;
+      lockPinConfirm.required = true;
+      lockSubmit.textContent = "設定してロックする";
+      lockResetWrap.hidden = true;
+    } else {
+      lockTitle.textContent = "ロック中";
+      lockMessage.textContent = "4桁の番号を入力してください。";
+      lockConfirmWrap.hidden = true;
+      lockPinConfirm.required = false;
+      lockSubmit.textContent = "解除する";
+      lockResetWrap.hidden = false;
+    }
+    lockOverlay.hidden = false;
+    lockOverlay.classList.add("show");
+    document.body.classList.add("locked");
+    setBackgroundInert(true);
+    lockPin.focus();
+  }
+  function hideLock(){
+    lockOverlay.classList.remove("show");
+    lockOverlay.hidden = true;
+    document.body.classList.remove("locked");
+    setBackgroundInert(false);
+    lockPin.value = ""; lockPinConfirm.value = "";
+    lockError.textContent = "";
+  }
+  $("lockBtn").addEventListener("click", function(){
+    showLock(state.lockHash ? "unlock" : "setup");
+  });
+  lockForm.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var pin = lockPin.value.trim();
+    if(!/^\d{4}$/.test(pin)){
+      lockError.textContent = "4桁の数字で入力してください。";
+      return;
+    }
+    if(lockMode === "setup"){
+      if(pin !== lockPinConfirm.value.trim()){
+        lockError.textContent = "2回の入力が一致しません。もう一度入力してください。";
+        lockPinConfirm.value = "";
+        lockPinConfirm.focus();
+        return;
+      }
+      state.lockHash = hashPin(pin);
+      save();
+      showLock("unlock"); /* 設定したらそのままロック状態にする */
+      toast("ロックしました");
+      return;
+    }
+    if(hashPin(pin) === state.lockHash){
+      hideLock();
+      toast("ロックを解除しました");
+    } else {
+      lockError.textContent = "番号が違います。";
+      lockPin.value = "";
+      lockPin.focus();
+    }
+  });
+
+  function eraseAllData(){
+    try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+    try{ localStorage.removeItem(META_KEY); }catch(e){}
+    idbDelete();
+    storageNoticeShown = false;
+    state = defaultState();
+    state.items = sampleItems();
+    save();
+    hideLock();
+    eraseConfirmBox.classList.remove("show");
+    confirmBox.classList.remove("show");
+    applyStaticText();
+    renderPalette();
+    renderSchedule();
+    toast("データをすべて消去し、初期状態に戻しました");
+  }
+  $("eraseAllBtn").addEventListener("click", function(){ eraseConfirmBox.classList.add("show"); });
+  $("eraseNo").addEventListener("click", function(){ eraseConfirmBox.classList.remove("show"); });
+  $("eraseYes").addEventListener("click", eraseAllData);
+  $("lockResetBtn").addEventListener("click", function(){ lockResetConfirmBox.classList.add("show"); });
+  $("lockResetNo").addEventListener("click", function(){ lockResetConfirmBox.classList.remove("show"); });
+  $("lockResetYes").addEventListener("click", eraseAllData);
+
+  /* 旧バージョンで保存された大きい写真を小さくし直す。
+     容量不足で保存できなくなっている状態からの回復が主目的。
+     起動直後（保存を試みる前）に走らせ、それでも保存できなければ
+     さらに強く圧縮して再試行する。直せないときは対処を案内する。 */
+  function needsPhotoOptimization(raw){
+    if(raw && raw.length > 900000) return true;
+    var big = false;
+    var check = function(u){ if(isPhoto(u) && u.length > PHOTO_TARGET_CHARS) big = true; };
+    Object.keys(state.cardPhotos || {}).forEach(function(k){ check(state.cardPhotos[k]); });
+    state.customCards.forEach(function(c){ if(c) check(c.photo); });
+    state.items.forEach(function(it){ check(it.photo); });
+    return big;
+  }
+  var optimizeStage = 0; /* 0=未実施 1=通常圧縮済み 2=強圧縮済み */
+  var optimizing = false;
+  function optimizeStoredPhotos(){
+    if(optimizing || optimizeStage >= 2) return;
+    var aggressive = optimizeStage >= 1;
+    var target = aggressive ? 12000 : PHOTO_TARGET_CHARS;
+    /* 同じ写真が予定ごとに重複保存されている分を、カード本体へ寄せて
+       保存時に1枚分へ減らす（データが大きいときだけ） */
+    var deduped = false;
+    try{
+      if(JSON.stringify(serializeState()).length > 700000){
+        state.items.forEach(function(it){
+          if(isPhoto(it.photo) && !state.cardPhotos[cardKey(it.cat, it.label)]){
+            state.cardPhotos[cardKey(it.cat, it.label)] = it.photo; deduped = true;
+          }
+        });
+        state.customCards.forEach(function(c){
+          if(c && isPhoto(c.photo) && !state.cardPhotos[cardKey("custom", c.label)]){
+            state.cardPhotos[cardKey("custom", c.label)] = c.photo; deduped = true;
+          }
+        });
+      }
+    }catch(e){}
+    var big = {};
+    var collect = function(u){ if(isPhoto(u) && u.length > target) big[u] = 1; };
+    Object.keys(state.cardPhotos).forEach(function(k){ collect(state.cardPhotos[k]); });
+    state.customCards.forEach(function(c){ if(c) collect(c.photo); });
+    state.items.forEach(function(it){ collect(it.photo); });
+    var urls = Object.keys(big);
+    optimizeStage = aggressive ? 2 : 1;
+    if(!urls.length){
+      if(deduped || storageRecoveryPending){
+        storageRecoveryPending = false;
+        if(save()){ renderPalette(); renderSchedule(); }
+      }
+      return;
+    }
+    optimizing = true;
+    var replaced = {};
+    var pending = urls.length;
+    urls.forEach(function(u){
+      var img = new Image();
+      img.onload = function(){
+        try{
+          var canvas = document.createElement("canvas");
+          canvas.width = 256; canvas.height = 256;
+          var side = Math.min(img.width, img.height);
+          canvas.getContext("2d").drawImage(img,
+            (img.width-side)/2, (img.height-side)/2, side, side, 0, 0, 256, 256);
+          var small = compressPhotoCanvas(canvas, target);
+          if(small && small.length < u.length) replaced[u] = small;
+        }catch(e){}
+        if(--pending === 0) applyOptimizedPhotos(replaced);
+      };
+      img.onerror = function(){ if(--pending === 0) applyOptimizedPhotos(replaced); };
+      img.src = u;
+    });
+  }
+  function applyOptimizedPhotos(replaced){
+    optimizing = false;
+    Object.keys(state.cardPhotos).forEach(function(k){
+      if(replaced[state.cardPhotos[k]]) state.cardPhotos[k] = replaced[state.cardPhotos[k]];
+    });
+    state.customCards.forEach(function(c){
+      if(c && replaced[c.photo]) c.photo = replaced[c.photo];
+    });
+    state.items.forEach(function(it){
+      if(replaced[it.photo]) it.photo = replaced[it.photo];
+    });
+    var wasRecovery = storageRecoveryPending;
+    storageRecoveryPending = false;
+    if(save()){
+      renderPalette(); renderSchedule();
+      if(wasRecovery || Object.keys(replaced).length){
+        toast("保存していた写真を小さくして、容量に余裕を作りました");
+      }
+    } else if(optimizeStage < 2){
+      /* まだ保存できない: さらに強く圧縮して再試行 */
+      storageRecoveryPending = true;
+      optimizeStoredPhotos();
+    } else if(storageMode !== "schedule-only" && storageMode !== "none") {
+      /* 保存先側の案内（写真なし保存／保存不可）と重ねない */
+      showStorageNoticeOnce("quota");
+    }
+  }
+
+  /* ---------- init ---------- */
+  load();
+  $("versionLabel").textContent = "v" + APP_VERSION;
+  $("printVersion").textContent = "v" + APP_VERSION;
+  applyStaticText();
+  renderSchedule();
+  /* 起動高速化: 予定の初期表示を先に出し、カード一覧（24枚＋写真）は
+     ブラウザが手空きになってから描く。操作で必要になれば各処理が描き直す。 */
+  if(storageRecoveryPending){
+    /* 旧写真で保存できない状態: 警告を出す前にまず直す */
+    renderPalette();
+    optimizeStoredPhotos();
+  } else if(window.requestIdleCallback){
+    requestIdleCallback(function(){ renderPalette(); optimizeStoredPhotos(); }, {timeout:600});
+  } else {
+    setTimeout(function(){ renderPalette(); optimizeStoredPhotos(); }, 0);
+  }
+  updateStorageInfo(JSON.stringify(serializeState()));
+})();
+</script>
+</body>
+</html>
