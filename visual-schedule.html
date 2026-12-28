@@ -1497,7 +1497,7 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
            localStorage）のみに保存し、外部通信・外部リソース
            読み込みは行わない。
      ============================================================ */
-  var APP_VERSION = "2.5.2";
+  var APP_VERSION = "2.5.3";
   var SCHEMA_VERSION = 6;
   var STORAGE_KEY = "visual-schedule-v1";
   var META_KEY = "visual-schedule-meta-v1"; /* 色だけの小さな控え（起動時の色先読み用） */
@@ -2729,10 +2729,10 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
       if(nextFirst){
         var nid = nextFirst.dataset.id;
         var nit = state.items.filter(function(x){ return x.id === nid; })[0];
-        if(nit) hint = T("pageNextPre") + (nit.reading || nit.label);
+        if(nit) hint = T("pageNextPre") + labelHtml(nit.label, nit.reading);
       }
     }
-    $("pageNextHint").textContent = hint;
+    $("pageNextHint").innerHTML = hint;
   }
   $("pagePrev").addEventListener("click", function(){ if(viewPage > 0){ viewPage--; renderSchedule(); } });
   $("pageNext").addEventListener("click", function(){ viewPage++; renderSchedule(); });
