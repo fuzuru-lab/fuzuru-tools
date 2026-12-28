@@ -18,6 +18,9 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
 }catch(e){document.documentElement.dataset.theme="dark";}</script>
 <link rel="icon" href="data:,">
 <title>視覚スケジュール作成ツール</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest-visual.json" />
+<meta name="theme-color" content="#1A1A1A" />
 <style>
   /* ============================================================
      共通デザインシステム「ほんわかカード」
@@ -722,7 +725,9 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
   .ink-note{margin:0; color:var(--ink-soft); font-weight:800; font-size:.98rem}
   /* 写真アイコン（絵文字の代わりに実際の写真） */
   .card-emoji.has-photo,.p-emoji.has-photo{overflow:hidden; padding:0}
-  .card-emoji img,.p-emoji img{width:100%; height:100%; object-fit:cover; display:block; border-radius:inherit}
+  .card-emoji img,.p-emoji img{width:100%; height:100%; object-fit:contain; display:block; border-radius:inherit}
+  .card-emoji.fit-cover img{object-fit:cover}
+  .card-emoji.has-photo{background:#101010}
   .done-chip img.chip-photo{width:34px; height:34px; object-fit:cover; border-radius:50%; border:2px solid var(--green-ink)}
   .status-line .status-emoji img{width:44px; height:44px; object-fit:cover; border-radius:10px; display:block}
   .palette-card-wrap{position:relative}
@@ -761,7 +766,13 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
   body[data-layout="h-tb"] .card-main{width:auto}
   body[data-layout="h-tb"] .card-meta{justify-content:flex-start}
   body[data-layout="h-tb"] .done-btn{margin-top:0; margin-left:auto}
-  body[data-layout="h-tb"] .order-num{top:50%; transform:translateY(-50%); left:14px}
+  body[data-layout="h-tb"] .order-num{top:10px; transform:none; left:calc(33.333% + 10px)}
+  /* v2.3: たて←（v-rl）カードは右から左へ進む。文字は縦書きのまま */
+  body[data-layout="v-rl"] .schedule-list{direction:rtl}
+  body[data-layout="v-rl"] .sched-card{direction:ltr}
+  body[data-mode="view"][data-layout="v-rl"] .sched-card{min-height:380px}
+  body[data-layout="v-rl"] .sched-card.has-next::after{content:"←"}
+  body[data-layout="v-rl"] .wrap-guide svg{transform:scaleX(-1)}
   /* 多いときに縦へ潰して時刻や名前を切らない。カードの高さは確保し、
      入り切らない分はページをスクロールして全体と最後が見える形にする。 */
   body[data-mode="view"][data-layout="h-tb"] .sched-card{flex:none; min-height:88px}
@@ -778,27 +789,27 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
   body[data-layout="h-tb"] .card-meta{margin-top:0}
   body[data-mode="view"][data-layout="h-tb"] .done-btn{width:56px; height:56px}
   /* 縦書きでも時刻入力は横書きのまま、切れない大きさで出す */
-  body[data-layout="v-lr"] .time-input{width:100%; min-width:0; max-width:156px; min-height:48px; font-size:1.05rem; padding:2px 6px; text-align:center}
-  body[data-layout="v-lr"] .card-main{width:100%}
-  body[data-layout="v-lr"] .card-meta{width:100%}
-  body[data-layout="v-lr"] .card-meta{flex-direction:column; gap:6px}
-  body[data-layout="v-lr"] .card-controls{width:100%}
-  body[data-layout="v-lr"] .schedule-list[data-density="compact"] .icon-btn,
-  body[data-layout="v-lr"] .schedule-list[data-density="tiny"] .icon-btn{width:36px; height:36px; font-size:.95rem; border-radius:10px}
+  body[data-layout="v-lr"], body[data-layout="v-rl"] .time-input{width:100%; min-width:0; max-width:156px; min-height:48px; font-size:1.05rem; padding:2px 6px; text-align:center}
+  body[data-layout="v-lr"], body[data-layout="v-rl"] .card-main{width:100%}
+  body[data-layout="v-lr"], body[data-layout="v-rl"] .card-meta{width:100%}
+  body[data-layout="v-lr"], body[data-layout="v-rl"] .card-meta{flex-direction:column; gap:6px}
+  body[data-layout="v-lr"], body[data-layout="v-rl"] .card-controls{width:100%}
+  body[data-layout="v-lr"], body[data-layout="v-rl"] .schedule-list[data-density="compact"] .icon-btn,
+  body[data-layout="v-lr"], body[data-layout="v-rl"] .schedule-list[data-density="tiny"] .icon-btn{width:36px; height:36px; font-size:.95rem; border-radius:10px}
 
   /* v-lr: 縦書き・左から右。カードは左から右へ並び、文字は縦書き。
      縦書きではルビは漢字の右側に付く（ruby-position:over が右側になる）。 */
-  body[data-layout="v-lr"] .card-label{
+  body[data-layout="v-lr"], body[data-layout="v-rl"] .card-label{
     writing-mode:vertical-rl; text-orientation:upright;
     max-height:230px; line-height:1.9; letter-spacing:.08em;
   }
-  body[data-layout="v-lr"] .card-label ruby{ruby-position:over}
-  body[data-layout="v-lr"] .sched-card{min-height:330px; justify-content:flex-start}
+  body[data-layout="v-lr"], body[data-layout="v-rl"] .card-label ruby{ruby-position:over}
+  body[data-layout="v-lr"], body[data-layout="v-rl"] .sched-card{min-height:330px; justify-content:flex-start}
   body[data-mode="view"][data-layout="v-lr"] .sched-card{min-height:380px}
-  body[data-layout="v-lr"] .schedule-list[data-density="compact"] .sched-card{min-height:290px}
-  body[data-layout="v-lr"] .schedule-list[data-density="tiny"] .sched-card{min-height:250px}
-  body[data-layout="v-lr"] .schedule-list[data-density="tiny"] .card-label{max-height:170px}
-  body[data-layout="v-lr"] .card-main{display:flex; flex-direction:column; align-items:center; gap:8px}
+  body[data-layout="v-lr"], body[data-layout="v-rl"] .schedule-list[data-density="compact"] .sched-card{min-height:290px}
+  body[data-layout="v-lr"], body[data-layout="v-rl"] .schedule-list[data-density="tiny"] .sched-card{min-height:250px}
+  body[data-layout="v-lr"], body[data-layout="v-rl"] .schedule-list[data-density="tiny"] .card-label{max-height:170px}
+  body[data-layout="v-lr"], body[data-layout="v-rl"] .card-main{display:flex; flex-direction:column; align-items:center; gap:8px}
 
   /* ---------- mobile ---------- */
   @media (max-width:860px){
@@ -871,14 +882,119 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
     }
     body[data-layout="h-tb"] .done-btn{grid-area:done; width:48px; height:48px; margin:0}
     body[data-mode="view"][data-layout="h-tb"] .done-btn{width:56px; height:56px}
-    body[data-layout="h-tb"] .order-num{left:8px; width:30px; height:30px; font-size:.92rem}
+    body[data-layout="h-tb"] .order-num{left:calc(33.333% + 8px); width:30px; height:30px; font-size:.92rem}
     body[data-layout="h-tb"] .time-input{max-width:150px; min-height:44px}
     body[data-layout="h-tb"] .schedule-list{gap:20px}
     body[data-layout="h-tb"] .sched-card.has-next::after{bottom:-19px}
     /* 左→右／縦書き: 2列でも操作ボタンが重ならないよう小さめに */
     body[data-layout="h-lr"] .card-label,
-    body[data-layout="v-lr"] .card-label{overflow-wrap:break-word}
+    body[data-layout="v-lr"], body[data-layout="v-rl"] .card-label{overflow-wrap:break-word}
   }
+
+
+  /* ---------- v2.0: 写真と文字は別エリア（写真を大きく、文字も大きく） ---------- */
+  /* 上→下: 左1/3=写真専用（高さいっぱい）、右2/3=文字専用 */
+  body[data-layout="h-tb"] .sched-card{padding:0; overflow:hidden; align-items:stretch; min-height:136px}
+  body[data-mode="view"][data-layout="h-tb"] .sched-card{padding:0; min-height:160px}
+  body[data-layout="h-tb"] .card-emoji{
+    flex:0 0 33.333%; width:auto; height:auto; align-self:stretch;
+    border:none; border-radius:0; font-size:3.4rem;
+  }
+  body[data-mode="view"][data-layout="h-tb"] .card-emoji{width:auto; height:auto; font-size:4.3rem}
+  body[data-layout="h-tb"] .card-emoji img{border-radius:0}
+  body[data-layout="h-tb"] .sched-card.is-done .card-emoji::after{top:8px; right:8px}
+  body[data-layout="h-tb"] .card-main{padding:14px 4px 14px 20px; justify-content:center}
+  body[data-layout="h-tb"] .card-label{font-size:clamp(1.85rem,3.4vw,2.4rem); line-height:1.55}
+  body[data-mode="view"][data-layout="h-tb"] .card-label{font-size:clamp(2.15rem,4.2vw,3rem)}
+  body[data-layout="h-tb"] .time-view{font-size:1.3rem}
+  body[data-layout="h-tb"] .card-controls{flex-wrap:wrap; max-width:118px; align-content:center; padding:8px 2px}
+  body[data-layout="h-tb"] .done-btn{margin-right:14px}
+  body[data-layout="h-tb"] .order-num{z-index:3}
+  body[data-layout="h-tb"] .schedule-list[data-density="compact"] .sched-card{min-height:144px}
+  body[data-layout="h-tb"] .schedule-list[data-density="compact"] .card-emoji{width:auto; height:auto; font-size:2.7rem}
+  body[data-layout="h-tb"] .schedule-list[data-density="compact"] .card-label{font-size:1.65rem}
+  body[data-mode="view"][data-layout="h-tb"] .schedule-list[data-density="compact"] .card-label{font-size:1.95rem}
+  body[data-layout="h-tb"] .schedule-list[data-density="tiny"] .sched-card{min-height:112px; padding:0}
+  body[data-layout="h-tb"] .schedule-list[data-density="tiny"] .card-emoji{width:auto; height:auto; font-size:2.1rem}
+  body[data-layout="h-tb"] .schedule-list[data-density="tiny"] .card-label{font-size:1.35rem}
+  body[data-mode="view"][data-layout="h-tb"] .schedule-list[data-density="tiny"] .card-label{font-size:1.55rem}
+  /* 左→右／縦書き: 写真はカード幅いっぱいの上エリア、文字はその下の別エリア */
+  body[data-layout="h-lr"] .sched-card, body[data-layout="v-lr"], body[data-layout="v-rl"] .sched-card{padding:38px 0 14px; gap:0}
+  body[data-layout="h-lr"] .card-emoji, body[data-layout="v-lr"], body[data-layout="v-rl"] .card-emoji{
+    width:100%; height:118px; border:none; border-radius:0; font-size:3.5rem; margin-bottom:12px;
+  }
+  body[data-mode="view"][data-layout="h-lr"] .card-emoji, body[data-mode="view"][data-layout="v-lr"] .card-emoji{width:100%; height:148px; font-size:4.3rem}
+  body[data-layout="h-lr"] .card-emoji img, body[data-layout="v-lr"], body[data-layout="v-rl"] .card-emoji img{border-radius:0}
+  body[data-layout="h-lr"] .sched-card.is-done .card-emoji::after,
+  body[data-layout="v-lr"], body[data-layout="v-rl"] .sched-card.is-done .card-emoji::after{top:8px; right:8px}
+  body[data-layout="h-lr"] .card-main, body[data-layout="v-lr"], body[data-layout="v-rl"] .card-main{padding:0 12px}
+  body[data-layout="h-lr"] .done-btn, body[data-layout="v-lr"], body[data-layout="v-rl"] .done-btn{margin-top:10px}
+  body[data-layout="h-lr"] .schedule-list[data-density="compact"] .card-emoji,
+  body[data-layout="v-lr"], body[data-layout="v-rl"] .schedule-list[data-density="compact"] .card-emoji{width:100%; height:92px; font-size:2.7rem}
+  body[data-layout="h-lr"] .schedule-list[data-density="tiny"] .card-emoji,
+  body[data-layout="v-lr"], body[data-layout="v-rl"] .schedule-list[data-density="tiny"] .card-emoji{width:100%; height:80px; font-size:2rem}
+  @media (max-width:700px){
+    body[data-layout="h-tb"] .sched-card{
+      display:grid; align-items:stretch;
+      grid-template-columns:33.333% minmax(0,1fr) auto;
+      grid-template-areas:"emoji main done" "emoji controls controls";
+      padding:0; gap:0;
+    }
+    body[data-mode="view"][data-layout="h-tb"] .sched-card{grid-template-areas:"emoji main done"; padding:0}
+    body[data-layout="h-tb"] .card-emoji{grid-area:emoji; width:auto; height:auto; font-size:2.6rem}
+    body[data-mode="view"][data-layout="h-tb"] .card-emoji{width:auto; height:auto; font-size:3rem}
+    body[data-layout="h-tb"] .card-main{grid-area:main; padding:12px 4px 12px 14px}
+    body[data-layout="h-tb"] .card-label{font-size:1.55rem}
+    body[data-mode="view"][data-layout="h-tb"] .card-label{font-size:1.8rem}
+    body[data-layout="h-tb"] .card-controls{grid-area:controls; width:100%; max-width:none; justify-content:flex-end; padding:4px 10px 10px}
+    body[data-layout="h-tb"] .done-btn{grid-area:done; margin:0 10px 0 4px; align-self:center}
+    body[data-layout="h-tb"] .order-num{left:8px}
+    body[data-layout="h-lr"] .card-emoji, body[data-layout="v-lr"], body[data-layout="v-rl"] .card-emoji{height:104px}
+    body[data-mode="view"][data-layout="h-lr"] .card-emoji, body[data-mode="view"][data-layout="v-lr"] .card-emoji{height:126px}
+  }
+  /* ---------- v2.0: 全画面提示（案1・有効な子向けの選択肢） ---------- */
+  .present-btn{
+    display:inline-flex; align-items:center; gap:6px; margin:0 0 6px;
+    background:var(--yellow-bg); border:2.5px solid var(--yellow-ink);
+    border-radius:999px; padding:5px 18px; font-weight:900; font-size:1.02rem; color:var(--ink);
+    min-height:48px; cursor:pointer;
+  }
+  body[data-mode="edit"] .present-btn{display:none}
+  .view-pager{display:flex; align-items:center; gap:12px; justify-content:center; margin-top:16px; flex-wrap:wrap}
+  .view-pager .btn{min-height:56px; padding:10px 22px; font-size:1.15rem}
+  .view-pager .page-info{font-size:1.15rem; font-weight:700}
+  .view-pager .page-next-hint{width:100%; text-align:center; color:var(--muted); font-size:1rem}
+  .sched-card.off-page{display:none !important}
+  .present-overlay{
+    position:fixed; inset:0; z-index:110; display:none;
+    place-items:center; padding:14px; background:var(--bg);
+  }
+  .present-overlay.show{display:grid}
+  .present-box{
+    width:min(980px,100%); height:100%; max-height:100%;
+    display:flex; flex-direction:column; gap:14px;
+  }
+  .present-photo{
+    flex:1 1 auto; min-height:0; border-radius:24px; overflow:hidden;
+    background:var(--surface); border:3.5px solid var(--yellow-ink);
+    display:grid; place-items:center; font-size:9rem; line-height:1;
+  }
+  .present-photo img{width:100%; height:100%; object-fit:contain; display:block}
+  .present-word{
+    flex:none; background:var(--surface); border:3px solid var(--line);
+    border-radius:20px; padding:10px 22px 14px; text-align:center;
+  }
+  .present-label{font-size:clamp(2.6rem,7vw,4.2rem); font-weight:900; line-height:1.5; color:var(--ink)}
+  .present-meta{display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:4px}
+  .present-time,.present-next{
+    font-size:1.25rem; font-weight:900; color:var(--ink);
+    background:var(--surface-2, var(--surface)); border:2.5px solid var(--line);
+    border-radius:999px; padding:3px 18px;
+  }
+  .present-time:empty,.present-next:empty{display:none}
+  .present-actions{flex:none; display:flex; gap:12px; justify-content:center}
+  .present-actions .btn{min-height:60px; font-size:1.25rem; padding:8px 34px}
+  @media print{ .present-overlay,.present-btn{display:none !important} }
 
   /* ---------- print: A4 portrait, big cards（画面と同じほんわかカード） ---------- */
   @media print{
@@ -972,6 +1088,18 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
       -webkit-print-color-adjust:exact; print-color-adjust:exact;
     }
     body[data-mode] .card-label{font-size:17pt; color:var(--ink); line-height:1.5; white-space:nowrap}
+    /* v2.0印刷: 写真と文字は別エリア。左→右は写真を幅いっぱいの上エリアに */
+    html body[data-mode][data-layout="h-lr"] .card-emoji, html body[data-mode][data-layout="v-lr"] .card-emoji, html body[data-mode][data-layout="v-rl"] .card-emoji{
+      width:100%; height:17mm; border:none; border-radius:0; font-size:30pt; margin-bottom:2mm;
+    }
+    html body[data-mode][data-layout="h-lr"] .sched-card, html body[data-mode][data-layout="v-lr"] .sched-card, html body[data-mode][data-layout="v-rl"] .sched-card{padding:9mm 0 3mm; gap:0}
+    html body[data-mode][data-layout="h-tb"] .sched-card{padding:0}
+    html body[data-mode][data-layout="h-tb"] .card-emoji{
+      flex:0 0 33.333%; width:auto; height:auto; align-self:stretch;
+      border:none; border-radius:0; font-size:28pt;
+    }
+    html body[data-mode][data-layout="h-tb"] .card-main{padding:3mm 2mm 3mm 5mm}
+    html body[data-mode][data-layout="h-tb"] .card-label{font-size:19pt}
     .card-label rt{color:var(--ink-soft)}
     .time-view{
       display:inline-block !important; font-size:12pt; color:var(--ink); white-space:nowrap;
@@ -1002,7 +1130,9 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
 
     /* 印刷も表示モードに合わせる */
     body[data-layout="h-tb"]{page:portrait}
-    body[data-layout="h-lr"],body[data-layout="v-lr"]{page:landscape}
+    body[data-layout="v-rl"] .schedule-list{direction:rtl}
+    body[data-layout="v-rl"] .sched-card{direction:ltr}
+    body[data-layout="h-lr"],body[data-layout="v-lr"], body[data-layout="v-rl"]{page:landscape}
     body[data-layout="h-tb"] .schedule-list{flex-direction:column; flex-wrap:nowrap; gap:8mm; align-items:stretch}
     body[data-mode][data-layout="h-tb"] .sched-card{
       flex:none; width:auto; flex-direction:row; text-align:left; align-items:center;
@@ -1014,11 +1144,11 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
     body[data-layout="h-tb"] .print-order-num{top:50%; transform:translateY(-50%); left:4mm}
     body[data-layout="h-tb"] .card-meta{justify-content:flex-start}
     body[data-layout="h-tb"] .print-check{margin-top:0; margin-left:auto}
-    body[data-layout="v-lr"] .card-label{
+    body[data-layout="v-lr"], body[data-layout="v-rl"] .card-label{
       writing-mode:vertical-rl; text-orientation:upright; white-space:normal;
       max-height:52mm; line-height:1.9;
     }
-    body[data-layout="v-lr"] .card-label ruby{ruby-position:over}
+    body[data-layout="v-lr"], body[data-layout="v-rl"] .card-label ruby{ruby-position:over}
     body[data-mode][data-layout="v-lr"] .sched-card{min-height:78mm; justify-content:flex-start}
     .card-emoji img{-webkit-print-color-adjust:exact; print-color-adjust:exact}
     /* 印刷物の著作表示：予定の邪魔にならないよう右下に小さく */
@@ -1033,7 +1163,7 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
   @media screen{ .print-check{display:none} }
 </style>
 </head>
-<body data-mode="edit" data-done-style="hide" data-layout="h-lr" data-theme="dark">
+<body data-mode="edit" data-done-style="hide" data-layout="h-tb" data-theme="dark">
 
 <header class="toolbar no-print">
   <div class="segmented" role="group" aria-label="モード切り替え">
@@ -1073,10 +1203,17 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
     <p class="status-line" id="statusLine" aria-live="polite"></p>
 
     <div class="flow-row">
-      <p class="flow-hint" id="flowHint">⬅ ひだりから みぎへ すすむよ ➡</p>
+      
       <p class="remaining-pill" id="remainingPill" aria-live="polite" hidden></p>
+      <button type="button" class="present-btn" id="presentBtn">🔍 いまを おおきく</button>
     </div>
     <ol class="schedule-list" id="scheduleList"></ol>
+    <div class="view-pager no-print" id="viewPager" hidden>
+      <button type="button" class="btn" id="pagePrev">⬅ まえ</button>
+      <span class="page-info" id="pageInfo">1 / 1</span>
+      <button type="button" class="btn" id="pageNext">つぎ ➡</button>
+      <span class="page-next-hint" id="pageNextHint"></span>
+    </div>
     <div class="empty-state" id="emptyState" hidden>
       <span class="big">🗓️</span>
       <span id="emptyText">まだ カードが ありません。<br>カードを えらんで つくろう！</span>
@@ -1099,9 +1236,9 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
       <span class="layout-setting">
         <span id="layoutLabel">ならびかた</span>
         <span class="segmented small" role="group" aria-label="表示モード">
-          <button type="button" id="layoutHLr" aria-pressed="true">よこ →</button>
-          <button type="button" id="layoutHTb" aria-pressed="false">よこ ↓</button>
+                    <button type="button" id="layoutHTb" aria-pressed="true">よこ ↓</button>
           <button type="button" id="layoutVLr" aria-pressed="false">たて →</button>
+          <button type="button" id="layoutVRl" aria-pressed="false">たて ←</button>
         </span>
       </span>
       <span class="theme-setting">
@@ -1230,6 +1367,21 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
   </div>
 </div>
 
+<div class="present-overlay no-print" id="presentOverlay" role="dialog" aria-modal="true" aria-label="いまの活動を大きく見せる" hidden>
+  <div class="present-box">
+    <div class="present-photo" id="presentPhoto" aria-hidden="true"></div>
+    <div class="present-word">
+      <div class="present-label" id="presentLabel"></div>
+      <div class="present-meta"><span class="present-time" id="presentTime"></span><span class="present-next" id="presentNext"></span></div>
+    </div>
+    <div class="present-actions">
+      <button type="button" class="btn" id="presentBack">↩ もどる</button>
+      <button type="button" class="btn btn-primary present-done-btn" id="presentDone">✓ おわった</button>
+      <button type="button" class="btn" id="presentClose">とじる</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" class="toast-close" id="toastClose" aria-label="お知らせを閉じる">✕</button></div>
 
 <script>
@@ -1239,6 +1391,16 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
   /* ============================================================
      視覚スケジュール作成ツール
      更新履歴:
+       2.0.0 (2026-12-28) 写真と文字を別エリアに分けた。上→下モードの
+                          カードは左1/3が写真（カードの高さいっぱい）、
+                          右2/3が文字の専用エリアになり、文字は枠に
+                          合わせて大きくした（ルビ含む）。左→右／縦書き
+                          モードも写真をカード幅いっぱいの上エリアに
+                          変更し、文字と被らないようにした。
+                          「みる」画面に「いまを おおきく」ボタンを追加。
+                          写真を画面の大部分に大きく出し、言葉は下の
+                          別枠に出す全画面提示（有効な子向けの選択肢）。
+                          保存形式は変更なし（schemaVersion 6のまま）
        1.9.1 (2026-12-26) 行末の折り返し矢印を修正。右下の下向き
                           矢印だけでは真下のカードへ進むように見える
                           （2→4に見える）ため、行間いっぱいに右から
@@ -1335,7 +1497,7 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
            localStorage）のみに保存し、外部通信・外部リソース
            読み込みは行わない。
      ============================================================ */
-  var APP_VERSION = "1.9.1";
+  var APP_VERSION = "2.5.1";
   var SCHEMA_VERSION = 6;
   var STORAGE_KEY = "visual-schedule-v1";
   var META_KEY = "visual-schedule-meta-v1"; /* 色だけの小さな控え（起動時の色先読み用） */
@@ -1438,7 +1600,7 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
              colors:{ bg:DEFAULT_COLORS.bg, ink:DEFAULT_COLORS.ink, preset:DEFAULT_COLORS.preset },
              title:"きょうのよてい", date:todayStr(),
              items:[], customCards:[], textMode:"kanji", lockHash:null, doneStyle:"hide",
-             layoutMode:"h-lr", cardPhotos:{} };
+             layoutMode:"h-tb", cardPhotos:{} };
   }
   var state = defaultState();
 
@@ -1692,8 +1854,8 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
     migrated.lockHash = typeof data.lockHash==="string" && data.lockHash ? data.lockHash : null;
     /* doneStyle がない旧データは既定の「消える」にそろえる */
     migrated.doneStyle = data.doneStyle === "hanamaru" ? "hanamaru" : "hide";
-    migrated.layoutMode = ["h-lr","h-tb","v-lr"].indexOf(data.layoutMode) >= 0
-      ? data.layoutMode : "h-lr";
+    migrated.layoutMode = ["h-tb","v-lr","v-rl"].indexOf(data.layoutMode) >= 0
+      ? data.layoutMode : "h-tb"; /* v2.2で「よこ→」を廃止。旧データは「よこ↓」で開く */
     migrated.cardPhotos = {};
     if(data.cardPhotos && typeof data.cardPhotos === "object"){
       Object.keys(data.cardPhotos).forEach(function(k){
@@ -1875,7 +2037,8 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
       flowHintTb:"⬆ うえから したへ すすむよ ⬇",
       remainingPre:"あと ", remainingPost:"つ", last:"さいご",
       wrapNext:"⬅ つぎは ひだり",
-      layoutLabel:"ならびかた", layoutHLr:"よこ →", layoutHTb:"よこ ↓", layoutVLr:"たて →",
+      present:"🔍 いまを おおきく", presentDone:"✓ おわった", presentClose:"とじる", presentNextPre:"つぎは ", presentBack:"↩ もどる", pagePrev:"⬅ まえ", pageNext:"つぎ ➡", pageNextPre:"つぎの ページは ",
+      layoutLabel:"ならびかた", layoutHLr:"よこ →", layoutHTb:"よこ ↓", layoutVLr:"たて →", layoutVRl:"たて ←",
       customPhoto:"しゃしんを つける", customPhotoClear:"しゃしんを 外す",
       customPhotoNote:"写真はこの端末の中だけに保存されます",
       themeLabel:"あかるさ", themeDark:"くらい", themeLight:"あかるい",
@@ -1910,8 +2073,11 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
       flowHintTb:"⬆ "+R("上","うえ")+"から "+R("下","した")+"へ "+R("進","すす")+"むよ ⬇",
       remainingPre:"あと ", remainingPost:"つ", last:R("最後","さいご"),
       wrapNext:"⬅ "+R("次","つぎ")+"は "+R("左","ひだり"),
+      present:"🔍 "+R("今","いま")+"を "+R("大","おお")+"きく",
+      presentDone:"✓ "+R("終","お")+"わった", presentClose:R("閉","と")+"じる", presentBack:"↩ "+R("戻","もど")+"る", pagePrev:"⬅ "+R("前","まえ"), pageNext:R("次","つぎ")+" ➡", pageNextPre:R("次","つぎ")+"の ページは ",
+      presentNextPre:R("次","つぎ")+"は ",
       layoutLabel:R("並","なら")+"び"+R("方","かた"),
-      layoutHLr:R("横","よこ")+" →", layoutHTb:R("横","よこ")+" ↓", layoutVLr:R("縦","たて")+" →",
+      layoutHLr:R("横","よこ")+" →", layoutHTb:R("横","よこ")+" ↓", layoutVLr:R("縦","たて")+" →", layoutVRl:R("縦","たて")+" ←",
       customPhoto:"しゃしんを "+R("付","つ")+"ける", customPhotoClear:"しゃしんを "+R("外","はず")+"す",
       customPhotoNote:R("写真","しゃしん")+"はこの"+R("端末","たんまつ")+"の中だけに"+R("保存","ほぞん")+"されます",
       themeLabel:R("明","あか")+"るさ", themeDark:R("暗","くら")+"い", themeLight:R("明","あか")+"るい",
@@ -2024,13 +2190,13 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
     $("themeLight").innerHTML = T("themeLight");
     document.body.dataset.doneStyle = state.doneStyle;
     document.body.dataset.layout = state.layoutMode;
-    $("layoutHLr").setAttribute("aria-pressed", state.layoutMode==="h-lr" ? "true" : "false");
     $("layoutHTb").setAttribute("aria-pressed", state.layoutMode==="h-tb" ? "true" : "false");
     $("layoutVLr").setAttribute("aria-pressed", state.layoutMode==="v-lr" ? "true" : "false");
+    $("layoutVRl").setAttribute("aria-pressed", state.layoutMode==="v-rl" ? "true" : "false");
     $("layoutLabel").innerHTML = T("layoutLabel");
-    $("layoutHLr").innerHTML = T("layoutHLr");
     $("layoutHTb").innerHTML = T("layoutHTb");
     $("layoutVLr").innerHTML = T("layoutVLr");
+    $("layoutVRl").innerHTML = T("layoutVRl");
     $("customPhotoText").innerHTML = T("customPhoto");
     $("customPhotoClear").innerHTML = T("customPhotoClear");
     $("customPhotoNote").innerHTML = T("customPhotoNote");
@@ -2042,7 +2208,12 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
     $("doneTrayLabel").innerHTML = T("doneTray");
     $("allDoneTitle").innerHTML = T("allDoneTitle");
     $("allDoneSub").innerHTML = T("allDoneSub");
-    $("flowHint").innerHTML = state.layoutMode==="h-tb" ? T("flowHintTb") : T("flowHint");
+    $("presentBtn").innerHTML = T("present");
+    $("presentDone").innerHTML = T("presentDone");
+    $("presentBack").innerHTML = T("presentBack");
+    $("pagePrev").innerHTML = T("pagePrev");
+    $("pageNext").innerHTML = T("pageNext");
+    $("presentClose").innerHTML = T("presentClose");
     $("textKana").setAttribute("aria-pressed", isKana() ? "true" : "false");
     $("textKanji").setAttribute("aria-pressed", isKana() ? "false" : "true");
     $("modeEdit").innerHTML = T("edit");
@@ -2257,10 +2428,12 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
 
   function moveArrow(dir){
     if(state.layoutMode === "h-tb") return dir<0 ? "↑" : "↓";
+    if(state.layoutMode === "v-rl") return dir<0 ? "→" : "←";
     return dir<0 ? "←" : "→";
   }
   function moveLabel(dir){
     if(state.layoutMode === "h-tb") return dir<0 ? "上へ うごかす" : "下へ うごかす";
+    if(state.layoutMode === "v-rl") return dir<0 ? "右へ うごかす" : "左へ うごかす";
     return dir<0 ? "左へ うごかす" : "右へ うごかす";
   }
 
@@ -2297,8 +2470,13 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
     });
     if(state.layoutMode === "h-tb" || visible.length === 0){
       listEl.style.gridTemplateColumns = "";
-      listEl.dataset.density = visible.length >= 8 ? "tiny"
-        : (visible.length >= 6 ? "compact" : "normal");
+      if(document.body.dataset.mode === "view"){
+        /* みる画面では小さくしすぎない。下限を守り、入り切らない分はスクロール */
+        listEl.dataset.density = visible.length >= 6 ? "compact" : "normal";
+      } else {
+        listEl.dataset.density = visible.length >= 8 ? "tiny"
+          : (visible.length >= 6 ? "compact" : "normal");
+      }
       cards.forEach(function(c){ c.classList.remove("wraps-next", "wraps-down"); });
       return;
     }
@@ -2397,7 +2575,7 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
       return '<li class="'+cls+'" data-id="'+esc(it.id)+'">'
         + '<span class="order-num" aria-hidden="true">'+displayNum+"</span>"
         + '<span class="print-order-num" aria-hidden="true">'+(i+1)+"</span>"
-        + '<span class="card-emoji cat-'+esc(it.cat)+(isPhoto(it.photo)?" has-photo":"")+'" aria-hidden="true">'
+        + '<span class="card-emoji cat-'+esc(it.cat)+(isPhoto(it.photo)?" has-photo":"")+(it.fit==="cover"?" fit-cover":"")+'" aria-hidden="true">'
         +   (isPhoto(it.photo) ? '<img src="'+it.photo+'" alt="" decoding="async">' : esc(it.emoji)) + "</span>"
         + '<div class="card-main">'
         +   '<div class="card-label">'+labelHtml(it.label,it.reading)+"</div>"
@@ -2415,6 +2593,7 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
         +   '<button type="button" class="icon-btn down" aria-label="'+moveLabel(1)+'"'+(i===total-1?" disabled":"")+">"+moveArrow(1)+"</button>"
         +   '<button type="button" class="icon-btn photo-btn" aria-label="'+esc(it.reading||it.label)+'の しゃしんを '+(isPhoto(it.photo)?"かえる":"つける")+'" title="写真">📷</button>'
         +   (isPhoto(it.photo) ? '<button type="button" class="icon-btn photo-remove" aria-label="'+esc(it.reading||it.label)+'の しゃしんを 外して絵文字に戻す" title="写真を外す">✕</button>' : "")
+        +   (isPhoto(it.photo) ? '<button type="button" class="icon-btn fit-btn" aria-label="'+esc(it.reading||it.label)+'の しゃしんの みせかた（'+(it.fit==="cover"?"いまは わく いっぱい":"いまは ぜんぶ みせる")+'）" title="写真の見せ方: '+(it.fit==="cover"?"枠いっぱい":"全部見せる")+'">🖼️</button>' : "")
         +   '<button type="button" class="icon-btn delete" aria-label="'+esc(it.reading||it.label)+'を けす">🗑️</button>'
         + "</div>"
         + '<button type="button" class="done-btn" aria-pressed="'+(it.done?"true":"false")+'"'
@@ -2477,6 +2656,13 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
           renderSchedule();
         });
       });
+      var fitBtn = card.querySelector(".fit-btn");
+      if(fitBtn) fitBtn.addEventListener("click", function(){
+        var i = idx(); if(i<0) return;
+        state.items[i].fit = state.items[i].fit === "cover" ? "contain" : "cover";
+        save(); renderSchedule();
+        toast(state.items[i].fit === "cover" ? "しゃしんは わく いっぱいに したよ" : "しゃしんは ぜんぶ みえるように したよ");
+      });
       var photoRemove = card.querySelector(".photo-remove");
       if(photoRemove) photoRemove.addEventListener("click", function(){
         var i = idx(); if(i<0) return;
@@ -2491,10 +2677,108 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
       });
     });
 
+    applyViewPaging();
     layoutScheduleGrid();
     /* フォント読み込み等で幅が変わっても時刻が切れないよう、次フレームでもそろえる */
-    if(window.requestAnimationFrame) requestAnimationFrame(layoutScheduleGrid);
+    if(window.requestAnimationFrame) requestAnimationFrame(function(){ layoutScheduleGrid(); fitViewLabels(); });
   }
+
+  /* ---------- v2.4: みる画面（よこ↓）のページ送り（AI同士の相談で2対1で決定） ----------
+     1ページ4枚まで。カードを縮めず、ページごとに表示する。
+     ページ内の予定が全部おわったら、未完了がある次のページへ自動で進む。
+     全体一覧は「つくる」画面と、終わったものを残す設定で担う。 */
+  var viewPage = 0;
+  var PAGE_SIZE = 4;
+  function applyViewPaging(){
+    var pager = $("viewPager");
+    var cards = Array.prototype.slice.call(listEl.querySelectorAll(".sched-card"));
+    var active = document.body.dataset.mode === "view" && state.layoutMode === "h-tb";
+    /* 消える設定の「みる」では done カードは CSS で隠れる。ここでは items の状態から見えるカードを数える */
+    var hideView = document.body.dataset.mode === "view" && state.doneStyle === "hide";
+    visible = cards.filter(function(c, i){ return !(hideView && state.items[i] && state.items[i].done); });
+    if(!active || visible.length <= PAGE_SIZE){
+      cards.forEach(function(c){ c.classList.remove("off-page"); });
+      pager.hidden = true;
+      viewPage = 0;
+      return;
+    }
+    var pages = Math.ceil(visible.length / PAGE_SIZE);
+    if(viewPage >= pages) viewPage = pages - 1;
+    if(viewPage < 0) viewPage = 0;
+    /* 今のページに未完了がなく、後ろのページに未完了があれば自動で進む */
+    function pageUndone(p){
+      return visible.slice(p*PAGE_SIZE, p*PAGE_SIZE+PAGE_SIZE).some(function(c){
+        var id = c.dataset.id;
+        var it = state.items.filter(function(x){ return x.id === id; })[0];
+        return it && !it.done;
+      });
+    }
+    if(!pageUndone(viewPage)){
+      for(var p = viewPage+1; p < pages; p++){ if(pageUndone(p)){ viewPage = p; break; } }
+    }
+    var start = viewPage * PAGE_SIZE, end = start + PAGE_SIZE;
+    visible.forEach(function(c, i){ c.classList.toggle("off-page", i < start || i >= end); });
+    cards.forEach(function(c){ if(visible.indexOf(c) < 0) c.classList.remove("off-page"); });
+    pager.hidden = false;
+    $("pageInfo").textContent = (viewPage+1) + " / " + pages;
+    $("pagePrev").disabled = viewPage <= 0;
+    $("pageNext").disabled = viewPage >= pages - 1;
+    var hint = "";
+    if(viewPage < pages - 1){
+      var nextFirst = visible[end];
+      if(nextFirst){
+        var nid = nextFirst.dataset.id;
+        var nit = state.items.filter(function(x){ return x.id === nid; })[0];
+        if(nit) hint = T("pageNextPre") + (nit.reading || nit.label);
+      }
+    }
+    $("pageNextHint").textContent = hint;
+  }
+  $("pagePrev").addEventListener("click", function(){ if(viewPage > 0){ viewPage--; renderSchedule(); } });
+  $("pageNext").addEventListener("click", function(){ viewPage++; renderSchedule(); });
+
+  /* ---------- v2.1: 文字を枠に合わせて実測フィット（3AI共通のP0指摘） ----------
+     固定の上限ではなく、文字エリアの実寸を測って「はみ出さない最大サイズ」を探す。
+     みる画面では全カードの最小値にそろえ、短い言葉だけが巨大化しないようにする。 */
+  function fitOneLabel(label, box){
+    if(!label || !box || box.clientWidth < 10 || box.clientHeight < 10) return 0;
+    var meta = box.querySelector(".card-meta");
+    var availH = box.clientHeight - (meta ? meta.offsetHeight : 0) - 14;
+    var availW = box.clientWidth - 20;
+    if(availH < 24 || availW < 40) return 0;
+    function fits(px){
+      label.style.fontSize = px + "px";
+      return label.scrollHeight <= availH + 2 && label.scrollWidth <= availW + 2;
+    }
+    var lo = 16, hi = 176, best = 16;
+    if(fits(hi)) return hi;
+    while(lo <= hi){
+      var mid = Math.floor((lo + hi) / 2);
+      if(fits(mid)){ best = mid; lo = mid + 1; } else { hi = mid - 1; }
+    }
+    label.style.fontSize = best + "px";
+    return best;
+  }
+  function fitViewLabels(){
+    if(document.body.dataset.mode !== "view") return;
+    var labels = [];
+    Array.prototype.forEach.call(listEl.querySelectorAll(".sched-card"), function(card){
+      if(getComputedStyle(card).display === "none") return;
+      var main = card.querySelector(".card-main"), lab = card.querySelector(".card-label");
+      if(main && lab) labels.push({box: main, label: lab});
+    });
+    if(!labels.length) return;
+    var sizes = labels.map(function(x){ return fitOneLabel(x.label, x.box); }).filter(function(n){ return n > 0; });
+    if(!sizes.length) return;
+    var uni = Math.min.apply(null, sizes);
+    labels.forEach(function(x){ x.label.style.fontSize = uni + "px"; });
+  }
+  var fitResizeTimer = null;
+  window.addEventListener("resize", function(){
+    if(fitResizeTimer) clearTimeout(fitResizeTimer);
+    fitResizeTimer = setTimeout(fitViewLabels, 160);
+  });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ fitViewLabels(); });
 
   var leavingIds = {};
   function toggleDone(i){
@@ -2535,6 +2819,66 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
       if(focusBtn && !focusBtn.disabled) focusBtn.focus();
     }
   }
+
+
+  /* ---------- v2.0: 全画面提示（いまを おおきく） ---------- */
+  var presentOverlay = $("presentOverlay");
+  function presentIndex(){
+    for(var i=0;i<state.items.length;i++){ if(!state.items[i].done) return i; }
+    return -1;
+  }
+  function renderPresent(){
+    var i = presentIndex();
+    if(i < 0){ closePresent(); return; }
+    var it = state.items[i];
+    var photo = $("presentPhoto");
+    if(isPhoto(it.photo)){
+      photo.innerHTML = '<img src="'+it.photo+'" alt="" decoding="async" style="object-fit:'+(it.fit==="cover"?"cover":"contain")+'">';
+    } else {
+      photo.textContent = it.emoji;
+    }
+    $("presentLabel").innerHTML = labelHtml(it.label, it.reading);
+    $("presentTime").textContent = it.time ? "🕐 " + it.time : "";
+    var next = null;
+    for(var j=i+1;j<state.items.length;j++){ if(!state.items[j].done){ next = state.items[j]; break; } }
+    $("presentNext").innerHTML = next ? T("presentNextPre") + esc(next.reading || next.label) : "";
+  }
+  function openPresent(){
+    if(presentIndex() < 0){ toast(T("statusAllDone")); return; }
+    presentOverlay.hidden = false;
+    presentOverlay.classList.add("show");
+    renderPresent();
+  }
+  function closePresent(){
+    presentOverlay.classList.remove("show");
+    presentOverlay.hidden = true;
+  }
+  $("presentBtn").addEventListener("click", openPresent);
+  $("presentClose").addEventListener("click", closePresent);
+  $("presentDone").addEventListener("click", function(){
+    var btn = $("presentDone");
+    if(btn.disabled) return;
+    btn.disabled = true;
+    setTimeout(function(){ btn.disabled = false; }, 700);
+    var i = presentIndex();
+    if(i < 0){ closePresent(); return; }
+    toggleDone(i);
+    setTimeout(function(){
+      if(presentIndex() < 0) closePresent(); else renderPresent();
+    }, 520);
+  });
+  $("presentBack").addEventListener("click", function(){
+    for(var i=state.items.length-1;i>=0;i--){
+      if(state.items[i].done){
+        state.items[i].done = false;
+        save(); renderSchedule(); renderPresent();
+        return;
+      }
+    }
+  });
+  document.addEventListener("keydown", function(ev){
+    if(ev.key === "Escape" && !presentOverlay.hidden) closePresent();
+  });
 
   /* ---------- mode ---------- */
   function setMode(mode){
@@ -2677,6 +3021,7 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
     save(); renderSchedule();
   }
   function setLayoutMode(mode){
+    if(mode === "h-lr") mode = "h-tb";
     state.layoutMode = mode;
     applyStaticText();
     save(); renderSchedule();
@@ -2704,9 +3049,9 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
   $("inkColorInput").addEventListener("input", onColorInput);
   $("bgColorInput").addEventListener("change", function(){ clearTimeout(colorSaveTimer); save(); });
   $("inkColorInput").addEventListener("change", function(){ clearTimeout(colorSaveTimer); save(); });
-  $("layoutHLr").addEventListener("click", function(){ setLayoutMode("h-lr"); });
   $("layoutHTb").addEventListener("click", function(){ setLayoutMode("h-tb"); });
   $("layoutVLr").addEventListener("click", function(){ setLayoutMode("v-lr"); });
+  $("layoutVRl").addEventListener("click", function(){ setLayoutMode("v-rl"); });
 
   $("doneStyleHide").addEventListener("click", function(){ setDoneStyle("hide"); });
   $("doneStyleHanamaru").addEventListener("click", function(){ setDoneStyle("hanamaru"); });
@@ -2937,6 +3282,13 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
   }
   updateStorageInfo(JSON.stringify(serializeState()));
 })();
+</script>
+<script>
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw-visual.js").catch(function () {});
+    });
+  }
 </script>
 </body>
 </html>
