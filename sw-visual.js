@@ -3,7 +3,7 @@
 // 入力した予定・写真は一切キャッシュしないし、外にも送らない。
 // 他の道具（なまえかくれんぼ等）のページには関与しない。
 
-var CACHE = "visual-schedule-v2.5.1";
+var CACHE = "visual-schedule-v2.5.2";
 var ASSETS = [
   "visual-schedule.html",
   "manifest-visual.json",

@@ -789,27 +789,27 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
   body[data-layout="h-tb"] .card-meta{margin-top:0}
   body[data-mode="view"][data-layout="h-tb"] .done-btn{width:56px; height:56px}
   /* 縦書きでも時刻入力は横書きのまま、切れない大きさで出す */
-  body[data-layout="v-lr"], body[data-layout="v-rl"] .time-input{width:100%; min-width:0; max-width:156px; min-height:48px; font-size:1.05rem; padding:2px 6px; text-align:center}
-  body[data-layout="v-lr"], body[data-layout="v-rl"] .card-main{width:100%}
-  body[data-layout="v-lr"], body[data-layout="v-rl"] .card-meta{width:100%}
-  body[data-layout="v-lr"], body[data-layout="v-rl"] .card-meta{flex-direction:column; gap:6px}
-  body[data-layout="v-lr"], body[data-layout="v-rl"] .card-controls{width:100%}
-  body[data-layout="v-lr"], body[data-layout="v-rl"] .schedule-list[data-density="compact"] .icon-btn,
-  body[data-layout="v-lr"], body[data-layout="v-rl"] .schedule-list[data-density="tiny"] .icon-btn{width:36px; height:36px; font-size:.95rem; border-radius:10px}
+  body[data-layout="v-lr"] .time-input, body[data-layout="v-rl"] .time-input{width:100%; min-width:0; max-width:156px; min-height:48px; font-size:1.05rem; padding:2px 6px; text-align:center}
+  body[data-layout="v-lr"] .card-main, body[data-layout="v-rl"] .card-main{width:100%}
+  body[data-layout="v-lr"] .card-meta, body[data-layout="v-rl"] .card-meta{width:100%}
+  body[data-layout="v-lr"] .card-meta, body[data-layout="v-rl"] .card-meta{flex-direction:column; gap:6px}
+  body[data-layout="v-lr"] .card-controls, body[data-layout="v-rl"] .card-controls{width:100%}
+  body[data-layout="v-lr"] .schedule-list[data-density="compact"] .icon-btn, body[data-layout="v-rl"] .schedule-list[data-density="compact"] .icon-btn,
+  body[data-layout="v-lr"] .schedule-list[data-density="tiny"] .icon-btn, body[data-layout="v-rl"] .schedule-list[data-density="tiny"] .icon-btn{width:36px; height:36px; font-size:.95rem; border-radius:10px}
 
   /* v-lr: 縦書き・左から右。カードは左から右へ並び、文字は縦書き。
      縦書きではルビは漢字の右側に付く（ruby-position:over が右側になる）。 */
-  body[data-layout="v-lr"], body[data-layout="v-rl"] .card-label{
+  body[data-layout="v-lr"] .card-label, body[data-layout="v-rl"] .card-label{
     writing-mode:vertical-rl; text-orientation:upright;
     max-height:230px; line-height:1.9; letter-spacing:.08em;
   }
-  body[data-layout="v-lr"], body[data-layout="v-rl"] .card-label ruby{ruby-position:over}
-  body[data-layout="v-lr"], body[data-layout="v-rl"] .sched-card{min-height:330px; justify-content:flex-start}
+  body[data-layout="v-lr"] .card-label ruby, body[data-layout="v-rl"] .card-label ruby{ruby-position:over}
+  body[data-layout="v-lr"] .sched-card, body[data-layout="v-rl"] .sched-card{min-height:330px; justify-content:flex-start}
   body[data-mode="view"][data-layout="v-lr"] .sched-card{min-height:380px}
-  body[data-layout="v-lr"], body[data-layout="v-rl"] .schedule-list[data-density="compact"] .sched-card{min-height:290px}
-  body[data-layout="v-lr"], body[data-layout="v-rl"] .schedule-list[data-density="tiny"] .sched-card{min-height:250px}
-  body[data-layout="v-lr"], body[data-layout="v-rl"] .schedule-list[data-density="tiny"] .card-label{max-height:170px}
-  body[data-layout="v-lr"], body[data-layout="v-rl"] .card-main{display:flex; flex-direction:column; align-items:center; gap:8px}
+  body[data-layout="v-lr"] .schedule-list[data-density="compact"] .sched-card, body[data-layout="v-rl"] .schedule-list[data-density="compact"] .sched-card{min-height:290px}
+  body[data-layout="v-lr"] .schedule-list[data-density="tiny"] .sched-card, body[data-layout="v-rl"] .schedule-list[data-density="tiny"] .sched-card{min-height:250px}
+  body[data-layout="v-lr"] .schedule-list[data-density="tiny"] .card-label, body[data-layout="v-rl"] .schedule-list[data-density="tiny"] .card-label{max-height:170px}
+  body[data-layout="v-lr"] .card-main, body[data-layout="v-rl"] .card-main{display:flex; flex-direction:column; align-items:center; gap:8px}
 
   /* ---------- mobile ---------- */
   @media (max-width:860px){
@@ -888,7 +888,7 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
     body[data-layout="h-tb"] .sched-card.has-next::after{bottom:-19px}
     /* 左→右／縦書き: 2列でも操作ボタンが重ならないよう小さめに */
     body[data-layout="h-lr"] .card-label,
-    body[data-layout="v-lr"], body[data-layout="v-rl"] .card-label{overflow-wrap:break-word}
+    body[data-layout="v-lr"] .card-label, body[data-layout="v-rl"] .card-label{overflow-wrap:break-word}
   }
 
 
@@ -919,20 +919,20 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
   body[data-layout="h-tb"] .schedule-list[data-density="tiny"] .card-label{font-size:1.35rem}
   body[data-mode="view"][data-layout="h-tb"] .schedule-list[data-density="tiny"] .card-label{font-size:1.55rem}
   /* 左→右／縦書き: 写真はカード幅いっぱいの上エリア、文字はその下の別エリア */
-  body[data-layout="h-lr"] .sched-card, body[data-layout="v-lr"], body[data-layout="v-rl"] .sched-card{padding:38px 0 14px; gap:0}
-  body[data-layout="h-lr"] .card-emoji, body[data-layout="v-lr"], body[data-layout="v-rl"] .card-emoji{
+  body[data-layout="h-lr"] .sched-card, body[data-layout="v-lr"] .sched-card, body[data-layout="v-rl"] .sched-card{padding:38px 0 14px; gap:0}
+  body[data-layout="h-lr"] .card-emoji, body[data-layout="v-lr"] .card-emoji, body[data-layout="v-rl"] .card-emoji{
     width:100%; height:118px; border:none; border-radius:0; font-size:3.5rem; margin-bottom:12px;
   }
   body[data-mode="view"][data-layout="h-lr"] .card-emoji, body[data-mode="view"][data-layout="v-lr"] .card-emoji{width:100%; height:148px; font-size:4.3rem}
-  body[data-layout="h-lr"] .card-emoji img, body[data-layout="v-lr"], body[data-layout="v-rl"] .card-emoji img{border-radius:0}
+  body[data-layout="h-lr"] .card-emoji img, body[data-layout="v-lr"] .card-emoji img, body[data-layout="v-rl"] .card-emoji img{border-radius:0}
   body[data-layout="h-lr"] .sched-card.is-done .card-emoji::after,
-  body[data-layout="v-lr"], body[data-layout="v-rl"] .sched-card.is-done .card-emoji::after{top:8px; right:8px}
-  body[data-layout="h-lr"] .card-main, body[data-layout="v-lr"], body[data-layout="v-rl"] .card-main{padding:0 12px}
-  body[data-layout="h-lr"] .done-btn, body[data-layout="v-lr"], body[data-layout="v-rl"] .done-btn{margin-top:10px}
+  body[data-layout="v-lr"] .sched-card.is-done .card-emoji::after, body[data-layout="v-rl"] .sched-card.is-done .card-emoji::after{top:8px; right:8px}
+  body[data-layout="h-lr"] .card-main, body[data-layout="v-lr"] .card-main, body[data-layout="v-rl"] .card-main{padding:0 12px}
+  body[data-layout="h-lr"] .done-btn, body[data-layout="v-lr"] .done-btn, body[data-layout="v-rl"] .done-btn{margin-top:10px}
   body[data-layout="h-lr"] .schedule-list[data-density="compact"] .card-emoji,
-  body[data-layout="v-lr"], body[data-layout="v-rl"] .schedule-list[data-density="compact"] .card-emoji{width:100%; height:92px; font-size:2.7rem}
+  body[data-layout="v-lr"] .schedule-list[data-density="compact"] .card-emoji, body[data-layout="v-rl"] .schedule-list[data-density="compact"] .card-emoji{width:100%; height:92px; font-size:2.7rem}
   body[data-layout="h-lr"] .schedule-list[data-density="tiny"] .card-emoji,
-  body[data-layout="v-lr"], body[data-layout="v-rl"] .schedule-list[data-density="tiny"] .card-emoji{width:100%; height:80px; font-size:2rem}
+  body[data-layout="v-lr"] .schedule-list[data-density="tiny"] .card-emoji, body[data-layout="v-rl"] .schedule-list[data-density="tiny"] .card-emoji{width:100%; height:80px; font-size:2rem}
   @media (max-width:700px){
     body[data-layout="h-tb"] .sched-card{
       display:grid; align-items:stretch;
@@ -949,7 +949,7 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
     body[data-layout="h-tb"] .card-controls{grid-area:controls; width:100%; max-width:none; justify-content:flex-end; padding:4px 10px 10px}
     body[data-layout="h-tb"] .done-btn{grid-area:done; margin:0 10px 0 4px; align-self:center}
     body[data-layout="h-tb"] .order-num{left:8px}
-    body[data-layout="h-lr"] .card-emoji, body[data-layout="v-lr"], body[data-layout="v-rl"] .card-emoji{height:104px}
+    body[data-layout="h-lr"] .card-emoji, body[data-layout="v-lr"] .card-emoji, body[data-layout="v-rl"] .card-emoji{height:104px}
     body[data-mode="view"][data-layout="h-lr"] .card-emoji, body[data-mode="view"][data-layout="v-lr"] .card-emoji{height:126px}
   }
   /* ---------- v2.0: 全画面提示（案1・有効な子向けの選択肢） ---------- */
@@ -1144,11 +1144,11 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
     body[data-layout="h-tb"] .print-order-num{top:50%; transform:translateY(-50%); left:4mm}
     body[data-layout="h-tb"] .card-meta{justify-content:flex-start}
     body[data-layout="h-tb"] .print-check{margin-top:0; margin-left:auto}
-    body[data-layout="v-lr"], body[data-layout="v-rl"] .card-label{
+    body[data-layout="v-lr"] .card-label, body[data-layout="v-rl"] .card-label{
       writing-mode:vertical-rl; text-orientation:upright; white-space:normal;
       max-height:52mm; line-height:1.9;
     }
-    body[data-layout="v-lr"], body[data-layout="v-rl"] .card-label ruby{ruby-position:over}
+    body[data-layout="v-lr"] .card-label ruby, body[data-layout="v-rl"] .card-label ruby{ruby-position:over}
     body[data-mode][data-layout="v-lr"] .sched-card{min-height:78mm; justify-content:flex-start}
     .card-emoji img{-webkit-print-color-adjust:exact; print-color-adjust:exact}
     /* 印刷物の著作表示：予定の邪魔にならないよう右下に小さく */
@@ -1497,7 +1497,7 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
            localStorage）のみに保存し、外部通信・外部リソース
            読み込みは行わない。
      ============================================================ */
-  var APP_VERSION = "2.5.1";
+  var APP_VERSION = "2.5.2";
   var SCHEMA_VERSION = 6;
   var STORAGE_KEY = "visual-schedule-v1";
   var META_KEY = "visual-schedule-meta-v1"; /* 色だけの小さな控え（起動時の色先読み用） */
@@ -2695,7 +2695,7 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
     var active = document.body.dataset.mode === "view" && state.layoutMode === "h-tb";
     /* 消える設定の「みる」では done カードは CSS で隠れる。ここでは items の状態から見えるカードを数える */
     var hideView = document.body.dataset.mode === "view" && state.doneStyle === "hide";
-    visible = cards.filter(function(c, i){ return !(hideView && state.items[i] && state.items[i].done); });
+    var visible = cards.filter(function(c, i){ return !(hideView && state.items[i] && state.items[i].done); });
     if(!active || visible.length <= PAGE_SIZE){
       cards.forEach(function(c){ c.classList.remove("off-page"); });
       pager.hidden = true;
