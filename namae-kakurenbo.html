@@ -16,7 +16,13 @@
     }catch(e){}
   })();
 </script>
-<link rel="icon" href="data:," />
+<link rel="icon" type="image/png" href="icon-192.png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#FFD94D" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="なまえかくれんぼ" />
 <title>なまえかくれんぼ</title>
 <style>
   :root{
@@ -1151,7 +1157,7 @@
 </main>
 
 <footer>
-  <span class="f-title">なまえかくれんぼ</span> v1.7.3<br>
+  <span class="f-title">なまえかくれんぼ</span> v1.8.0<br>
   ふずる先生 © 2026｜教室・家庭で自由に使ってください。再配布や販売はしないでください。
 </footer>
 
@@ -6647,7 +6653,7 @@
 
   /* ---------- 名簿のバックアップ ---------- */
 
-  var APP_VERSION="v1.7.3";
+  var APP_VERSION="v1.8.0";
   var STYLE_LABELS={ student:"生徒A・先生A・保護者A",
                      san:"Aさん・先生Aさん・保護者Aさん",
                      bracket:"[生徒1]・[先生1]・[保護者1]" };
@@ -8064,6 +8070,15 @@
   convert();
   if(hasPin()) lock();
 })();
+</script>
+<script>
+  // PWA: 一度開けば、ネットのない場所でも開けるように道具本体だけを端末に保存する。
+  // 入力した内容は保存も送信もしない。ファイルで開いたとき（file://）は何もしない。
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
 </script>
 </body>
 </html>
