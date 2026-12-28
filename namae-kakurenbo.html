@@ -638,6 +638,50 @@
   .modal .btn{min-height:48px;padding:10px 20px}
   .btn-erase{background:var(--erase-bg);border-color:var(--erase-line);color:var(--erase-fg);font-weight:700}
 
+  /* ===== ラベル候補の確認 ===== */
+  .candidate-panel{
+    margin:14px 0;padding:16px;border-radius:16px;
+    background:var(--import-panel-bg);border:1px solid var(--import-panel-line);
+  }
+  .candidate-panel[hidden]{display:none}
+  .candidate-panel .field-label{margin:0 0 4px;font-size:1.02rem}
+  .candidate-summary{font-size:.92rem;color:var(--muted);margin:0 0 10px}
+  .candidate-summary b{color:var(--mint-text)}
+  .candidate-list{display:flex;flex-direction:column;gap:8px}
+  .candidate-row{
+    background:var(--panel-bg);border:1px solid var(--panel-line);border-radius:14px;
+    padding:11px 13px;
+  }
+  .candidate-row.grade-b{border-color:var(--warn-line)}
+  .candidate-main{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+  .candidate-main .check{min-height:44px;font-weight:700}
+  .candidate-label{
+    font-size:.78rem;font-weight:800;border-radius:999px;padding:3px 10px;
+    background:var(--sky);color:var(--on-sky);white-space:nowrap;
+  }
+  .candidate-value{font-weight:800;font-size:1.02rem;word-break:break-all}
+  .candidate-arrow{color:var(--faint)}
+  .candidate-repl{font-weight:800;color:var(--mint-text);white-space:nowrap}
+  .grade-badge{font-size:.76rem;font-weight:800;border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .grade-badge.a{background:var(--mint);color:var(--on-mint)}
+  .grade-badge.b{background:var(--butter);color:var(--tag-fg)}
+  .grade-badge.match{background:var(--chip-bg);color:var(--chip-fg);border:1px solid var(--chip-line)}
+  .candidate-meta{color:var(--muted);font-size:.84rem;margin:5px 0 0;line-height:1.6;word-break:break-all}
+  .candidate-meta .ctx{background:var(--code-bg);border-radius:6px;padding:1px 7px}
+  .candidate-opts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:7px}
+  .candidate-opts .check{min-height:44px;font-size:.88rem}
+  .candidate-opts select{
+    min-height:44px;border-radius:999px;padding:7px 12px;
+    background:var(--input);border:1px solid var(--line);font-size:.9rem;font-weight:700;
+  }
+  .candidate-note{color:var(--faint);font-size:.83rem;line-height:1.7;margin:10px 0 0}
+  .file-candidate-panel{margin-top:12px;text-align:left}
+  .file-candidate-panel .candidate-panel{margin:0}
+  .candidate-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .btn-candidate-go{
+    min-height:52px;padding:10px 20px;border:none;border-radius:14px;
+    background:var(--mint);color:var(--on-mint);font-weight:800;font-size:1rem;
+  }
   @media (max-width:560px){
     main{padding:14px 12px 8px}
     .app-header{padding:20px 18px 18px;border-radius:20px}
@@ -664,7 +708,7 @@
       <div class="app-mark" aria-hidden="true">名</div>
       <div>
         <h1 class="app-title">なまえかくれんぼ</h1>
-        <p class="app-sub">AIに渡す前に、名前はかくれんぼ。<br>生徒・先生・保護者の名前を<b>「生徒A」「先生A」「保護者A」</b>に置き換えます。</p>
+        <p class="app-sub">AIに渡す前に、名前はかくれんぼ。<br>生徒・先生・保護者の名前を<b>「生徒A」「先生A」「保護者A」</b>に置き換えます。<br>名簿がなくても、「氏名：」「担任名：」「クラス：」などの文言から見つけて、確認してから隠せます。</p>
       </div>
     </div>
     <div class="badges">
@@ -707,7 +751,7 @@
     <div class="step-card">
       <span class="step-dot dot1">1</span>
       <span class="step-name">名簿を入れる</span>
-      <span class="step-sub">最初だけ</span>
+      <span class="step-sub">最初だけ（なくても可）</span>
     </div>
     <div class="step-card">
       <span class="step-dot dot2">2</span>
@@ -830,7 +874,7 @@
   <!-- 2. 変換 -->
   <section class="card accent-sky" aria-labelledby="h-convert">
     <h2 id="h-convert"><span class="step-dot dot2">2</span>文章を貼る</h2>
-    <p class="hint">貼った瞬間に右側（スマホでは下）へ変換されます。名簿にない名前は隠れませんので、コピー前に一度目を通してください。</p>
+    <p class="hint">貼った瞬間に右側（スマホでは下）へ変換されます。名簿の名前のほか、「氏名：山田太郎」「担任名：佐藤花子」「保護者名：山田一郎」「学年：2年」「クラス：1組」のような文言も読み取って候補に出します。確かな候補は最初からチェック済み、迷うものは「要確認」としてチェックなしで出るので、確認してからコピーしてください。</p>
 
     <p class="field-label" id="styleLabel">置き換え方</p>
     <div class="seg" role="radiogroup" aria-labelledby="styleLabel">
@@ -838,11 +882,25 @@
       <label><input type="radio" name="style" value="san">Aさん・先生Aさん・保護者Aさん</label>
       <label><input type="radio" name="style" value="bracket">[生徒1]・[先生1]・[保護者1]</label>
     </div>
+    <p class="field-label" id="affilLabel" style="margin-top:14px">学年・クラスの隠し方</p>
+    <div class="seg" role="radiogroup" aria-labelledby="affilLabel">
+      <label><input type="radio" name="affilStyle" value="standard" checked>標準（学年は残す・クラスは学級A）</label>
+      <label><input type="radio" name="affilStyle" value="strict">しっかり（学年も隠す）</label>
+      <label><input type="radio" name="affilStyle" value="distribute">配布用（○年○組）</label>
+    </div>
+    <p class="note" style="margin:2px 0 0">例：高等部2年1組 → 標準「高等部2年 学級A」／しっかり「高等部○年 学級A」／配布用「高等部○年○組」。学校名は「学校A」になります。</p>
     <div class="row" style="margin-top:2px">
       <label class="check" for="maskContact">
         <input type="checkbox" id="maskContact" checked>
         電話番号・メールアドレス・郵便番号も隠す
       </label>
+    </div>
+
+    <div class="candidate-panel" id="candidatePanel" hidden>
+      <p class="field-label">文言から見つけた候補（確認してください）</p>
+      <p class="candidate-summary" id="candidateSummary" aria-live="polite"></p>
+      <div class="candidate-list" id="candidateList"></div>
+      <p class="candidate-note">チェックした候補だけ置き換えます。「今回だけ使う」名前は、この画面を開いている間だけ逆変換で戻せます。「名簿に追加」すると次回も使えて、割り当て（生徒Aなど）もそのまま残ります。「名前ではない」を選ぶと、その文言と語の組み合わせは次から候補に出ません。</p>
     </div>
 
     <div class="cols" style="margin-top:8px">
@@ -882,7 +940,8 @@
       <span class="chip pdf"><b>PDF</b> .pdf（文字を取り出して .txt で返します）</span>
     </div>
     <p class="hint">
-      上の「置き換え方」と電話・メール・郵便番号の設定がそのまま効きます。
+      上の「置き換え方」「学年・クラスの隠し方」と電話・メール・郵便番号の設定がそのまま効きます。
+      名簿がなくても、「氏名：」などの文言や、表の見出し（氏名・担任名・クラスなど）の右隣・下のセルから候補を見つけ、確認してから変換します。
       ファイルの処理はこの端末の中だけで行い、外部に送ることはありません。元のファイルは上書きされません。
     </p>
     <div class="file-grid">
@@ -896,6 +955,18 @@
         </button>
         <input type="file" id="maskFile" accept=".xlsx,.docx,.pptx,.odt,.ods,.txt,.md,.csv,.tsv,.pdf" hidden>
         <p class="file-status" id="maskFileStatus" aria-live="polite"></p>
+        <div class="file-candidate-panel" id="maskCandidateArea" hidden>
+          <div class="candidate-panel" id="maskCandidatePanel">
+            <p class="field-label">文言から見つけた候補（確認してください）</p>
+            <p class="candidate-summary" id="maskCandidateSummary" aria-live="polite"></p>
+            <div class="candidate-list" id="maskCandidateList"></div>
+            <p class="candidate-note">チェックした候補だけ置き換えます。確認できたら下のボタンを押してください。</p>
+            <div class="candidate-actions">
+              <button type="button" class="btn-candidate-go" id="maskCandidateGo">確認して変換する</button>
+              <button type="button" class="btn" id="maskCandidateCancel">やめる</button>
+            </div>
+          </div>
+        </div>
         <div class="warn" id="maskFileWarn" role="alert"></div>
         <div id="maskPdfArea" style="display:none">
           <label class="field-label" for="maskPdfText" style="margin-top:12px">PDFから取り出した文字（名前かくし済み）</label>
@@ -984,7 +1055,7 @@
 </main>
 
 <footer>
-  <span class="f-title">なまえかくれんぼ</span> v1.5.0<br>
+  <span class="f-title">なまえかくれんぼ</span> v1.6.0<br>
   ふずる先生 © 2026｜教室・家庭で自由に使ってください。再配布や販売はしないでください。
 </footer>
 
@@ -1026,7 +1097,9 @@
     contact:"namekakushi.contact.v1",
     assign: "namekakushi.assign.v1",
     pin:    "namekakushi.pin.v1",
-    theme:  "namekakushi.theme.v1"
+    theme:  "namekakushi.theme.v1",
+    affil:  "namekakushi.affil.v1",
+    notName:"namekakushi.notname.v1"
   };
   var HONORIFICS = ["先生様","さん","くん","ちゃん","先生","様","氏"];
   // 名簿の種類: 生徒 / 先生（担任含む）/ 保護者
@@ -1529,8 +1602,12 @@
       }
     }
     addBase(p.name);
-    addBase(p.family);
-    addBase(p.given);
+    // ラベル候補（今回だけ使う名前）は、確認を選んだときだけ姓・名だけも隠す
+    // （「森」「光」のような普通の言葉を巻き込まないため）
+    if(p.partial!==false){
+      addBase(p.family);
+      addBase(p.given);
+    }
     p.aliases.forEach(function(a){
       addBase(a);
       addBase(stripHonorific(a.replace(/[\s　]+/g,"")));
@@ -1580,6 +1657,948 @@
     });
     return { map:map, ambiguous:Object.keys(ambiguous) };
   }
+
+  /* ---------- ラベル付き項目の自動検出（v1.6.0） ----------
+     「氏名：山田太郎」「担任名：佐藤花子」「クラス：1組」のような文言や、
+     表の見出しセルの右隣・下のセルから、隠す候補を見つける。
+     判定は4段階:
+       A 自動候補 … 人名ラベルに完全一致し、値が名前らしい（最初からチェック済み）
+       B 要確認   … コロンなし・姓だけ・曖昧なラベル・文章らしい値（チェックなし）
+       C 警告のみ … ラベルなしの「○○さん」・イニシャル・「2-1 山田」（残り警告で知らせる）
+       D 対象外   … 未記入・なし・同上・印・〇〇・空欄など
+     ラベルは部分一致にしない（「作品名」「単元名」「薬品名」を巻き込まない）。
+     値は次のラベルの手前で止める（1行に複数項目の様式に対応）。 */
+
+  var LABEL_DEFS=[
+    // 生徒
+    {label:"児童生徒名",cat:"person",kind:"student"},
+    {label:"児童氏名",cat:"person",kind:"student"},
+    {label:"生徒氏名",cat:"person",kind:"student"},
+    {label:"本人氏名",cat:"person",kind:"student"},
+    {label:"対象生徒",cat:"person",kind:"student"},
+    {label:"児童名",cat:"person",kind:"student"},
+    {label:"生徒名",cat:"person",kind:"student"},
+    {label:"氏名",cat:"person",kind:"student"},
+    // 先生
+    {label:"特別支援教育コーディネーター",cat:"person",kind:"teacher"},
+    {label:"学級担任",cat:"person",kind:"teacher"},
+    {label:"担任名",cat:"person",kind:"teacher"},
+    {label:"担当教員",cat:"person",kind:"teacher"},
+    {label:"副担任",cat:"person",kind:"teacher"},
+    {label:"記入者",cat:"person",kind:"teacher"},
+    {label:"作成者",cat:"person",kind:"teacher"},
+    {label:"記録者",cat:"person",kind:"teacher"},
+    {label:"授業者",cat:"person",kind:"teacher"},
+    {label:"副担",cat:"person",kind:"teacher"},
+    {label:"主担",cat:"person",kind:"teacher"},
+    {label:"校長",cat:"person",kind:"teacher"},
+    {label:"担任",cat:"person",kind:"teacher"},
+    // 保護者
+    {label:"保護者氏名",cat:"person",kind:"guardian"},
+    {label:"保護者名",cat:"person",kind:"guardian"},
+    {label:"緊急連絡先",cat:"person",kind:"guardian"},
+    {label:"兄弟姉妹",cat:"person",kind:"student",prefix:"兄弟姉妹"},
+    {label:"父名",cat:"person",kind:"guardian"},
+    {label:"母名",cat:"person",kind:"guardian"},
+    {label:"保護者",cat:"person",kind:"guardian",amb:true},
+    {label:"父",cat:"person",kind:"guardian",amb:true},
+    {label:"母",cat:"person",kind:"guardian",amb:true},
+    // 曖昧な人名ラベル
+    {label:"担当者",cat:"person",kind:"teacher",amb:true},
+    {label:"名前",cat:"person",kind:"student",amb:true},
+    {label:"担当",cat:"person",kind:"teacher",amb:true},
+    // 読み
+    {label:"ふりがな",cat:"kana"},
+    {label:"フリガナ",cat:"kana"},
+    {label:"よみがな",cat:"kana"},
+    {label:"読み方",cat:"kana"},
+    // 関係機関
+    {label:"放課後等デイサービス",cat:"org",prefix:"放課後等デイサービス"},
+    {label:"相談支援専門員",cat:"org",prefix:"相談支援専門員"},
+    {label:"医療機関",cat:"org",prefix:"医療機関"},
+    {label:"事業所名",cat:"org",prefix:"事業所"},
+    {label:"実習先",cat:"org",prefix:"実習先"},
+    {label:"主治医",cat:"org",prefix:"主治医"},
+    // 識別情報
+    {label:"受給者証番号",cat:"ident",repl:"[受給者証番号]"},
+    {label:"手帳番号",cat:"ident",repl:"[手帳番号]"},
+    {label:"学籍番号",cat:"ident",repl:"[学籍番号]"},
+    {label:"出席番号",cat:"ident",repl:"[出席番号]"},
+    {label:"電話番号",cat:"ident",repl:"[電話番号]"},
+    {label:"メールアドレス",cat:"ident",repl:"[メールアドレス]"},
+    {label:"生年月日",cat:"ident",repl:"[生年月日]"},
+    {label:"郵便番号",cat:"ident",repl:"[郵便番号]"},
+    {label:"住所",cat:"ident",repl:"[住所]"},
+    {label:"メール",cat:"ident",repl:"[メールアドレス]"},
+    // 所属
+    {label:"交流学級",cat:"class"},
+    {label:"学校名",cat:"school"},
+    {label:"クラス",cat:"class"},
+    {label:"学級",cat:"class"},
+    {label:"所属",cat:"affil",amb:true},
+    {label:"学部",cat:"dept"},
+    {label:"学年",cat:"grade"},
+    {label:"組",cat:"class"}
+  ];
+  var LABEL_BY_NAME={};
+  LABEL_DEFS.forEach(function(d){ LABEL_BY_NAME[d.label]=d; });
+  var EXCLUDE_VALUES=["未記入","なし","無し","同上","印","〇〇","○○","〇","○","空欄","未定","不明",
+    "該当なし","該当無し","記入なし","記入無し","－","-","―","—","…","・","／","/","（未記入）","(未記入)"];
+  var SENTENCE_HINTS=/希望|お願い|ください|します|しました|です|ます|である|について|のため|こと|もの|確認|連絡|相談|面談|参加|欠席|出席|様子|支援|指導|学習|活動|教科|単元|生活|国語|数学|算数|理科|社会|英語|音楽|体育|図工|美術|家庭|道徳|総合|自立|作業|給食|登校|下校|教室|学校|家庭|保護者会|懇談|行事|予定|内容|方法|目標|評価|記録|報告|説明|案内|配布|提出|持参|準備|注意|お願いします/;
+
+  function currentAffilStyle(){
+    var r=document.querySelector('input[name="affilStyle"]:checked');
+    return r ? r.value : "standard";
+  }
+  function escapeRegExp(s){
+    return String(s).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  }
+  // ラベル内の空白（氏　　名）にも当たる正規表現の断片
+  function labelPattern(label){
+    return label.split("").map(escapeRegExp).join("[ \\u3000]*");
+  }
+  var LABEL_ALT=LABEL_DEFS.slice()
+    .sort(function(a,b){ return b.label.length-a.label.length; })
+    .map(function(d){ return labelPattern(d.label); }).join("|");
+  // ラベル＋区切り。直前が漢字・かななら長い語の一部とみなして当てない
+  // （ただし「児童生徒名」のように辞書にある長いラベルは先に当たる）
+  var LABEL_SEP="[ \\u3000\\t]*[:：=＝][ \\u3000\\t]*" +
+    "|[ \\u3000\\t]*[|｜][ \\u3000\\t]*" +
+    "|[ \\u3000\\t]+(?![\\r\\n])" +
+    "|[ \\u3000\\t]*\\r?\\n[ \\u3000\\t]*";
+  var LABEL_RE=new RegExp(
+    "(?<![一-龯々ぁ-んァ-ヶー0-9０-９])" +
+    "(?:[【\\[（(](" + LABEL_ALT + ")[】\\]）)](" + LABEL_SEP + "|)" +
+    "|(" + LABEL_ALT + ")(" + LABEL_SEP + "))",
+    "g");
+
+  function normalizeLabelText(raw){
+    return String(raw||"").replace(/[\s　]+/g,"");
+  }
+  function isExcludedValue(v){
+    var t=String(v||"").trim();
+    if(!t) return true;
+    if(EXCLUDE_VALUES.indexOf(t)!==-1) return true;
+    if(/^[〇○×✕\-－―—…・／\/\s　]+$/.test(t)) return true;
+    return false;
+  }
+  // 値の末尾の敬称・印を落とす
+  function stripValueHonorific(v){
+    return String(v||"").replace(/(先生様|先生|さん|くん|ちゃん|様|殿|氏|印)$/,"").trim();
+  }
+
+  /* 割り当ての状態。コピー・確認・名簿追加の時点で確定し、番号は使い回さない。
+     確定前は、その文書の中での仮の割り当てを表示する（入力途中の名前で番号を消費しない）。 */
+  var committedAlloc={ person:{}, org:{}, school:{}, klass:{} };
+  var committedTempPeople=[]; // 逆変換用（今回だけ使う名前・機関など）
+  var notNameSet={};          // 「名前ではない」ラベル＋語
+  function loadNotName(){
+    notNameSet={};
+    try{
+      var raw=lsGet(LS.notName);
+      if(raw) JSON.parse(raw).forEach(function(k){ notNameSet[k]=true; });
+    }catch(e){}
+  }
+  function saveNotName(){
+    if(sampleMode) return;
+    if(saveEl.checked) lsSet(LS.notName, JSON.stringify(Object.keys(notNameSet)));
+    else lsDel(LS.notName);
+  }
+  function commitCandidates(candidates){
+    (candidates||[]).forEach(function(c){
+      if(!c.checked || c.rosterMatch) return;
+      if(c.allocKey && c.allocSlot!==undefined && c.allocSlot!==null){
+        committedAlloc[c.allocGroup][c.allocKey]=c.allocSlot;
+      }
+      var exists=committedTempPeople.some(function(t){
+        return t.replacement===c.replacement && t.value===c.value;
+      });
+      if(!exists && c.replacement && c.value && c.cat!=="grade"){
+        committedTempPeople.push({
+          value:c.value, replacement:c.replacement, kind:c.kind||null,
+          cat:c.cat, slot:(c.allocGroup==="person" ? c.allocSlot : null)
+        });
+      }
+    });
+  }
+
+  function candidateKey(label, value, cat){
+    return cat+"|"+label+"|"+String(value).replace(/[\s　]+/g,"");
+  }
+
+  /* 候補を集める器。同じラベル＋値は1件にまとめ、件数と前後の文をためる */
+  function makeCollector(people, decisions){
+    var byKey={}, list=[];
+    var ctx={ dept:"", grade:"" }; // 所属キーの文脈（学部＋学年＋組）
+    function add(cand){
+      if(notNameSet[cand.label+"|"+String(cand.value).replace(/[\s　]+/g,"")]) return null;
+      var key=candidateKey(cand.label, cand.value, cand.cat);
+      var existing=byKey[key];
+      if(existing){
+        existing.count+=cand.count||1;
+        (cand.contexts||[]).forEach(function(x){
+          if(existing.contexts.length<3 && existing.contexts.indexOf(x)===-1) existing.contexts.push(x);
+        });
+        (cand.anchored||[]).forEach(function(a){
+          var dup=existing.anchored.some(function(b){
+            return b.label===a.label && b.value===a.value;
+          });
+          if(!dup) existing.anchored.push(a);
+        });
+        (cand.exactForms||[]).forEach(function(f){
+          var dup=existing.exactForms.some(function(b){
+            return b.form===f.form && b.replacement===f.replacement;
+          });
+          if(!dup) existing.exactForms.push(f);
+        });
+        (cand.cellRefs||[]).forEach(function(r){ existing.cellRefs.push(r); });
+        (cand.forms||[]).forEach(function(f){
+          if(existing.forms.indexOf(f)===-1) existing.forms.push(f);
+        });
+        if(cand.grade==="A") existing.grade="A";
+        return existing;
+      }
+      cand.key=key;
+      cand.count=cand.count||1;
+      cand.contexts=cand.contexts||[];
+      cand.anchored=cand.anchored||[];
+      cand.exactForms=cand.exactForms||[];
+      cand.cellRefs=cand.cellRefs||[];
+      cand.forms=cand.forms||[];
+      var dec=decisions ? decisions[key] : null;
+      cand.checked=dec ? !!dec.checked : cand.grade==="A";
+      cand.partial=dec ? !!dec.partial : false;
+      cand.regChoice=dec ? (dec.regChoice||"once") : "once";
+      byKey[key]=cand;
+      list.push(cand);
+      return cand;
+    }
+    return { add:add, list:list, ctx:ctx, people:people };
+  }
+
+  function rosterMatchFor(value, kind, people){
+    var key=nameKeyOf(value);
+    if(!key) return null;
+    for(var i=0;i<people.length;i++){
+      var p=people[i];
+      var forms=[p.name,p.family,p.given].concat(p.aliases||[]);
+      for(var j=0;j<forms.length;j++){
+        if(forms[j] && nameKeyOf(forms[j])===key){
+          return { person:p, exact:nameKeyOf(p.name)===key,
+                   kindMismatch:!!kind && kindOf(p)!==kind };
+        }
+      }
+    }
+    return null;
+  }
+  function similarRosterName(value, people){
+    var key=nameKeyOf(value);
+    if(key.length<3) return null;
+    for(var i=0;i<people.length;i++){
+      var pk=nameKeyOf(people[i].name);
+      if(pk===key) continue;
+      // 1文字違い、または姓が同じで名の頭が同じ
+      var diff=0, n=Math.max(pk.length,key.length);
+      for(var j=0;j<n;j++){ if(pk[j]!==key[j]) diff++; }
+      if(diff===1 && Math.abs(pk.length-key.length)<=1) return people[i];
+      if(pk.slice(0,2)===key.slice(0,2) && pk[2] && pk[2]===key[2] && pk!==key) return people[i];
+    }
+    return null;
+  }
+
+  /* 値の判定。戻り値は {value, grade, note, alias} または null（対象外） */
+  function judgePersonValue(raw, def, hasColon){
+    var v=String(raw||"").trim();
+    // 電話番号などが続く場合は名前の部分だけ取る
+    var phoneAt0=v.search(/[\d０-９]{2,}[-ー−][\d０-９]/);
+    if(phoneAt0>0) v=v.slice(0,phoneAt0).trim();
+    // 「山田一郎（父）」の種類書き、ふりがな括弧を分ける
+    var alias=null, kindNote=null;
+    v=v.replace(/[（(]([^）)]*)[）)]\s*$/, function(m, inner){
+      inner=inner.trim();
+      if(/^(担任|先生|保護者|父|母|生徒)$/.test(inner)){ kindNote=inner; return ""; }
+      if(/^[ぁ-んァ-ヶー\s　]+$/.test(inner)){ alias=inner.replace(/[\s　]+/g,""); return ""; }
+      return m;
+    }).trim();
+    // 電話番号などが続く場合は名前の部分だけ取る
+    var phoneAt=v.search(/[\d０-９]{2,}[-ー−][\d０-９]/);
+    if(phoneAt>0) v=v.slice(0,phoneAt).trim();
+    v=stripValueHonorific(v.replace(/[。、,，;；]+$/,"").trim());
+    if(isExcludedValue(v)) return null;
+    if(/^[\d０-９]/.test(v)) return null; // 番号だけの値は人名ではない
+    var noSpace=v.replace(/[\s　]+/g,"");
+    var sentenceLike=SENTENCE_HINTS.test(noSpace) || /[はがをにへとで]/.test(noSpace.slice(1)) && noSpace.length>=5;
+    var nameLike=/^[一-龯々ぁ-んァ-ヶー・\s　]+$/.test(v) && noSpace.length>=1 && noSpace.length<=30;
+    var grade="A", notes=[];
+    if(def.amb){ grade="B"; notes.push("文言だけでは決められないため要確認"); }
+    if(!hasColon){ grade="B"; notes.push("コロンがないため要確認"); }
+    if(!nameLike || sentenceLike || noSpace.length>12){
+      grade="B"; notes.push("文章らしく見えるため要確認");
+    }
+    if(noSpace.length<=2 && !/[\s　]/.test(v)){
+      grade="B"; notes.push("姓だけ・短い名前の可能性があるため要確認");
+    }
+    if(v.length>30){ grade="B"; }
+    return { value:v, grade:grade, note:notes.join("／"), alias:alias, kindNote:kindNote };
+  }
+
+  function addPersonCandidate(col, def, rawValue, opts){
+    opts=opts||{};
+    var judged=judgePersonValue(rawValue, def, opts.hasColon!==false);
+    if(!judged) return null;
+    var kind=def.kind||"student";
+    if(judged.kindNote) kind=kindFromWord(judged.kindNote);
+    var value=judged.value;
+    var match=rosterMatchFor(value, kind, col.people);
+    var similar=match ? null : similarRosterName(value, col.people);
+    var forms=[];
+    // フルネームは文書全体に広げる。姓・名だけは確認（partial）を選んだときだけ
+    forms.push(value, value.replace(/[\s　]+/g,""));
+    if(judged.alias) forms.push(judged.alias);
+    var cand={
+      label:def.label, value:value, cat:"person", kind:kind,
+      grade:match ? "A" : judged.grade,
+      note:judged.note, alias:judged.alias,
+      prefix:def.prefix||null,
+      contexts:opts.context ? [opts.context] : [],
+      anchored:opts.anchored===false ? [] : [{ label:def.label, value:String(rawValue).trim() }],
+      exactForms:opts.exactForms||[],
+      cellRefs:opts.cellRefs||[],
+      forms:forms,
+      rosterMatch:match, similar:similar,
+      partialAvailable:/[\s　]/.test(value),
+      registerable:!def.prefix
+    };
+    if(match){
+      cand.checked=false;
+      cand.note=(match.kindMismatch
+        ? "名簿では"+KIND_LABELS[kindOf(match.person)]+"として登録されています。種類を変える場合は名簿の割り当てで変えてください"
+        : "名簿と一致（名簿の割り当てで置き換わります）");
+    }else if(similar){
+      cand.note=(cand.note ? cand.note+"／" : "")+
+        "名簿の「"+similar.name+"」に似ています（自動ではまとめません）";
+    }
+    return col.add(cand);
+  }
+
+  function addSimpleCandidate(col, def, rawValue, opts, judge){
+    opts=opts||{};
+    var judged=judge(rawValue, def, opts);
+    if(!judged) return null;
+    var cand={
+      label:def.label, value:judged.value, cat:def.cat, kind:def.kind||null,
+      grade:judged.grade, note:judged.note||"", prefix:def.prefix||null,
+      replacement:judged.replacement||def.repl||null,
+      contexts:opts.context ? [opts.context] : [],
+      anchored:opts.anchored===false ? [] : [{ label:def.label, value:String(rawValue).trim() }],
+      exactForms:opts.exactForms||[],
+      cellRefs:opts.cellRefs||[],
+      forms:judged.forms||[],
+      registerable:false,
+      allocGroup:judged.allocGroup||null, allocKey:judged.allocKey||null,
+      classKey:judged.classKey||null, inline:judged.inline||null
+    };
+    return col.add(cand);
+  }
+
+  function judgeOrgValue(raw, def, opts){
+    var v=stripValueHonorific(String(raw||"").trim().replace(/[。、,，;；]+$/,""));
+    if(isExcludedValue(v) || v.length>40) return null;
+    var grade=(def.amb || opts.hasColon===false ||
+      /希望|お願い|ください|します|しました|です|ます|について|のため/.test(v)) ? "B" : "A";
+    return { value:v, grade:grade, forms:[v],
+      note:grade==="B" ? "要確認" : "",
+      allocGroup:"org", allocKey:(def.prefix||def.label)+"|"+nameKeyOf(v) };
+  }
+  function judgeIdentValue(raw, def, opts){
+    var v=String(raw||"").trim().replace(/[。、,，;；]+$/,"");
+    if(isExcludedValue(v) || v.length>80) return null;
+    // 生年月日・番号などは値そのものを文書全体で隠す。住所は長いのでラベルの場所だけ。
+    // 短い数字だけの値（出席番号「3」など）は全体に広げない
+    var forms=(def.label==="住所" || v.length<4) ? [] : [v];
+    return { value:v, grade:opts.hasColon===false ? "B" : "A", forms:forms,
+      note:opts.hasColon===false ? "コロンがないため要確認" : "" };
+  }
+  function judgeKanaValue(raw, def, opts){
+    var v=String(raw||"").trim().replace(/[。、,，;；]+$/,"");
+    if(isExcludedValue(v)) return null;
+    var match=rosterMatchFor(v, null, opts.people||[]);
+    var kanaLike=/^[ぁ-んァ-ヶー\s　]+$/.test(v);
+    return { value:v, grade:(kanaLike && opts.hasColon!==false) ? "A" : "B",
+      replacement:"[ふりがな]", forms:[v.replace(/[\s　]+/g,"")],
+      note:match ? "名簿の読み方と一致" : (kanaLike ? "" : "読み方らしくないため要確認") };
+  }
+  function judgeSchoolValue(raw, def, opts){
+    var v=String(raw||"").trim().replace(/[。、,，;；]+$/,"");
+    if(isExcludedValue(v) || v.length>40) return null;
+    return { value:v, grade:opts.hasColon===false ? "B" : "A", forms:[v],
+      note:"", allocGroup:"school", allocKey:nameKeyOf(v) };
+  }
+  function parseClassValue(raw){
+    var v=String(raw||"").trim().replace(/[。、,，;；]+$/,"");
+    var m=v.match(/^(\d{1,2}|[A-Za-zＡ-Ｚａ-ｚ]|[一-龯ぁ-んァ-ヶー]{1,6})組$/);
+    if(m) return { value:v, num:m[1] };
+    m=v.match(/^(\d{1,2})$/);
+    if(m) return { value:v+"組", num:m[1], bare:true };
+    return null;
+  }
+  function judgeClassValue(raw, def, opts, col){
+    var parsed=parseClassValue(raw);
+    var v=String(raw||"").trim().replace(/[。、,，;；]+$/,"");
+    if(isExcludedValue(v)) return null;
+    if(!parsed){
+      // 「さくら組」以外の自由な学級名など
+      if(v.length>20) return null;
+      parsed={ value:v, num:v };
+    }
+    var affil=currentAffilStyle();
+    var classKey=(col.ctx.dept||"")+"|"+(col.ctx.grade||"")+"|"+parsed.value;
+    return { value:parsed.value, grade:opts.hasColon===false ? "B" : "A",
+      note:affil==="distribute" ? "配布用では○組になります" : "",
+      allocGroup:"klass", allocKey:classKey, classKey:classKey,
+      forms:[] };
+  }
+  function judgeGradeValue(raw, def, opts, col){
+    var v=String(raw||"").trim().replace(/[。、,，;；]+$/,"");
+    var m=v.match(/^(\d{1,2})年?生?$/);
+    if(!m) return null;
+    col.ctx.grade=m[1]+"年";
+    if(currentAffilStyle()==="standard") return null; // 学年は残す（候補に出さない）
+    return { value:m[1]+"年", grade:opts.hasColon===false ? "B" : "A",
+      replacement:"○年", forms:[], note:"" };
+  }
+  function judgeDeptValue(raw, def, opts, col){
+    var v=String(raw||"").trim().replace(/[。、,，;；]+$/,"");
+    var m=v.match(/(小学部|中学部|高等部)/);
+    if(m) col.ctx.dept=m[1];
+    return null; // 学部は残す
+  }
+  function judgeAffilValue(raw, def, opts, col){
+    var v=String(raw||"").trim().replace(/[。、,，;；]+$/,"");
+    if(isExcludedValue(v) || v.length>40) return null;
+    var inline=parseInlineAffil(v);
+    if(inline){
+      return { value:v, grade:opts.hasColon===false ? "B" : "A", forms:[v],
+        replacement:inlineReplacement(inline, col), note:"", inline:inline,
+        allocGroup:"klass", allocKey:inline.classKey, classKey:inline.classKey };
+    }
+    return { value:v, grade:"B", replacement:"[所属]", forms:[],
+      note:"所属の中身が決められないため要確認" };
+  }
+  function parseInlineAffil(text){
+    var m=String(text).match(/(小学部|中学部|高等部)?[ \u3000]*(\d{1,2})年[ \u3000]*(\d{1,2})組/);
+    if(!m) return null;
+    return { dept:m[1]||"", grade:m[2]+"年", klass:m[3]+"組",
+      classKey:(m[1]||"")+"|"+m[2]+"年|"+m[3]+"組", full:m[0] };
+  }
+  function inlineReplacement(inline, col){
+    var affil=currentAffilStyle();
+    if(affil==="distribute") return inline.dept+"○年○組";
+    var klassLabel=classLabelFor(inline.classKey, col);
+    if(affil==="strict") return inline.dept+"○年 "+klassLabel;
+    return inline.dept+inline.grade+" "+klassLabel;
+  }
+  // 学級A・B…の仮割り当て（確定済みを優先し、文書内では出現順）
+  function classLabelFor(classKey, col){
+    if(committedAlloc.klass[classKey]!==undefined){
+      return "学級"+letters(committedAlloc.klass[classKey]);
+    }
+    if(!col._classProvisional) col._classProvisional={};
+    if(col._classProvisional[classKey]===undefined){
+      var used={};
+      Object.keys(committedAlloc.klass).forEach(function(k){ used[committedAlloc.klass[k]]=true; });
+      Object.keys(col._classProvisional).forEach(function(k){ used[col._classProvisional[k]]=true; });
+      var slot=0;
+      while(used[slot]) slot++;
+      col._classProvisional[classKey]=slot;
+    }
+    return "学級"+letters(col._classProvisional[classKey]);
+  }
+
+  /* ラベル＋値の組を候補へ振り分ける */
+  function addLabelValue(col, def, rawValue, opts){
+    opts=opts||{};
+    opts.people=col.people;
+    var value=String(rawValue||"").trim();
+    if(!value || isExcludedValue(value)) return null;
+    if(def.cat==="person"){
+      // 兄弟姉妹など複数名は分ける
+      if(def.label==="兄弟姉妹" && /[、,，・]/.test(value)){
+        var last=null;
+        value.split(/[、,，・]/).forEach(function(part){
+          if(part.trim()) last=addPersonCandidate(col, def, part, opts);
+        });
+        return last;
+      }
+      return addPersonCandidate(col, def, value, opts);
+    }
+    if(def.cat==="org") return addSimpleCandidate(col, def, value, opts, judgeOrgValue);
+    if(def.cat==="ident") return addSimpleCandidate(col, def, value, opts, judgeIdentValue);
+    if(def.cat==="kana") return addSimpleCandidate(col, def, value, opts, judgeKanaValue);
+    if(def.cat==="school") return addSimpleCandidate(col, def, value, opts, judgeSchoolValue);
+    if(def.cat==="class"){
+      return addSimpleCandidate(col, def, value, opts, function(r,d,o){
+        return judgeClassValue(r,d,o,col);
+      });
+    }
+    if(def.cat==="grade"){
+      return addSimpleCandidate(col, def, value, opts, function(r,d,o){
+        return judgeGradeValue(r,d,o,col);
+      });
+    }
+    if(def.cat==="dept"){
+      judgeDeptValue(value, def, opts, col);
+      return null;
+    }
+    if(def.cat==="affil"){
+      return addSimpleCandidate(col, def, value, opts, function(r,d,o){
+        return judgeAffilValue(r,d,o,col);
+      });
+    }
+    return null;
+  }
+
+  /* 文章からラベル候補を探す */
+  function detectTextCandidates(col, text, sourceLabel){
+    if(!text) return;
+    var matches=[];
+    LABEL_RE.lastIndex=0;
+    var m;
+    while((m=LABEL_RE.exec(text))!==null){
+      var label=normalizeLabelText(m[1]||m[3]);
+      var def=LABEL_BY_NAME[label];
+      if(!def) continue;
+      var sep=m[2]!==undefined ? m[2] : (m[4]||"");
+      var hasColon=/[:：=＝|｜]/.test(sep) || !!m[1] || sep.indexOf("\n")!==-1;
+      var valueStart=m.index+m[0].length;
+      matches.push({ def:def, label:label, index:m.index, valueStart:valueStart,
+                     hasColon:hasColon, sep:sep });
+      if(m[0].length===0) LABEL_RE.lastIndex++;
+    }
+    matches.forEach(function(hit, i){
+      var end=text.length;
+      if(i+1<matches.length) end=Math.min(end, matches[i+1].index);
+      var lineEnd=text.indexOf("\n", hit.valueStart);
+      if(lineEnd!==-1) end=Math.min(end, lineEnd);
+      var raw=text.slice(hit.valueStart, end);
+      // 表の縦線・タブ・文の区切りで止める
+      var cut=raw.search(/[|｜\t;；]/);
+      if(cut!==-1) raw=raw.slice(0,cut);
+      // 次の項目らしい「、学年」のような並びは値に含めない（人名・所属のみ）
+      if(hit.def.cat==="person" && hit.def.label!=="兄弟姉妹"){
+        var comma=raw.search(/[、,，]/);
+        if(comma!==-1) raw=raw.slice(0,comma);
+      }
+      var value=raw.trim();
+      if(!value) return;
+      // コロンなしで、値が文の続きらしい場合は拾わない
+      if(!hit.hasColon && /^(は|が|を|に|へ|と|で|の|から|まで|より)/.test(value)) return;
+      if(!hit.hasColon && value.length>20) return;
+      var ctxStart=Math.max(0, hit.index-10);
+      var context=(sourceLabel ? sourceLabel+"：" : "")+
+        text.slice(ctxStart, Math.min(text.length, hit.valueStart+value.length+8))
+          .replace(/\s+/g," ").trim();
+      addLabelValue(col, hit.def, value, { hasColon:hit.hasColon, context:context });
+    });
+    // 本文中の「高等部2年1組」のような所属表記
+    var inlineRe=/(小学部|中学部|高等部)?[ \u3000]*(\d{1,2})年[ \u3000]*(\d{1,2})組/g;
+    var im;
+    while((im=inlineRe.exec(text))!==null){
+      var inline={ dept:im[1]||"", grade:im[2]+"年", klass:im[3]+"組",
+        classKey:(im[1]||"")+"|"+im[2]+"年|"+im[3]+"組", full:im[0] };
+      if(inline.dept) col.ctx.dept=inline.dept;
+      col.ctx.grade=inline.grade;
+      var def={ label:"所属（本文）", cat:"affil" };
+      var cand={
+        label:def.label, value:im[0].replace(/[\s　]+/g,""), cat:"affil", kind:null,
+        grade:"A", note:"", prefix:null,
+        replacement:inlineReplacement(inline, col),
+        contexts:[text.slice(Math.max(0,im.index-10), im.index+im[0].length+8).replace(/\s+/g," ").trim()],
+        anchored:[], exactForms:[], cellRefs:[], forms:[im[0]],
+        registerable:false, allocGroup:"klass", allocKey:inline.classKey,
+        classKey:inline.classKey, inline:inline
+      };
+      col.add(cand);
+    }
+  }
+
+  /* 表（グリッド）から候補を探す。
+     grid = { cells:{"r,c":文字列}, maxR, maxC, merges:[{r1,c1,r2,c2}], part, tableIndex } */
+  function gridCell(grid, r, c){
+    var v=grid.cells[r+","+c];
+    return v===undefined ? "" : String(v);
+  }
+  function labelDefOfCell(text){
+    var t=String(text||"").trim()
+      .replace(/^[【\[（(]/,"").replace(/[】\]）)]$/,"")
+      .replace(/[:：=＝]\s*$/,"").trim();
+    var label=normalizeLabelText(t);
+    return LABEL_BY_NAME[label] || null;
+  }
+  function cellRefFor(grid, r, c, replacementOverride){
+    var ref=null;
+    if(grid.part && grid.coordOf) ref={ part:grid.part, coord:grid.coordOf(r,c) };
+    else if(grid.part && grid.tableIndex!==undefined){
+      ref={ part:grid.part, tableIndex:grid.tableIndex,
+            rowEl:grid.rowElOf ? grid.rowElOf(r) : r,
+            cellEl:grid.cellElOf ? grid.cellElOf(r,c) : c };
+    }else if(grid.csv){
+      ref={ csv:true, r:r, c:c };
+    }
+    if(ref && replacementOverride!==undefined) ref.replacement=replacementOverride;
+    return ref;
+  }
+  function addGridValue(col, def, value, grid, r, c, sourceLabel){
+    var ref=cellRefFor(grid, r, c);
+    var opts={
+      hasColon:true,
+      context:(sourceLabel||"表")+"："+def.label+" → "+value,
+      anchored:false,
+      exactForms:[{ form:String(value).trim(), replacement:null }],
+      cellRefs:ref ? [ref] : []
+    };
+    return addLabelValue(col, def, value, opts);
+  }
+  function detectGridCandidates(col, grid, sourceLabel){
+    if(!grid) return;
+    var labelCells={}; // "r,c" -> def
+    var r, c;
+    for(r=0;r<=grid.maxR;r++){
+      for(c=0;c<=grid.maxC;c++){
+        var text=gridCell(grid,r,c);
+        if(!text.trim()) continue;
+        var def=labelDefOfCell(text);
+        if(def) labelCells[r+","+c]=def;
+        else if(/[:：]/.test(text)){
+          // セル内が「氏名：山田太郎」なら文章と同じ処理
+          detectTextCandidates(col, text, sourceLabel);
+        }
+      }
+    }
+    function isLabelAt(rr,cc){ return !!labelCells[rr+","+cc]; }
+    function isHeaderRow(rr){
+      var labelCols=[];
+      for(var cc=0;cc<=grid.maxC;cc++){
+        var t=gridCell(grid,rr,cc).trim();
+        if(isLabelAt(rr,cc) || t==="氏" || t==="名") labelCols.push(cc);
+      }
+      if(labelCols.length<2) return false;
+      // 「氏名|鈴木健|担任名|高橋葵」のようなラベルと値の組の行は見出しではない
+      for(var i=0;i<labelCols.length;i++){
+        var lc=labelCols[i];
+        var right=gridCell(grid,rr,lc+1).trim();
+        var hasLabelFurtherRight=labelCols.some(function(c){ return c>lc+1; });
+        if(right && !isLabelAt(rr,lc+1) && right!=="氏" && right!=="名" &&
+           hasLabelFurtherRight) return false;
+      }
+      return true;
+    }
+    function blankRow(rr){
+      for(var cc=0;cc<=grid.maxC;cc++){
+        if(gridCell(grid,rr,cc).trim()) return false;
+      }
+      return true;
+    }
+    // 「氏」「名」が別セルの様式（見出し列）
+    for(r=0;r<=grid.maxR;r++){
+      var familyCol=-1, givenCol=-1;
+      for(c=0;c<=grid.maxC;c++){
+        var t=gridCell(grid,r,c).trim();
+        if(t==="氏") familyCol=c;
+        if(t==="名") givenCol=c;
+      }
+      if(familyCol!==-1 && givenCol!==-1 && isHeaderRow(r)){
+        for(var rr=r+1;rr<=grid.maxR;rr++){
+          if(blankRow(rr) || isHeaderRow(rr)) break;
+          var fam=gridCell(grid,rr,familyCol).trim();
+          var giv=gridCell(grid,rr,givenCol).trim();
+          if(fam && giv && !isExcludedValue(fam) && !isExcludedValue(giv)){
+            addSplitNameCandidate(col, fam, giv, grid, rr, familyCol, givenCol, sourceLabel);
+          }
+        }
+      }
+      // 1行の中の「氏 | 山田 | 名 | 太郎」
+      for(c=0;c+3<=grid.maxC;c++){
+        if(gridCell(grid,r,c).trim()==="氏" && gridCell(grid,r,c+2).trim()==="名"){
+          var fam2=gridCell(grid,r,c+1).trim();
+          var giv2=gridCell(grid,r,c+3).trim();
+          if(fam2 && giv2 && !isExcludedValue(fam2) && !isExcludedValue(giv2)){
+            addSplitNameCandidate(col, fam2, giv2, grid, r, c+1, c+3, sourceLabel);
+          }
+        }
+      }
+    }
+    Object.keys(labelCells).forEach(function(key){
+      var parts=key.split(","), lr=parseInt(parts[0],10), lc=parseInt(parts[1],10);
+      var def=labelCells[key];
+      if(isHeaderRow(lr)){
+        // 見出し行: その列を下へ、空行か次の見出しまで読む
+        for(var rr=lr+1;rr<=grid.maxR;rr++){
+          if(blankRow(rr) || isHeaderRow(rr)) break;
+          var v=gridCell(grid,rr,lc).trim();
+          if(v && !isLabelAt(rr,lc)) addGridValue(col, def, v, grid, rr, lc, sourceLabel);
+        }
+        return;
+      }
+      // 右隣を見る（結合セルの内側は飛ばす）。右が空か別のラベルなら下を見る
+      var merge=null;
+      (grid.merges||[]).forEach(function(mg){
+        if(lr>=mg.r1 && lr<=mg.r2 && lc>=mg.c1 && lc<=mg.c2) merge=mg;
+      });
+      var startC=merge ? merge.c2+1 : lc+1;
+      var found=null;
+      for(var cc=startC;cc<=Math.min(grid.maxC,startC+2);cc++){
+        var rv=gridCell(grid,lr,cc).trim();
+        if(!rv) continue;
+        if(isLabelAt(lr,cc)) break;
+        found={ value:rv, r:lr, c:cc };
+        break;
+      }
+      if(!found){
+        // 下を見る。値が縦に続く場合は見出し列として全部読む
+        var below=[];
+        for(var br=lr+1;br<=grid.maxR;br++){
+          if(blankRow(br) || isHeaderRow(br)) break;
+          var bv=gridCell(grid,br,lc).trim();
+          if(!bv || isLabelAt(br,lc)) break;
+          below.push({ value:bv, r:br, c:lc });
+          if(below.length>=2) break;
+        }
+        if(below.length>=2){
+          for(var br2=lr+1;br2<=grid.maxR;br2++){
+            if(blankRow(br2) || isHeaderRow(br2)) break;
+            var bv2=gridCell(grid,br2,lc).trim();
+            if(!bv2 || isLabelAt(br2,lc)) break;
+            addGridValue(col, def, bv2, grid, br2, lc, sourceLabel);
+          }
+          return;
+        }
+        if(below.length===1) found=below[0];
+      }
+      if(found) addGridValue(col, def, found.value, grid, found.r, found.c, sourceLabel);
+    });
+  }
+  function addSplitNameCandidate(col, family, given, grid, r, familyCol, givenCol, sourceLabel){
+    var def={ label:"氏名", cat:"person", kind:"student" };
+    var value=family+" "+given;
+    var match=rosterMatchFor(value, "student", col.people);
+    var famRef=cellRefFor(grid, r, familyCol, null); // 置き換え先は確定時に差し込む
+    var givRef=cellRefFor(grid, r, givenCol, "");
+    var cand={
+      label:"氏名（氏・名別セル）", value:value, cat:"person", kind:"student",
+      grade:"A", note:match ? "名簿と一致（名簿の割り当てで置き換わります）" : "",
+      prefix:null,
+      contexts:[(sourceLabel||"表")+"：氏 "+family+"／名 "+given],
+      anchored:[],
+      exactForms:[{ form:family, replacement:null }, { form:given, replacement:"" }],
+      cellRefs:[famRef,givRef].filter(Boolean),
+      forms:[value, family+given],
+      rosterMatch:match, similar:match ? null : similarRosterName(value, col.people),
+      partialAvailable:true, registerable:true, splitName:true
+    };
+    if(match) cand.checked=false;
+    col.add(cand);
+  }
+
+  /* 候補に置き換え先を割り当てる（名簿・確定済みとぶつからない番号） */
+  function finalizeCandidates(col, style){
+    var people=col.people;
+    var taken={ student:{}, teacher:{}, guardian:{} };
+    people.forEach(function(p){ taken[kindOf(p)][p.slot]=true; });
+    assignOrphans.forEach(function(rec){
+      if(taken[rec.kind]) taken[rec.kind][rec.slot]=true;
+    });
+    Object.keys(committedAlloc.person).forEach(function(k){
+      var kind=k.split("|")[0];
+      if(taken[kind]) taken[kind][committedAlloc.person[k]]=true;
+    });
+    var orgTaken={}, schoolTaken={}, klassTaken={};
+    Object.keys(committedAlloc.org).forEach(function(k){
+      var prefix=k.split("|")[0];
+      orgTaken[prefix]=orgTaken[prefix]||{};
+      orgTaken[prefix][committedAlloc.org[k]]=true;
+    });
+    Object.keys(committedAlloc.school).forEach(function(k){
+      schoolTaken[committedAlloc.school[k]]=true;
+    });
+    Object.keys(committedAlloc.klass).forEach(function(k){
+      klassTaken[committedAlloc.klass[k]]=true;
+    });
+    function nextSlot(map){
+      var slot=0;
+      while(map[slot]) slot++;
+      map[slot]=true;
+      return slot;
+    }
+    function allocateClass(cand){
+      if(cand._classAllocated) return;
+      cand._classAllocated=true;
+      var affil=currentAffilStyle();
+      if(affil==="distribute"){
+        cand.replacement=/組$/.test(cand.value) ? "○組" : "○";
+        cand.allocSlot=null;
+        return;
+      }
+      if(committedAlloc.klass[cand.allocKey]!==undefined){
+        cand.allocSlot=committedAlloc.klass[cand.allocKey];
+      }else if(cand.allocKey.indexOf("||")===0){
+        // 学部・学年が分からない文書では、同じ組の確定済み割り当てを引き継ぐ
+        var suffix="|"+cand.value, foundSlots={};
+        Object.keys(committedAlloc.klass).forEach(function(k){
+          if(k.slice(-suffix.length)===suffix){
+            foundSlots[committedAlloc.klass[k]]=true;
+          }
+        });
+        var slots=Object.keys(foundSlots);
+        cand.allocSlot=slots.length===1 ? parseInt(slots[0],10) : nextSlot(klassTaken);
+        if(slots.length===1) klassTaken[cand.allocSlot]=true;
+      }else if(col._classProvisional &&
+               col._classProvisional[cand.allocKey]!==undefined){
+        cand.allocSlot=col._classProvisional[cand.allocKey];
+        klassTaken[cand.allocSlot]=true;
+      }else{
+        cand.allocSlot=nextSlot(klassTaken);
+      }
+      cand.replacement="学級"+letters(cand.allocSlot);
+    }
+    col.list.forEach(function(cand){
+      if(cand.cat==="class" && !cand.rosterMatch) allocateClass(cand);
+    });
+    col.list.forEach(function(cand){
+      if(cand.rosterMatch){
+        var p=cand.rosterMatch.person;
+        cand.replacement=labelFor(p.slot, style, kindOf(p));
+        return;
+      }
+      if(cand.cat==="person" && !cand.prefix){
+        var key=cand.kind+"|"+nameKeyOf(cand.value);
+        cand.allocGroup="person";
+        cand.allocKey=key;
+        if(committedAlloc.person[key]!==undefined){
+          cand.allocSlot=committedAlloc.person[key];
+        }else{
+          cand.allocSlot=nextSlot(taken[cand.kind]);
+        }
+        cand.replacement=labelFor(cand.allocSlot, style, cand.kind);
+      }else if(cand.cat==="person" && cand.prefix){
+        cand.allocGroup="org";
+        cand.allocKey=cand.prefix+"|"+nameKeyOf(cand.value);
+        if(committedAlloc.org[cand.allocKey]!==undefined){
+          cand.allocSlot=committedAlloc.org[cand.allocKey];
+        }else{
+          orgTaken[cand.prefix]=orgTaken[cand.prefix]||{};
+          cand.allocSlot=nextSlot(orgTaken[cand.prefix]);
+        }
+        cand.replacement=cand.prefix+letters(cand.allocSlot);
+      }else if(cand.cat==="org"){
+        if(committedAlloc.org[cand.allocKey]!==undefined){
+          cand.allocSlot=committedAlloc.org[cand.allocKey];
+        }else{
+          orgTaken[cand.prefix]=orgTaken[cand.prefix]||{};
+          cand.allocSlot=nextSlot(orgTaken[cand.prefix]);
+        }
+        cand.replacement=cand.prefix+letters(cand.allocSlot);
+      }else if(cand.cat==="school"){
+        if(committedAlloc.school[cand.allocKey]!==undefined){
+          cand.allocSlot=committedAlloc.school[cand.allocKey];
+        }else{
+          cand.allocSlot=nextSlot(schoolTaken);
+        }
+        cand.replacement="学校"+letters(cand.allocSlot);
+      }else if(cand.cat==="class"){
+        allocateClass(cand);
+      }else if(cand.cat==="affil" && cand.classKey && cand.inline){
+        // 「高等部2年1組」と「クラス：1組」で同じ学級Aになるようにそろえる
+        var affil2=currentAffilStyle();
+        if(affil2==="distribute"){
+          cand.replacement=cand.inline.dept+"○年○組";
+          cand.allocSlot=null;
+        }else{
+          var klassValue=cand.inline.klass;
+          var matchClass=null;
+          col.list.forEach(function(other){
+            if(other.cat!=="class" || other.value!==klassValue) return;
+            var gradePart=(other.allocKey||"").split("|")[1]||"";
+            if(!gradePart || gradePart===cand.inline.grade) matchClass=other;
+          });
+          if(matchClass && matchClass.allocSlot!==null &&
+             matchClass.allocSlot!==undefined){
+            cand.allocSlot=matchClass.allocSlot;
+          }else if(committedAlloc.klass[cand.allocKey]!==undefined){
+            cand.allocSlot=committedAlloc.klass[cand.allocKey];
+            klassTaken[cand.allocSlot]=true;
+          }else{
+            cand.allocSlot=nextSlot(klassTaken);
+          }
+          cand.replacement=(affil2==="strict"
+            ? cand.inline.dept+"○年 "
+            : cand.inline.dept+cand.inline.grade+" ")+
+            "学級"+letters(cand.allocSlot);
+        }
+      }
+      // exactForms の置き換え先が未定のものへ候補の置き換え先を入れる
+      cand.exactForms.forEach(function(f){
+        if(f.replacement===null || f.replacement===undefined) f.replacement=cand.replacement;
+      });
+      cand.cellRefs.forEach(function(ref){
+        if(ref.replacement===null || ref.replacement===undefined){
+          ref.replacement=cand.replacement;
+        }
+      });
+    });
+    return col.list;
+  }
+
+  /* チェック済み候補から、置き換え用の extras と追加の人を作る */
+  function candidateExtras(candidates){
+    var extras=[], extraPeople=[];
+    (candidates||[]).forEach(function(cand){
+      if(!cand.checked || cand.rosterMatch) return;
+      if(cand.cat==="person" && !cand.prefix){
+        var parsed=parseLine(cand.value);
+        var person={
+          name:cand.value,
+          family:parsed ? parsed.family : null,
+          given:parsed ? parsed.given : null,
+          aliases:cand.alias ? [cand.alias] : [],
+          kind:cand.kind, slot:cand.allocSlot, pinned:false,
+          partial:!!cand.partial, temp:true
+        };
+        extraPeople.push(person);
+        if(cand.anchored.length || cand.exactForms.length){
+          extras.push({ forms:[], anchored:cand.anchored,
+            exactForms:cand.exactForms, replacement:cand.replacement });
+        }
+      }else{
+        extras.push({
+          forms:cand.forms||[], anchored:cand.anchored||[],
+          exactForms:cand.exactForms||[], replacement:cand.replacement
+        });
+      }
+    });
+    return { extras:extras, extraPeople:extraPeople };
+  }
+
+  /* C 警告のみ: イニシャル・「2-1 山田」 */
+  function findExtraWarnings(text){
+    var found=[], seen={};
+    if(!text) return found;
+    var m;
+    var initialRe=/(?<![A-Za-z])([A-Z]\.[A-Z]\.?|[A-Z]{2})(さん|先生|様|くん|ちゃん)?(?![A-Za-z])/g;
+    while((m=initialRe.exec(text))!==null){
+      var s=m[0];
+      if(/^(AI|OK|NG|ID|PC|QR|TV|PDF|Excel)$/.test(m[1])) continue;
+      if(!m[2] && !/\./.test(m[1])) continue;
+      if(!seen[s]){ seen[s]=true; found.push(s); }
+    }
+    var classNameRe=/(?<![\d０-９])(\d{1,2})[-ー](\d{1,2})[ \u3000]+([一-龯々]{2,4})/g;
+    while((m=classNameRe.exec(text))!==null){
+      var s2=m[0];
+      if(!seen[s2]){ seen[s2]=true; found.push(s2); }
+    }
+    return found;
+  }
+
 
   /* ---------- 置き換え ---------- */
 
@@ -1719,7 +2738,7 @@
   }
 
   // 残り警告からワンタップで名簿に足す（種類を指定できる）
-  function addNameToRoster(rawName, kind){
+  function addNameToRoster(rawName, kind, keepSlot){
     kind=KIND_LABELS[kind] ? kind : "student";
     var name=stripHonorific(String(rawName||"").trim());
     if(!name) return;
@@ -1742,6 +2761,12 @@
       return;
     }
     lines.push(kind==="student" ? name : KIND_LABELS[kind]+"："+name);
+    if(keepSlot!==undefined && keepSlot!==null){
+      // 候補で使っていた割り当て（生徒Aなど）を名簿でもそのまま使う
+      pendingAssign={ mode:"add", records:[
+        { key:nameKeyOf(name), kind:kind, slot:keepSlot, pinned:true }
+      ]};
+    }
     rosterEl.value=lines.join("\n");
     convert();
     invalidateFileResults();
@@ -1755,14 +2780,54 @@
 
   // 文章・セル・シート名に共通で使う名前かくし
   // sheetSafe=true のときはシート名や数式の中でも使える表記にする
-  function buildMasker(people, style, sheetSafe){
+  // extras はラベル候補（関係機関・識別情報・所属など）の置き換え
+  function buildMasker(people, style, sheetSafe, extras){
     var built=buildVariantMap(people);
-    var variants=Object.keys(built.map).sort(function(a,b){ return b.length-a.length; });
     var ambiguousSet={};
     built.ambiguous.forEach(function(v){ ambiguousSet[v]=true; });
+    // 表記 -> 置き換え先。名簿の人と候補を合わせ、長い表記から先に置き換える
+    var formMap={};
+    Object.keys(built.map).forEach(function(v){
+      var idx=built.map[v];
+      var person=people[idx];
+      formMap[v]=sheetSafe ? labelForSheet(person.slot, style, kindOf(person))
+        : labelFor(person.slot, style, kindOf(person));
+    });
+    var anchored=[], exactForms=[];
+    (extras||[]).forEach(function(ex){
+      (ex.forms||[]).forEach(function(f){
+        if(!f) return;
+        if(f in ambiguousSet) return;
+        if(f in formMap){
+          if(formMap[f]!==ex.replacement){ delete formMap[f]; ambiguousSet[f]=true; }
+        }else{
+          formMap[f]=ex.replacement;
+        }
+      });
+      (ex.anchored||[]).forEach(function(a){
+        anchored.push({ label:a.label, value:a.value, replacement:ex.replacement });
+      });
+      (ex.exactForms||[]).forEach(function(f){
+        exactForms.push(f);
+      });
+    });
+    var variants=Object.keys(formMap).sort(function(a,b){ return b.length-a.length; });
+    var ambiguousList=Object.keys(ambiguousSet);
+    // ラベル＋値の場所だけを置き換える正規表現（クラス・住所など全体に広げないもの用）
+    var anchoredRes=anchored.map(function(a){
+      var sepPat="[ \\u3000\\t]*[:：=＝][ \\u3000\\t]*" +
+        "|[ \\u3000\\t]*[|｜][ \\u3000\\t]*|[ \\u3000\\t]+" +
+        "|[ \\u3000\\t]*\\r?\\n[ \\u3000\\t]*";
+      var re=new RegExp(
+        "((?:[【\\[（(]" + labelPattern(a.label) + "[】\\]）)](?:" + sepPat + "|)" +
+        "|" + labelPattern(a.label) + "(?:" + sepPat + ")))" +
+        escapeRegExp(a.value) + "(?:先生様|先生|さん|くん|ちゃん|様|殿|氏|印)?",
+        "g");
+      return { re:re, replacement:a.replacement };
+    });
     return {
       isMask: true,
-      ambiguous: built.ambiguous,
+      ambiguous: ambiguousList,
       ambiguousSet: ambiguousSet,
       apply: function(text){
         var nameCount=0, contactCount=0;
@@ -1772,21 +2837,35 @@
           text=masked.text;
           contactCount=masked.count;
         }
-        variants.forEach(function(v){
-          var idx=built.map[v];
-          var r=replaceAllCount(text, v, "\uE000"+idx+"\uE001");
+        // 1) ラベルの場所（氏名：○○ の値の部分）
+        anchoredRes.forEach(function(a){
+          text=text.replace(a.re, function(m, head){
+            nameCount++;
+            return head+a.replacement;
+          });
+        });
+        // 2) セル全体が値そのものの場合（表の値セル）
+        var trimmed=text.trim();
+        for(var i=0;i<exactForms.length;i++){
+          if(trimmed && trimmed===exactForms[i].form){
+            var lead=text.slice(0, text.indexOf(trimmed));
+            var trail=text.slice(text.indexOf(trimmed)+trimmed.length);
+            text=lead+exactForms[i].replacement+trail;
+            nameCount++;
+            break;
+          }
+        }
+        // 3) フルネームなどを文書全体へ（長い表記から）
+        variants.forEach(function(v, vi){
+          var r=replaceAllCount(text, v, "\uE000"+vi+"\uE001");
           text=r.text;
           nameCount+=r.count;
         });
         text=text.replace(/\uE000(\d+)\uE001/g, function(m, n){
-          var i=parseInt(n,10);
-          var slot=people[i] ? people[i].slot : i;
-          var kind=people[i] ? kindOf(people[i]) : "student";
-          return sheetSafe ? labelForSheet(slot, style, kind)
-            : labelFor(slot, style, kind);
+          return formMap[variants[parseInt(n,10)]];
         });
         var inText=[];
-        built.ambiguous.forEach(function(v){
+        ambiguousList.forEach(function(v){
           if(text.indexOf(v)!==-1) inText.push(v);
         });
         return { text:text, nameCount:nameCount, contactCount:contactCount, ambiguousInText:inText };
@@ -1820,6 +2899,12 @@
         pairs.push([letters(idx)+"さん", full]);
       }
     });
+    // 「今回だけ使う」で確定した候補も、この画面を開いている間は戻せる
+    committedTempPeople.forEach(function(t){
+      pairs.push([t.replacement, t.value]);
+      var short=String(t.value).split(/[\s　]+/)[0];
+      HONORIFICS.forEach(function(h){ pairs.push([t.replacement+h, short+h]); });
+    });
     var seen={}, uniq=[];
     pairs.forEach(function(pr){
       if(seen[pr[0]]) return;
@@ -1847,6 +2932,180 @@
     };
   }
 
+  /* ---------- 候補確認パネル ---------- */
+  var textCandidateDecisions={};
+  var currentTextCandidates=[];
+  var fileCandidateDecisions={};
+
+  function renderCandidatePanel(els, candidates, onChange){
+    var visible=candidates||[];
+    if(visible.length===0){
+      els.panel.hidden=true;
+      els._sig="";
+      els.list.innerHTML="";
+      els.summary.innerHTML="";
+      return;
+    }
+    var sig=visible.map(function(c){
+      return c.key+"|"+c.grade+"|"+c.replacement+"|"+c.count+"|"+
+        (c.rosterMatch?"match":"")+"|"+(c.note||"");
+    }).join("\n");
+    var aCount=visible.filter(function(c){ return c.grade==="A" && !c.rosterMatch; }).length;
+    var bCount=visible.filter(function(c){ return c.grade==="B" && !c.rosterMatch; }).length;
+    var checkedCount=visible.filter(function(c){ return c.checked; }).length;
+    els.summary.innerHTML="候補 <b>"+visible.length+"件</b>（自動候補 "+aCount+
+      "件・要確認 "+bCount+"件）。チェック済み "+checkedCount+"件を置き換えます。";
+    els.panel.hidden=false;
+    if(els._sig===sig){
+      // チェック状態だけ同期する（フォーカスを奪わない）
+      Array.prototype.forEach.call(els.list.querySelectorAll("[data-cand-check]"), function(box){
+        var cand=visible.filter(function(c){ return c.key===box.getAttribute("data-cand-check"); })[0];
+        if(cand) box.checked=!!cand.checked;
+      });
+      return;
+    }
+    var active=document.activeElement;
+    var activeKey=active && active.getAttribute ? active.getAttribute("data-cand-focus") : null;
+    els._sig=sig;
+    els.list.innerHTML="";
+    visible.forEach(function(cand){
+      var row=document.createElement("div");
+      row.className="candidate-row"+(cand.grade==="B" && !cand.rosterMatch ? " grade-b" : "");
+      var main=document.createElement("div");
+      main.className="candidate-main";
+      var checkLabel=document.createElement("label");
+      checkLabel.className="check";
+      var box=document.createElement("input");
+      box.type="checkbox";
+      box.checked=!!cand.checked;
+      box.disabled=!!cand.rosterMatch;
+      box.setAttribute("data-cand-check", cand.key);
+      box.setAttribute("data-cand-focus", cand.key+"|check");
+      box.setAttribute("aria-label", cand.label+"「"+cand.value+"」を置き換える");
+      box.addEventListener("change", function(){
+        cand.checked=box.checked;
+        onChange(cand, "check");
+      });
+      checkLabel.appendChild(box);
+      checkLabel.appendChild(document.createTextNode("置き換える"));
+      main.appendChild(checkLabel);
+      var labelBadge=document.createElement("span");
+      labelBadge.className="candidate-label";
+      labelBadge.textContent=cand.label;
+      main.appendChild(labelBadge);
+      var valueSpan=document.createElement("span");
+      valueSpan.className="candidate-value";
+      valueSpan.textContent=cand.value;
+      main.appendChild(valueSpan);
+      var arrow=document.createElement("span");
+      arrow.className="candidate-arrow";
+      arrow.textContent="→";
+      main.appendChild(arrow);
+      var replSpan=document.createElement("span");
+      replSpan.className="candidate-repl";
+      replSpan.textContent=cand.replacement||"";
+      main.appendChild(replSpan);
+      var gradeBadge=document.createElement("span");
+      if(cand.rosterMatch){
+        gradeBadge.className="grade-badge match";
+        gradeBadge.textContent="名簿と一致";
+      }else if(cand.grade==="A"){
+        gradeBadge.className="grade-badge a";
+        gradeBadge.textContent="自動候補";
+      }else{
+        gradeBadge.className="grade-badge b";
+        gradeBadge.textContent="要確認";
+      }
+      main.appendChild(gradeBadge);
+      row.appendChild(main);
+
+      var meta=document.createElement("p");
+      meta.className="candidate-meta";
+      var metaParts=[];
+      if(cand.count>1) metaParts.push(cand.count+"か所で見つかりました");
+      if(cand.note) metaParts.push(cand.note);
+      meta.textContent=metaParts.join("／");
+      if(cand.contexts && cand.contexts.length){
+        if(metaParts.length) meta.appendChild(document.createTextNode("　"));
+        var ctxSpan=document.createElement("span");
+        ctxSpan.className="ctx";
+        ctxSpan.textContent=cand.contexts[0];
+        meta.appendChild(ctxSpan);
+      }
+      if(meta.textContent) row.appendChild(meta);
+
+      if(!cand.rosterMatch){
+        var opts=document.createElement("div");
+        opts.className="candidate-opts";
+        if(cand.partialAvailable && cand.cat==="person" && !cand.prefix){
+          var partialLabel=document.createElement("label");
+          partialLabel.className="check";
+          var partialBox=document.createElement("input");
+          partialBox.type="checkbox";
+          partialBox.checked=!!cand.partial;
+          partialBox.setAttribute("data-cand-focus", cand.key+"|partial");
+          partialBox.addEventListener("change", function(){
+            cand.partial=partialBox.checked;
+            onChange(cand, "partial");
+          });
+          partialLabel.appendChild(partialBox);
+          var fam=cand.value.split(/[\s　]+/)[0];
+          var giv=cand.value.split(/[\s　]+/).slice(1).join("");
+          partialLabel.appendChild(document.createTextNode(
+            "姓・名だけの表記（「"+fam+"」「"+giv+"」）も置き換える"));
+          opts.appendChild(partialLabel);
+        }
+        if(cand.cat!=="class" && cand.cat!=="grade" && cand.cat!=="affil"){
+          var regSelect=document.createElement("select");
+          regSelect.setAttribute("aria-label", cand.value+"の扱い");
+          regSelect.setAttribute("data-cand-focus", cand.key+"|reg");
+          var regOptions=cand.registerable
+            ? [["once","今回だけ使う"],["add","名簿に追加"],["notname","名前ではない（次から出さない）"]]
+            : [["once","今回だけ使う"],["notname","候補に出さない（次から）"]];
+          regOptions.forEach(function(pair){
+            var opt=document.createElement("option");
+            opt.value=pair[0];
+            opt.textContent=pair[1];
+            regSelect.appendChild(opt);
+          });
+          regSelect.value=cand.regChoice||"once";
+          regSelect.addEventListener("change", function(){
+            cand.regChoice=regSelect.value;
+            onChange(cand, "reg");
+          });
+          opts.appendChild(regSelect);
+        }
+        if(opts.childNodes.length) row.appendChild(opts);
+      }
+      els.list.appendChild(row);
+    });
+    if(activeKey){
+      var target=els.list.querySelector('[data-cand-focus="'+activeKey.replace(/"/g,"")+'"]');
+      if(target) target.focus();
+    }
+  }
+
+  function rememberDecision(decisions, cand){
+    decisions[cand.key]={
+      checked:!!cand.checked, partial:!!cand.partial, regChoice:cand.regChoice||"once"
+    };
+  }
+  function handleCandidateAction(decisions, cand, action, rerun){
+    rememberDecision(decisions, cand);
+    if(action==="check" && cand.checked) commitCandidates([cand]);
+    if(action==="reg" && cand.regChoice==="add" && cand.registerable){
+      commitCandidates([cand]);
+      addNameToRoster(cand.value, cand.kind, cand.allocSlot);
+      return; // addNameToRoster の中で再変換される
+    }
+    if(action==="reg" && cand.regChoice==="notname"){
+      notNameSet[cand.label+"|"+nameKeyOf(cand.value)]=true;
+      saveNotName();
+      delete decisions[cand.key];
+    }
+    rerun();
+  }
+
   function convert(){
     var people=parseRoster();
     var style=currentStyle();
@@ -1858,7 +3117,21 @@
           "・保護者"+kindCounts.guardian+"）"
         : "");
 
-    var masker=buildMasker(people, style, false);
+    // ラベル付き項目の候補（名簿がなくても見つける）
+    var collector=makeCollector(people, textCandidateDecisions);
+    if(sourceEl.value) detectTextCandidates(collector, sourceEl.value, "");
+    currentTextCandidates=finalizeCandidates(collector, style);
+    renderCandidatePanel(
+      { panel:$("candidatePanel"), summary:$("candidateSummary"), list:$("candidateList") },
+      currentTextCandidates,
+      function(cand, action){
+        handleCandidateAction(textCandidateDecisions, cand, action, function(){
+          convert();
+          invalidateFileResults();
+        });
+      });
+    var candBuilt=candidateExtras(currentTextCandidates);
+    var masker=buildMasker(people.concat(candBuilt.extraPeople), style, false, candBuilt.extras);
     var ambiguous=masker.ambiguous;
 
     // 名簿側のあいまい警告（文章がなくても知らせる）
@@ -1898,23 +3171,38 @@
 
     resultEl.value=text;
 
+    var uncheckedCandidates=currentTextCandidates.filter(function(c){
+      return !c.checked && !c.rosterMatch;
+    }).length;
     var countEl=$("convertCount");
     if(!sourceEl.value){
       countEl.textContent="まだ変換していません";
-    }else if(people.length===0){
-      countEl.innerHTML="名簿が空のため、名前は隠れていません";
     }else{
-      var msg="名前を <b>"+nameCount+"件</b> 隠しました";
-      if(maskEl.checked) msg+="（電話・メール・郵便番号 "+contactCount+"件）";
+      var msg="<b>"+nameCount+"件</b>置き換えました";
+      if(maskEl.checked && contactCount>0) msg+="（電話・メール・郵便番号 "+contactCount+"件）";
+      msg+="。";
+      if(uncheckedCandidates>0){
+        msg+="要確認が <b>"+uncheckedCandidates+"件</b> あります。";
+      }
+      if(people.length===0 && currentTextCandidates.length===0){
+        msg+="名簿が空で、文言からも候補が見つかりませんでした。";
+      }
+      msg+="コピー前に一度目を通してください。";
       countEl.innerHTML=msg;
     }
 
     // 残った敬称付き表記の警告（ワンタップで名簿に足せる）
+    // C 警告のみ: イニシャル・「2-1 山田」も場所を示すだけ知らせる
     var residual=text ? findResidual(text, masker.ambiguousSet) : [];
+    if(text){
+      findExtraWarnings(text).forEach(function(w){
+        residual.push({ full:w, base:null, kind:"student" });
+      });
+    }
     var resWarn=$("residualWarn");
     if(residual.length>0){
       renderResidualWarn(resWarn, residual,
-        "この表記は隠れていません。生徒・先生・保護者の名前なら、種類を選んでボタンを押すだけで名簿に足せます。");
+        "この表記は隠れていません。生徒・先生・保護者の名前なら、種類を選んでボタンを押すだけで名簿に足せます。イニシャルや「2-1 山田」のような表記は、場所を示すだけの警告です。");
       resWarn.classList.add("show");
     }else{
       resWarn.classList.remove("show");
@@ -1948,7 +3236,7 @@
     people = people || parseRoster();
     var text=reverseSourceEl.value;
     var count=0;
-    if(text && people.length>0){
+    if(text && (people.length>0 || committedTempPeople.length>0)){
       var applied=buildRestorer(people).apply(text);
       text=applied.text;
       count=applied.nameCount;
@@ -1957,7 +3245,7 @@
     var rc=$("reverseCount");
     if(!reverseSourceEl.value){
       rc.textContent="";
-    }else if(people.length===0){
+    }else if(people.length===0 && committedTempPeople.length===0){
       rc.textContent="名簿が空のため、名前は戻りません";
     }else{
       rc.innerHTML="名前を <b>"+count+"件</b> 戻しました";
@@ -2005,6 +3293,7 @@
     lsSet(LS.save, saveEl.checked ? "1" : "0");
     lsSet(LS.style, currentStyle());
     lsSet(LS.contact, maskEl.checked ? "1" : "0");
+    lsSet(LS.affil, currentAffilStyle());
     if(saveEl.checked){
       lsSet(LS.roster, rosterEl.value);
       lsSet(LS.assign, JSON.stringify({
@@ -2041,6 +3330,12 @@
     }
     var contact=lsGet(LS.contact);
     maskEl.checked = contact===null ? true : contact==="1";
+    var affil=lsGet(LS.affil);
+    if(affil){
+      var affilRadio=document.querySelector('input[name="affilStyle"][value="'+affil+'"]');
+      if(affilRadio) affilRadio.checked=true;
+    }
+    if(saveEl.checked) loadNotName();
   }
 
   /* ---------- コピー ---------- */
@@ -2081,10 +3376,15 @@
         source:sourceEl.value,
         reverse:reverseSourceEl.value,
         assignCurrent:assignCurrent,
-        assignOrphans:assignOrphans
+        assignOrphans:assignOrphans,
+        committedAlloc:committedAlloc,
+        committedTempPeople:committedTempPeople
       };
     }
     sampleMode=true;
+    textCandidateDecisions={};
+    committedAlloc={ person:{}, org:{}, school:{}, klass:{} };
+    committedTempPeople=[];
     assignCurrent=[];
     assignOrphans=[];
     pendingAssign=null;
@@ -2097,7 +3397,9 @@
       "担任の高橋先生は、やまだたろうの連絡帳を明日返します。\n"+
       "保護者の鈴木さんから連絡があり、鈴木様にも同じ内容を伝えました。"+
       "連絡先は 090-1234-5678、メールは example@example.com、住所は〒123-4567です。\n"+
-      "田中さんと中村先生にも同じ内容を伝えました。";
+      "田中さんと中村先生にも同じ内容を伝えました。\n"+
+      "氏名：中村 健　学年：2年　クラス：1組　担任名：小林 葵\n"+
+      "保護者名：中村 誠　作品名：ひまわりの絵　保護者：面談を希望";
     reverseSourceEl.value="生徒Aは給食の場面で意欲が高まっています。先生Aの声かけで、生徒Bさんも見通しを持てそうです。保護者Aさんにも共有してください。";
     $("sampleBanner").classList.add("show");
     clearBackupState();
@@ -2113,9 +3415,13 @@
       reverseSourceEl.value=sampleStash.reverse;
       assignCurrent=sampleStash.assignCurrent||[];
       assignOrphans=sampleStash.assignOrphans||[];
+      committedAlloc=sampleStash.committedAlloc||
+        { person:{}, org:{}, school:{}, klass:{} };
+      committedTempPeople=sampleStash.committedTempPeople||[];
     }
     pendingAssign=null;
     assignMsg("");
+    textCandidateDecisions={};
     sampleMode=false;
     sampleStash=null;
     $("sampleBanner").classList.remove("show");
@@ -2150,6 +3456,9 @@
       if(opts.residual!==false){
         findResidual(r.text, transformer.ambiguousSet).forEach(function(item){
           stats.residual[item.full]=item;
+        });
+        findExtraWarnings(r.text).forEach(function(w){
+          stats.residual[w]={ full:w, base:null, kind:"student" };
         });
       }
     }
@@ -2440,6 +3749,75 @@
       });
     }
 
+    // 数値セルに入った候補値（クラス「1」・出席番号など）は文字列セルに変えて置き換える。
+    // 文字列セルは通常の置き換え（exactForms・ラベル場所）で処理される。
+    var cellMap=ctx.cellReplacements ? ctx.cellReplacements[partName] : null;
+    if(cellMap && ctx.ext==="xlsx" && /^xl\/worksheets\/[^\/]+\.xml$/.test(partName)){
+      elementsByLocal(doc,"c").forEach(function(cell){
+        var coord=cell.getAttribute("r")||"";
+        if(!(coord in cellMap)) return;
+        var t=cell.getAttribute("t");
+        if(t==="s" || t==="inlineStr" || t==="str") return;
+        var replacement=cellMap[coord];
+        Array.prototype.slice.call(cell.childNodes).forEach(function(child){
+          if(child.nodeType===1 && ["v","f","is"].indexOf(localNameOf(child))!==-1){
+            cell.removeChild(child);
+          }
+        });
+        cell.setAttribute("t","inlineStr");
+        var prefix=(cell.tagName||"").indexOf(":")!==-1
+          ? cell.tagName.split(":")[0]+":" : "";
+        var isEl=doc.createElementNS(cell.namespaceURI, prefix+"is");
+        var tEl=doc.createElementNS(cell.namespaceURI, prefix+"t");
+        tEl.textContent=replacement;
+        isEl.appendChild(tEl);
+        cell.appendChild(isEl);
+        if(replacement) ctx.stats.nameCount++;
+      });
+    }
+    if(cellMap && ctx.ext==="ods" && partName==="content.xml"){
+      elementsByLocal(doc,"table").forEach(function(table, tableIndex){
+        var rowEls=Array.prototype.slice.call(table.childNodes)
+          .filter(function(n){ return n.nodeType===1 && localNameOf(n)==="table-row"; });
+        if(rowEls.length===0) rowEls=elementsByLocal(table,"table-row");
+        rowEls.forEach(function(rowEl, rowElIdx){
+          var cellEls=Array.prototype.slice.call(rowEl.childNodes)
+            .filter(function(n){
+              return n.nodeType===1 &&
+                (localNameOf(n)==="table-cell" || localNameOf(n)==="covered-table-cell");
+            });
+          cellEls.forEach(function(cellEl, cellElIdx){
+            var key=tableIndex+":"+rowElIdx+":"+cellElIdx;
+            if(!(key in cellMap)) return;
+            var vt=cellEl.getAttribute("office:value-type");
+            if(!vt || vt==="string") return;
+            var replacement=cellMap[key];
+            cellEl.setAttribute("office:value-type","string");
+            ["office:value","office:date-value","office:time-value",
+             "office:boolean-value","office:currency"].forEach(function(attr){
+              cellEl.removeAttribute(attr);
+            });
+            Array.prototype.slice.call(cellEl.attributes||[]).forEach(function(attr){
+              if((attr.localName||attr.name.split(":").pop())==="value-type" &&
+                 attr.name!=="office:value-type"){
+                cellEl.removeAttribute(attr.name);
+              }
+            });
+            var pEls=elementsByLocal(cellEl,"p");
+            if(pEls.length>0){
+              pEls[0].textContent=replacement;
+              for(var i=1;i<pEls.length;i++) pEls[i].textContent="";
+            }else{
+              var pEl=doc.createElementNS(cellEl.namespaceURI,"text:p");
+              pEl.textContent=replacement;
+              cellEl.appendChild(pEl);
+            }
+            if(replacement) ctx.stats.nameCount++;
+          });
+        });
+      });
+    }
+
     var processed=processGroups(doc, ctx, partName);
 
     // 段落以外の文字列（数式・グラフの値・ヘッダー/フッター・文書プロパティなど）
@@ -2545,7 +3923,7 @@
     return ["content.xml","styles.xml","meta.xml","settings.xml"].indexOf(name)!==-1;
   }
 
-  function processOfficeFile(buffer, ext, transformers, stats){
+  function processOfficeFile(buffer, ext, transformers, stats, officeCells){
     return readZip(buffer).then(function(entries){
       var names=entries.map(function(e){ return e.name; });
       if(names.indexOf(OFFICE_REQUIRED[ext])===-1){
@@ -2554,7 +3932,8 @@
       var ctx={
         ext:ext, stats:stats,
         normal:transformers.normal, sheetSafe:transformers.sheetSafe,
-        isOdf:(ext==="odt"||ext==="ods"), sharedUsage:null
+        isOdf:(ext==="odt"||ext==="ods"), sharedUsage:null,
+        cellReplacements:officeCells||{}
       };
       // 共有文字列が何セルで使われているか数える（件数をセル数に合わせる）
       if(ext==="xlsx" && names.indexOf("xl/sharedStrings.xml")!==-1){
@@ -2663,7 +4042,7 @@
     }).join("\r\n")+"\r\n";
   }
 
-  function processTextFile(buffer, ext, transformers, stats){
+  function processTextFile(buffer, ext, transformers, stats, csvCells){
     var decoded=decodeTextFile(buffer);
     var text=decoded.text;
     if(!text.trim()) throw new Error("ファイルの中身が空です。");
@@ -2671,8 +4050,13 @@
     if(ext==="csv"||ext==="tsv"){
       var delimiter=ext==="csv"?",":"\t";
       var rows=parseDelimited(text, delimiter);
-      rows=rows.map(function(row){
-        return row.map(function(cell){
+      rows=rows.map(function(row, r){
+        return row.map(function(cell, c){
+          var key=r+","+c;
+          if(csvCells && key in csvCells){
+            if(csvCells[key]) stats.nameCount++;
+            return csvCells[key];
+          }
           return trackApply(stats, transformers.normal, cell, {});
         });
       });
@@ -3321,23 +4705,12 @@
     });
   }
 
-  function processPdfFile(buffer, transformers, stats){
-    return extractPdfPages(buffer).then(function(pages){
-      var joined=pages.map(function(pageText,i){
-        return "--- "+(i+1)+"ページ目 ---\n"+pageText;
-      }).join("\n\n")+"\n";
-      // 行の折り返しで名前が分かれている場合に備え、長い日本語の行は次の行とつなげる
-      joined=joined.split("\n").reduce(function(acc,line){
-        if(acc.length===0) return [line];
-        var prev=acc[acc.length-1];
-        if(prev.length>=20 && /[ぁ-んァ-ヶ一-龯々ー、]$/.test(prev) &&
-           /^[ぁ-んァ-ヶ一-龯々ー]/.test(line)){
-          acc[acc.length-1]=prev+line;
-        }else{
-          acc.push(line);
-        }
-        return acc;
-      },[]).join("\n");
+  function processPdfFile(buffer, transformers, stats, prejoined){
+    var pagesPromise=prejoined!==undefined && prejoined!==null
+      ? Promise.resolve(null) : extractPdfPages(buffer);
+    return pagesPromise.then(function(pages){
+      var joined=prejoined!==undefined && prejoined!==null
+        ? prejoined : pdfJoinedText(pages);
       var converted=trackApply(stats, transformers.normal, joined, {});
       return {
         blob:new Blob([converted], { type:"text/plain;charset=utf-8" }),
@@ -3353,6 +4726,7 @@
       drop:$("maskDrop"), input:$("maskFile"), status:$("maskFileStatus"),
       warn:$("maskFileWarn"), download:$("maskDownload"),
       pdfArea:$("maskPdfArea"), pdfText:$("maskPdfText"), pdfCopy:$("maskPdfCopy"),
+      candidateArea:$("maskCandidateArea"),
       result:null
     },
     restore:{
@@ -3366,6 +4740,7 @@
   function clearFilePanel(panel, message){
     var had=!!panel.result;
     panel.result=null;
+    if(panel.candidateArea) panel.candidateArea.hidden=true;
     panel.download.classList.remove("show");
     panel.download.textContent="";
     panel.warn.classList.remove("show");
@@ -3378,6 +4753,10 @@
     return had;
   }
   function invalidateFileResults(){
+    if(pendingFile){
+      pendingFile=null;
+      clearFilePanel(filePanels.mask,"名簿や設定が変わったので、もう一度ファイルを選んでください。");
+    }
     ["mask","restore"].forEach(function(key){
       var panel=filePanels[key];
       if(panel.result){
@@ -3389,41 +4768,312 @@
     ["mask","restore"].forEach(function(key){ clearFilePanel(filePanels[key],""); });
   }
 
-  function processFile(key, file){
+  /* --- ファイルからラベル候補を集める（変換前の確認用） --- */
+  var pendingFile=null;
+
+  function xmlDocOf(entry){
+    var doc=new DOMParser().parseFromString(
+      new TextDecoder("utf-8").decode(entry.data),"text/xml");
+    if(doc.getElementsByTagName("parsererror").length>0){
+      throw new Error("ファイルの中身が壊れているため開けませんでした。");
+    }
+    return doc;
+  }
+  function groupTextOf(group, isOdf){
+    var parts=[];
+    (function walk(node){
+      Array.prototype.forEach.call(node.childNodes, function(child){
+        if(child.nodeType===3){
+          if(isOdf || (child.parentNode && localNameOf(child.parentNode)==="t")){
+            parts.push(child.nodeValue);
+          }
+          return;
+        }
+        if(child.nodeType!==1) return;
+        var ln=localNameOf(child);
+        if(isGroupElement(child) || GROUP_SKIP[ln]) return;
+        if(ln==="br"||ln==="cr"||ln==="line-break"){ parts.push("\n"); return; }
+        if(ln==="tab"){ parts.push("\t"); return; }
+        if(ln==="s" && isOdf){
+          var cnt=parseInt(child.getAttribute("text:c")||"1",10);
+          parts.push(new Array((isNaN(cnt)?1:cnt)+1).join(" "));
+          return;
+        }
+        walk(child);
+      });
+    })(group);
+    return parts.join("");
+  }
+  function elementsByLocal(doc, name){
+    return Array.prototype.slice.call(doc.getElementsByTagName("*"))
+      .filter(function(el){ return localNameOf(el)===name; });
+  }
+  function hasAncestorLocal(el, names){
+    return ancestorsOf(el).some(function(a){
+      return names.indexOf(localNameOf(a))!==-1;
+    });
+  }
+  function rowsToGrid(rows, extra){
+    var grid={ cells:{}, maxR:-1, maxC:-1, merges:[] };
+    rows.forEach(function(row, r){
+      row.forEach(function(cell, c){
+        if(cell!==undefined && cell!==null && String(cell)!==""){
+          grid.cells[r+","+c]=String(cell);
+        }
+        if(c>grid.maxC) grid.maxC=c;
+      });
+      if(r>grid.maxR) grid.maxR=r;
+    });
+    if(extra) Object.keys(extra).forEach(function(k){ grid[k]=extra[k]; });
+    return grid;
+  }
+  function columnLetters(c){ return letters(c); }
+  function coordToRC(coord){
+    var m=String(coord).match(/^([A-Z]+)(\d+)$/);
+    if(!m) return null;
+    var col=0;
+    for(var i=0;i<m[1].length;i++) col=col*26+(m[1].charCodeAt(i)-64);
+    return { r:parseInt(m[2],10)-1, c:col-1 };
+  }
+
+  function collectOfficeCandidates(buffer, ext, collector){
+    return readZip(buffer).then(function(entries){
+      var names=entries.map(function(e){ return e.name; });
+      if(names.indexOf(OFFICE_REQUIRED[ext])===-1){
+        throw new Error("."+ext+" ファイルとして開けませんでした。拡張子と中身が合っているか確かめてください。");
+      }
+      var isOdf=(ext==="odt"||ext==="ods");
+      if(ext==="xlsx"){
+        var shared=[];
+        entries.forEach(function(entry){
+          if(entry.name!=="xl/sharedStrings.xml") return;
+          var doc=xmlDocOf(entry);
+          shared=elementsByLocal(doc,"si").map(function(si){
+            return groupTextOf(si,false);
+          });
+        });
+        entries.forEach(function(entry){
+          if(!officePartSelected(ext, entry.name) || !/\.xml$/.test(entry.name)) return;
+          if(entry.name==="xl/sharedStrings.xml" || entry.name==="xl/workbook.xml") return;
+          var doc=xmlDocOf(entry);
+          if(/^xl\/worksheets\/[^\/]+\.xml$/.test(entry.name)){
+            var grid={ cells:{}, maxR:-1, maxC:-1, merges:[], part:entry.name,
+              coordOf:function(r,c){ return columnLetters(c)+(r+1); } };
+            elementsByLocal(doc,"mergeCell").forEach(function(mc){
+              var ref=mc.getAttribute("ref")||"";
+              var parts=ref.split(":");
+              if(parts.length===2){
+                var a=coordToRC(parts[0]), b=coordToRC(parts[1]);
+                if(a && b) grid.merges.push({ r1:a.r, c1:a.c, r2:b.r, c2:b.c });
+              }
+            });
+            elementsByLocal(doc,"c").forEach(function(cell){
+              var rc=coordToRC(cell.getAttribute("r")||"");
+              if(!rc) return;
+              var t=cell.getAttribute("t");
+              var value="";
+              if(t==="s"){
+                var vEl=Array.prototype.slice.call(cell.childNodes)
+                  .filter(function(n){ return n.nodeType===1 && localNameOf(n)==="v"; })[0];
+                var idx=vEl ? parseInt(vEl.textContent,10) : NaN;
+                value=isNaN(idx) ? "" : (shared[idx]||"");
+              }else if(t==="inlineStr"){
+                var isEl=Array.prototype.slice.call(cell.childNodes)
+                  .filter(function(n){ return n.nodeType===1 && localNameOf(n)==="is"; })[0];
+                value=isEl ? groupTextOf(isEl,false) : "";
+              }else{
+                var vEl2=Array.prototype.slice.call(cell.childNodes)
+                  .filter(function(n){ return n.nodeType===1 && localNameOf(n)==="v"; })[0];
+                value=vEl2 ? vEl2.textContent : "";
+              }
+              if(value!=="") grid.cells[rc.r+","+rc.c]=value;
+              if(rc.r>grid.maxR) grid.maxR=rc.r;
+              if(rc.c>grid.maxC) grid.maxC=rc.c;
+            });
+            detectGridCandidates(collector, grid, "表");
+          }else{
+            // コメント・図形・グラフなどの文字列
+            elementsByLocal(doc,"p").concat(elementsByLocal(doc,"si"))
+              .forEach(function(g){
+                var text=groupTextOf(g,false);
+                if(text.trim()) detectTextCandidates(collector, text, "");
+              });
+          }
+        });
+        return;
+      }
+      if(ext==="ods"){
+        entries.forEach(function(entry){
+          if(entry.name!=="content.xml") return;
+          var doc=xmlDocOf(entry);
+          elementsByLocal(doc,"table").forEach(function(table, tableIndex){
+            var grid={ cells:{}, maxR:-1, maxC:-1, merges:[],
+              part:entry.name, tableIndex:tableIndex };
+            var rowEls=Array.prototype.slice.call(table.childNodes)
+              .filter(function(n){ return n.nodeType===1 && localNameOf(n)==="table-row"; });
+            // 行グループの中の行も拾う
+            if(rowEls.length===0){
+              rowEls=elementsByLocal(table,"table-row");
+            }
+            var rowElIndex={}, cellElIndex={};
+            var r=0;
+            rowEls.forEach(function(rowEl, rowElIdx){
+              var rowRepeat=Math.min(parseInt(
+                rowEl.getAttribute("table:number-rows-repeated")||"1",10)||1, 200);
+              var cellEls=Array.prototype.slice.call(rowEl.childNodes)
+                .filter(function(n){
+                  return n.nodeType===1 &&
+                    (localNameOf(n)==="table-cell" || localNameOf(n)==="covered-table-cell");
+                });
+              for(var rep=0;rep<rowRepeat;rep++){
+                var c=0;
+                cellEls.forEach(function(cellEl, cellElIdx){
+                  var colRepeat=Math.min(parseInt(
+                    cellEl.getAttribute("table:number-columns-repeated")||"1",10)||1, 100);
+                  var text=elementsByLocal(cellEl,"p").map(function(pEl){
+                    return groupTextOf(pEl,true);
+                  }).join("\n");
+                  if(!text.trim()){
+                    var val=cellEl.getAttribute("office:value");
+                    if(val) text=val;
+                  }
+                  for(var crep=0;crep<colRepeat;crep++){
+                    if(text!=="") grid.cells[r+","+c]=text;
+                    rowElIndex[r]=rowElIdx;
+                    cellElIndex[r+","+c]=cellElIdx;
+                    if(c>grid.maxC) grid.maxC=c;
+                    c++;
+                    if(c>200) break;
+                  }
+                });
+                if(r>grid.maxR) grid.maxR=r;
+                r++;
+                if(r>2000) break;
+              }
+            });
+            grid.rowElOf=function(rr){ return rowElIndex[rr]; };
+            grid.cellElOf=function(rr,cc){ return cellElIndex[rr+","+cc]; };
+            detectGridCandidates(collector, grid, "表");
+          });
+        });
+        return;
+      }
+      // docx / pptx / odt: 表はグリッド、表の外の段落は文章として読む
+      entries.forEach(function(entry){
+        if(!officePartSelected(ext, entry.name) || !/\.xml$/.test(entry.name)) return;
+        if(entry.name==="styles.xml" || entry.name==="settings.xml" || entry.name==="meta.xml") return;
+        var doc=xmlDocOf(entry);
+        var tableName=isOdf ? "table" : "tbl";
+        var rowName=isOdf ? "table-row" : "tr";
+        var cellName=isOdf ? "table-cell" : "tc";
+        elementsByLocal(doc, tableName).forEach(function(table){
+          var rows=elementsByLocal(table, rowName).map(function(tr){
+            return Array.prototype.slice.call(tr.childNodes)
+              .filter(function(n){ return n.nodeType===1 && localNameOf(n)===cellName; })
+              .map(function(tc){
+                return elementsByLocal(tc,"p").map(function(pEl){
+                  return groupTextOf(pEl,isOdf);
+                }).join("\n");
+              });
+          });
+          detectGridCandidates(collector, rowsToGrid(rows), "表");
+        });
+        elementsByLocal(doc,"p").concat(elementsByLocal(doc,"h")).forEach(function(pEl){
+          if(hasAncestorLocal(pEl,[cellName,"table-cell","tc"])) return;
+          var text=groupTextOf(pEl,isOdf);
+          if(text.trim()) detectTextCandidates(collector, text, "");
+        });
+      });
+    });
+  }
+
+  function pdfJoinedText(pages){
+    var joined=pages.map(function(pageText,i){
+      return "--- "+(i+1)+"ページ目 ---\n"+pageText;
+    }).join("\n\n")+"\n";
+    return joined.split("\n").reduce(function(acc,line){
+      if(acc.length===0) return [line];
+      var prev=acc[acc.length-1];
+      if(prev.length>=20 && /[ぁ-んァ-ヶ一-龯々ー、]$/.test(prev) &&
+         /^[ぁ-んァ-ヶ一-龯々ー]/.test(line)){
+        acc[acc.length-1]=prev+line;
+      }else{
+        acc.push(line);
+      }
+      return acc;
+    },[]).join("\n");
+  }
+
+  function collectFileCandidates(buffer, ext, people, style){
+    var collector=makeCollector(people, fileCandidateDecisions);
+    var done=function(extra){
+      var result={ candidates:finalizeCandidates(collector, style) };
+      if(extra) Object.keys(extra).forEach(function(k){ result[k]=extra[k]; });
+      return result;
+    };
+    if(ext==="pdf"){
+      return extractPdfPages(buffer).then(function(pages){
+        var joined=pdfJoinedText(pages);
+        detectTextCandidates(collector, joined, "");
+        return done({ pdfJoined:joined });
+      });
+    }
+    if(ext==="csv" || ext==="tsv"){
+      var decoded=decodeTextFile(buffer);
+      if(!decoded.text.trim()) throw new Error("ファイルの中身が空です。");
+      var rows=parseDelimited(decoded.text, ext==="csv" ? "," : "\t");
+      detectGridCandidates(collector, rowsToGrid(rows,{ csv:true }), "表");
+      return Promise.resolve(done());
+    }
+    if(ext==="txt" || ext==="md"){
+      var decoded2=decodeTextFile(buffer);
+      if(!decoded2.text.trim()) throw new Error("ファイルの中身が空です。");
+      detectTextCandidates(collector, decoded2.text, "");
+      return Promise.resolve(done());
+    }
+    return collectOfficeCandidates(buffer, ext, collector).then(function(){
+      return done();
+    });
+  }
+
+  function cellReplacementsFrom(candidates){
+    var csvCells={}, officeCells={};
+    (candidates||[]).forEach(function(cand){
+      if(!cand.checked || cand.rosterMatch) return;
+      (cand.cellRefs||[]).forEach(function(ref){
+        if(ref.csv){
+          csvCells[ref.r+","+ref.c]=ref.replacement;
+        }else if(ref.part){
+          officeCells[ref.part]=officeCells[ref.part]||{};
+          var key=ref.coord!==undefined ? ref.coord
+            : ref.tableIndex+":"+ref.rowEl+":"+ref.cellEl;
+          officeCells[ref.part][key]=ref.replacement;
+        }
+      });
+    });
+    return { csvCells:csvCells, officeCells:officeCells };
+  }
+
+
+  function runFileConversion(key, file, buffer, ext, base, candidates, pdfJoined){
     var panel=filePanels[key];
     var isMask=key==="mask";
-    clearFilePanel(panel,"");
-    if(!file) return;
     var people=parseRoster();
-    function fail(message){
-      panel.status.textContent=message;
-      panel.status.classList.add("err");
-    }
-    if(people.length===0){
-      fail("先に①の名簿を入れてください。名簿がないと名前を置き換えられません。");
-      return;
-    }
-    var dot=file.name.lastIndexOf(".");
-    var ext=dot===-1?"":file.name.slice(dot+1).toLowerCase();
-    var base=dot===-1?file.name:file.name.slice(0,dot);
-    if(SUPPORTED_EXTS.indexOf(ext)===-1){
-      fail("この形式には対応していません。対応形式は "+SUPPORTED_LABEL+" です。");
-      return;
-    }
-    if(file.size===0){
-      fail("ファイルの中身が空です。");
-      return;
-    }
-    if(file.size>MAX_FILE_BYTES){
-      fail("ファイルが大きすぎます（30MBまで）。分けて入れてください。");
-      return;
-    }
-
     var style=currentStyle();
-    var transformers=isMask
-      ? { normal:buildMasker(people,style,false), sheetSafe:buildMasker(people,style,true) }
-      : (function(){ var r=buildRestorer(people); return { normal:r, sheetSafe:r }; })();
+    var transformers;
+    if(isMask){
+      var candBuilt=candidateExtras(candidates||[]);
+      var allPeople=people.concat(candBuilt.extraPeople);
+      transformers={
+        normal:buildMasker(allPeople,style,false,candBuilt.extras),
+        sheetSafe:buildMasker(allPeople,style,true,candBuilt.extras)
+      };
+    }else{
+      var restorer=buildRestorer(people);
+      transformers={ normal:restorer, sheetSafe:restorer };
+    }
     var stats=newStats();
+    var cellMaps=cellReplacementsFrom(candidates||[]);
 
     // ファイル名自体に入った名前も置き換える
     var newBase=trackApply(stats, transformers.normal, base, {})
@@ -3433,27 +5083,41 @@
     var outName=newBase+(isMask?"_名前かくし済み":"_名前戻し済み")+"."+outExt;
 
     panel.drop.disabled=true;
+    panel.status.classList.remove("err");
     panel.status.textContent="「"+file.name+"」を処理しています…";
 
-    file.arrayBuffer().then(function(buffer){
-      if(ext==="pdf") return processPdfFile(buffer, transformers, stats);
-      if(["txt","md","csv","tsv"].indexOf(ext)!==-1){
-        return { blob:processTextFile(buffer, ext, transformers, stats) };
-      }
-      return processOfficeFile(buffer, ext, transformers, stats)
+    var work;
+    if(ext==="pdf"){
+      work=processPdfFile(buffer, transformers, stats, pdfJoined);
+    }else if(["txt","md","csv","tsv"].indexOf(ext)!==-1){
+      work=Promise.resolve({
+        blob:processTextFile(buffer, ext, transformers, stats, cellMaps.csvCells)
+      });
+    }else{
+      work=processOfficeFile(buffer, ext, transformers, stats, cellMaps.officeCells)
         .then(function(blob){ return { blob:blob }; });
-    }).then(function(result){
+    }
+    return work.then(function(result){
       panel.result={ blob:result.blob, filename:outName };
       var totalNames=stats.nameCount+stats.sheetNameCount;
       var msg;
       if(isMask){
-        msg="名前を <b>"+totalNames+"件</b> 隠しました";
+        msg="<b>"+totalNames+"件</b>置き換えました";
         var details=[];
         if(stats.sheetNameCount>0) details.push("シート名 "+stats.sheetNameCount+"件");
-        if(maskEl.checked) details.push("電話・メール・郵便番号 "+stats.contactCount+"件");
+        if(maskEl.checked && stats.contactCount>0){
+          details.push("電話・メール・郵便番号 "+stats.contactCount+"件");
+        }
         if(details.length) msg+="（"+details.join("、")+"）";
         msg+="。";
-        if(totalNames===0) msg+="名前が見つかりませんでした。名簿とファイルの中身が合っているか確かめてください。";
+        var unchecked=(candidates||[]).filter(function(c){
+          return !c.checked && !c.rosterMatch;
+        }).length;
+        if(unchecked>0) msg+="要確認が <b>"+unchecked+"件</b> あります。";
+        if(totalNames===0){
+          msg+="置き換える名前が見つかりませんでした。名簿や候補と、ファイルの中身が合っているか確かめてください。";
+        }
+        msg+="ダウンロードしたファイルを一度開いて目を通してからAIへ渡してください。";
       }else{
         msg="名前を <b>"+totalNames+"件</b> 戻しました。";
         if(totalNames===0) msg+="戻す名前が見つかりませんでした。割り当てが変換したときと同じか確かめてください。";
@@ -3470,7 +5134,7 @@
         if(residual.length>0){
           var resBox=document.createElement("div");
           renderResidualWarn(resBox, residual,
-            "この表記は隠れていません。生徒・先生・保護者の名前なら、種類を選んでボタンを押して名簿に足してから、もう一度ファイルを選んでください。");
+            "この表記は隠れていません。生徒・先生・保護者の名前なら、種類を選んでボタンを押して名簿に足してから、もう一度ファイルを選んでください。イニシャルや「2-1 山田」のような表記は、場所を示すだけの警告です。");
           panel.warn.appendChild(resBox);
         }
         if(ambiguous.length>0){
@@ -3495,12 +5159,119 @@
       panel.download.textContent="ダウンロード："+outName;
       panel.download.classList.add("show");
     }).catch(function(err){
-      fail(err && err.message ? err.message : "ファイルを処理できませんでした。");
+      panel.status.textContent=err && err.message ? err.message : "ファイルを処理できませんでした。";
+      panel.status.classList.add("err");
     }).then(function(){
       panel.drop.disabled=false;
       panel.input.value="";
     });
   }
+
+  function showFileCandidates(){
+    if(!pendingFile) return;
+    var panel=filePanels.mask;
+    panel.candidateArea.hidden=false;
+    renderCandidatePanel(
+      { panel:$("maskCandidatePanel"), summary:$("maskCandidateSummary"),
+        list:$("maskCandidateList") },
+      pendingFile.candidates,
+      function(cand, action){
+        if(action==="reg" && cand.regChoice==="add" && cand.registerable){
+          var pf=pendingFile;
+          commitCandidates([cand]);
+          rememberDecision(fileCandidateDecisions, cand);
+          addNameToRoster(cand.value, cand.kind, cand.allocSlot);
+          // 名簿が変わったので候補を読み直す（今の名前は名簿と一致になる）
+          pendingFile=pf;
+          collectFileCandidates(pf.buffer, pf.ext, parseRoster(), currentStyle())
+            .then(function(collected){
+              if(pendingFile!==pf) return;
+              pf.candidates=collected.candidates;
+              pf.pdfJoined=collected.pdfJoined;
+              $("maskCandidatePanel")._sig="";
+              showFileCandidates();
+            });
+          return;
+        }
+        handleCandidateAction(fileCandidateDecisions, cand, action, function(){
+          if(pendingFile) showFileCandidates();
+        });
+      });
+  }
+
+  function processFile(key, file){
+    var panel=filePanels[key];
+    var isMask=key==="mask";
+    if(isMask) pendingFile=null;
+    clearFilePanel(panel,"");
+    if(!file) return;
+    var people=parseRoster();
+    function fail(message){
+      panel.status.textContent=message;
+      panel.status.classList.add("err");
+    }
+    if(!isMask && people.length===0 && committedTempPeople.length===0){
+      fail("先に①の名簿を入れてください。名簿がないと名前を戻せません。");
+      return;
+    }
+    var dot=file.name.lastIndexOf(".");
+    var ext=dot===-1?"":file.name.slice(dot+1).toLowerCase();
+    var base=dot===-1?file.name:file.name.slice(0,dot);
+    if(SUPPORTED_EXTS.indexOf(ext)===-1){
+      fail("この形式には対応していません。対応形式は "+SUPPORTED_LABEL+" です。");
+      return;
+    }
+    if(file.size===0){
+      fail("ファイルの中身が空です。");
+      return;
+    }
+    if(file.size>MAX_FILE_BYTES){
+      fail("ファイルが大きすぎます（30MBまで）。分けて入れてください。");
+      return;
+    }
+
+    panel.drop.disabled=true;
+    panel.status.textContent="「"+file.name+"」を読み取っています…";
+    file.arrayBuffer().then(function(buffer){
+      if(!isMask){
+        return runFileConversion(key, file, buffer, ext, base, [], null);
+      }
+      // 変換の前に、ラベル付き項目の候補を確認してもらう
+      return collectFileCandidates(buffer, ext, people, currentStyle())
+        .then(function(collected){
+          panel.drop.disabled=false;
+          panel.input.value="";
+          if(collected.candidates.length===0){
+            return runFileConversion(key, file, buffer, ext, base, [], collected.pdfJoined);
+          }
+          pendingFile={ file:file, buffer:buffer, ext:ext, base:base,
+            candidates:collected.candidates, pdfJoined:collected.pdfJoined };
+          panel.status.textContent="「"+file.name+
+            "」から候補を見つけました。確認してから変換してください。";
+          $("maskCandidatePanel")._sig="";
+          showFileCandidates();
+          panel.candidateArea.scrollIntoView({ block:"nearest" });
+        });
+    }).catch(function(err){
+      panel.drop.disabled=false;
+      panel.input.value="";
+      fail(err && err.message ? err.message : "ファイルを処理できませんでした。");
+    });
+  }
+
+  $("maskCandidateGo").addEventListener("click", function(){
+    if(!pendingFile) return;
+    var pf=pendingFile;
+    pendingFile=null;
+    filePanels.mask.candidateArea.hidden=true;
+    commitCandidates(pf.candidates);
+    runFileConversion("mask", pf.file, pf.buffer, pf.ext, pf.base,
+      pf.candidates, pf.pdfJoined);
+  });
+  $("maskCandidateCancel").addEventListener("click", function(){
+    pendingFile=null;
+    clearFilePanel(filePanels.mask,"変換をやめました。もう一度ファイルを選べます。");
+  });
 
   ["mask","restore"].forEach(function(key){
     var panel=filePanels[key];
@@ -3542,7 +5313,7 @@
 
   /* ---------- 名簿のバックアップ ---------- */
 
-  var APP_VERSION="v1.5.0";
+  var APP_VERSION="v1.6.0";
   var STYLE_LABELS={ student:"生徒A・先生A・保護者A",
                      san:"Aさん・先生Aさん・保護者Aさん",
                      bracket:"[生徒1]・[先生1]・[保護者1]" };
@@ -4883,9 +6654,18 @@
     assignOrphans=[];
     pendingAssign=null;
     assignMsg("");
-    lsDel(LS.roster); lsDel(LS.assign); lsDel(LS.pin);
+    lsDel(LS.roster); lsDel(LS.assign); lsDel(LS.pin); lsDel(LS.notName);
+    committedAlloc={ person:{}, org:{}, school:{}, klass:{} };
+    committedTempPeople=[];
+    notNameSet={};
+    textCandidateDecisions={};
+    fileCandidateDecisions={};
+    currentTextCandidates=[];
+    pendingFile=null;
     saveEl.checked=true;
     maskEl.checked=true;
+    var defAffil=document.querySelector('input[name="affilStyle"][value="standard"]');
+    if(defAffil) defAffil.checked=true;
     var def=document.querySelector('input[name="style"][value="student"]');
     if(def) def.checked=true;
     $("lockOverlay").classList.remove("show");
@@ -4899,7 +6679,7 @@
   $("eraseBtn").addEventListener("click", function(){
     showModal(
       "すべて消去しますか？",
-      "名簿・割り当て・文章・保存した名簿・暗証番号をすべて消します。この操作は戻せません。",
+      "名簿・割り当て・文章・保存した名簿・暗証番号・候補の記憶をすべて消します。この操作は戻せません。",
       "消去する",
       eraseAll
     );
@@ -4919,12 +6699,19 @@
   rosterEl.addEventListener("input", function(){ convert(); invalidateFileResults(); });
   sourceEl.addEventListener("input", convert);
   reverseSourceEl.addEventListener("input", function(){ convertReverse(); });
-  saveEl.addEventListener("change", persist);
+  saveEl.addEventListener("change", function(){
+    if(saveEl.checked) saveNotName();
+    persist();
+  });
+  document.querySelectorAll('input[name="affilStyle"]').forEach(function(r){
+    r.addEventListener("change", function(){ convert(); invalidateFileResults(); });
+  });
   maskEl.addEventListener("change", function(){ convert(); invalidateFileResults(); });
   document.querySelectorAll('input[name="style"]').forEach(function(r){
     r.addEventListener("change", function(){ convert(); invalidateFileResults(); });
   });
   $("copyBtn").addEventListener("click", function(){
+    commitCandidates(currentTextCandidates);
     copyFrom(resultEl, this, "名前を隠した文章をコピー");
   });
   $("reverseCopyBtn").addEventListener("click", function(){
