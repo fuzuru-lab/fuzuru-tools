@@ -1,0 +1,4567 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" id="colorSchemeMeta" content="dark" />
+<script>
+  // 保存済みの画面の色を、描画前に反映する（ちらつき防止）
+  (function(){
+    try{
+      var t=localStorage.getItem("namekakushi.theme.v1");
+      if(t==="light"||t==="honwaka"||t==="dark"){
+        document.documentElement.setAttribute("data-theme",t);
+        document.getElementById("colorSchemeMeta").setAttribute("content", t==="dark" ? "dark" : "light");
+      }
+    }catch(e){}
+  })();
+</script>
+<link rel="icon" href="data:," />
+<title>なまえかくれんぼ</title>
+<style>
+  :root{
+    --bg:#1A1A1A;
+    --surface:#222222;
+    --surface2:#282828;
+    --input:#1c1c1c;
+    --line:#3d3d3d;
+    --line-soft:#313131;
+    --text:#f2f2f2;
+    --muted:#b5b5b5;
+    --faint:#939393;
+    --mint:#a8d8c8;
+    --sky:#a8c8e8;
+    --peach:#eec9a8;
+    --lav:#c9bde8;
+    --rose:#e8b4b8;
+    --butter:#e8ddab;
+    --warn-bg:#33291d;
+    --warn-line:#8a6d3b;
+    --warn-text:#f0d9a8;
+    --danger:#e8a0a0;
+    --radius:20px;
+    /* ここから下は画面の色テーマで切り替わる値（既定＝ダークグレー） */
+    --body-bg:#1A1A1A;
+    --mint-text:#a8d8c8;
+    --sky-text:#a8c8e8;
+    --peach-text:#eec9a8;
+    --lav-text:#c9bde8;
+    --header-a:#26302b; --header-b:#222222; --header-c:#2a2620;
+    --header-line:#383838;
+    --header-glow:rgba(168,216,200,.09);
+    --mark-fg:#173028;
+    --sub-text:#d6d6d6;
+    --badge-line:#4a5a52; --badge-bg:rgba(168,216,200,.12); --badge-fg:#cfe8da;
+    --badge-neutral-line:#454545; --badge-neutral-bg:rgba(255,255,255,.05);
+    --divider:rgba(255,255,255,.09);
+    --btn-bg:rgba(255,255,255,.04); --btn-hover-line:#555555;
+    --danger-line:#553636;
+    --sample-line:#4a5a52; --sample-bg:rgba(168,216,200,.08);
+    --dot-fg:#1A1A1A; --tag-fg:#1A1A1A;
+    --code-bg:#2e2e2e;
+    --placeholder:#707070;
+    --readonly-bg:#1f2620; --readonly-line:#41523f;
+    --accent-check:#7fb8a4; --accent-radio:#8fb8dd;
+    --seg-checked-bg:rgba(168,200,232,.16); --seg-checked-fg:#e2effc; --seg-checked-line:#a8c8e8;
+    --on-sky:#14202e; --on-peach:#2b2013; --on-mint:#14241d;
+    --shadow:rgba(0,0,0,.35);
+    --ring-sky:rgba(168,200,232,.18); --ring-mint:rgba(168,216,200,.16); --ring-lav:rgba(201,189,232,.18);
+    --chip-bg:#2b2b2b; --chip-line:#3a3a3a; --chip-fg:#d8d8d8; --chip-pdf-line:#5c4f3d;
+    --panel-bg:#202020; --panel-line:#303030;
+    --dz-line:#56705f; --dz-bg:#1e2822; --dz-hover:#223129; --dz-drag:#29402f;
+    --dz-icon-bg:rgba(168,216,200,.16);
+    --dzr-line:#6e5c40; --dzr-bg:#29221a; --dzr-hover:#32281c; --dzr-drag:#3d2f1e;
+    --dzr-icon-bg:rgba(238,201,168,.16);
+    --warn-strong:#ffe9bb;
+    --banner-bg:#22302a; --banner-line:#3d5a4c; --banner-fg:#cfe8da;
+    --table-line:#303030;
+    --confirm-bg:#22302a; --confirm-line:#3d5a4c;
+    --import-panel-bg:#1e2822; --import-panel-line:#3d5a4c;
+    --column-sample-bg:#202020; --column-sample-line:#303030;
+    --residual-btn-bg:rgba(255,233,187,.1); --residual-btn-hover:rgba(255,233,187,.2); --residual-btn-fg:#ffe9bb;
+    --overlay-bg:#141414; --lock-icon-bg:#26302b;
+    --modal-back:rgba(0,0,0,.65);
+    --erase-bg:#5a2e2e; --erase-line:#7a4040; --erase-fg:#ffd9d9;
+    --theme-panel-bg:#262626; --theme-panel-line:#3d3d3d;
+    --theme-opt-bg:#2b2b2b; --theme-opt-line:#454545;
+    --theme-opt-checked-bg:rgba(168,216,200,.14); --theme-opt-checked-line:#a8d8c8;
+  }
+  /* ===== 画面の色：明るい（白〜淡いグレー） ===== */
+  :root[data-theme="light"]{
+    --bg:#f4f5f7; --surface:#ffffff; --surface2:#eef1f4; --input:#ffffff;
+    --line:#bfc9d2; --line-soft:#dde3e8;
+    --text:#1f2733; --muted:#45525f; --faint:#5c6875;
+    --mint:#9fd3bf; --sky:#9fc3e6; --peach:#f0c69c; --lav:#c3b3e6; --rose:#e5a9ae; --butter:#e6d88f;
+    --warn-bg:#fff3d6; --warn-line:#a9761a; --warn-text:#664708; --warn-strong:#4d3603;
+    --danger:#b3261e;
+    --body-bg:#f4f5f7;
+    --mint-text:#14654e; --sky-text:#1b5a96; --peach-text:#8f5412; --lav-text:#563d99;
+    --header-a:#e7f2ec; --header-b:#ffffff; --header-c:#f7efe1;
+    --header-line:#d3dce1; --header-glow:rgba(127,184,164,.22);
+    --mark-fg:#14352a; --sub-text:#33404d;
+    --badge-line:#8fb5a2; --badge-bg:#e4f2ea; --badge-fg:#1c4d3c;
+    --badge-neutral-line:#c6d0d8; --badge-neutral-bg:#eef1f4;
+    --divider:rgba(31,39,51,.13);
+    --btn-bg:#ffffff; --btn-hover-line:#8fa1b0;
+    --danger-line:#d8a7a3;
+    --sample-line:#7fae95; --sample-bg:#e6f3ec;
+    --dot-fg:#1c2733; --tag-fg:#2b2410;
+    --code-bg:#e8edf1; --placeholder:#76838f;
+    --readonly-bg:#eef6f1; --readonly-line:#8fb5a2;
+    --accent-check:#1d7a5f; --accent-radio:#256fae;
+    --seg-checked-bg:#dcebf7; --seg-checked-fg:#143d5e; --seg-checked-line:#256fae;
+    --on-sky:#10253a; --on-peach:#33210c; --on-mint:#10301f;
+    --shadow:rgba(31,45,61,.16);
+    --ring-sky:rgba(37,111,174,.22); --ring-mint:rgba(29,122,95,.22); --ring-lav:rgba(86,61,153,.22);
+    --chip-bg:#eef1f4; --chip-line:#c6d0d8; --chip-fg:#33404d; --chip-pdf-line:#c19a5e;
+    --panel-bg:#f7f9fa; --panel-line:#dde3e8;
+    --dz-line:#6f9d84; --dz-bg:#eef6f1; --dz-hover:#e1f0e7; --dz-drag:#cfe8d8;
+    --dz-icon-bg:rgba(20,101,78,.13);
+    --dzr-line:#bd9257; --dzr-bg:#faf1e1; --dzr-hover:#f5e6cd; --dzr-drag:#f0d9b4;
+    --dzr-icon-bg:rgba(143,84,18,.13);
+    --banner-bg:#e6f3ec; --banner-line:#8fb5a2; --banner-fg:#1c4d3c;
+    --table-line:#e0e7ec;
+    --confirm-bg:#e6f3ec; --confirm-line:#8fb5a2;
+    --import-panel-bg:#eef6f1; --import-panel-line:#8fb5a2;
+    --column-sample-bg:#ffffff; --column-sample-line:#dde3e8;
+    --residual-btn-bg:#ffedb8; --residual-btn-hover:#ffe29a; --residual-btn-fg:#664708;
+    --overlay-bg:#eef1f4; --lock-icon-bg:#dcefe4;
+    --modal-back:rgba(20,30,40,.45);
+    --erase-bg:#a52a24; --erase-line:#8c211c; --erase-fg:#ffffff;
+    --theme-panel-bg:#ffffff; --theme-panel-line:#c6d0d8;
+    --theme-opt-bg:#f7f9fa; --theme-opt-line:#c6d0d8;
+    --theme-opt-checked-bg:#e6f3ec; --theme-opt-checked-line:#14654e;
+  }
+  /* ===== 画面の色：ほんわか（淡いパステル） ===== */
+  :root[data-theme="honwaka"]{
+    --bg:#fdf3e7; --surface:#fffdf8; --surface2:#fdf1e0; --input:#ffffff;
+    --line:#dec9ab; --line-soft:#f0e0c8;
+    --text:#3a3128; --muted:#665847; --faint:#776652;
+    --mint:#a8d8c8; --sky:#a8c8e8; --peach:#f2c79b; --lav:#cdbde9; --rose:#efb7bb; --butter:#ecdf9f;
+    --warn-bg:#fff0cf; --warn-line:#b3801a; --warn-text:#6b4a07; --warn-strong:#503703;
+    --danger:#b3261e;
+    --body-bg:linear-gradient(160deg,#fdf0e2 0%,#eef7ef 55%,#eef2fb 100%);
+    --mint-text:#1a6850; --sky-text:#28609c; --peach-text:#935711; --lav-text:#5d439c;
+    --header-a:#e3f2e7; --header-b:#fff8ec; --header-c:#fdeeda;
+    --header-line:#ecd9ba; --header-glow:rgba(242,199,155,.4);
+    --mark-fg:#173028; --sub-text:#54463a;
+    --badge-line:#9cc4ae; --badge-bg:#e2f2e8; --badge-fg:#1e4d3d;
+    --badge-neutral-line:#e6d2ae; --badge-neutral-bg:#fff3df;
+    --divider:rgba(58,49,40,.14);
+    --btn-bg:#fffdf8; --btn-hover-line:#c8ab7e;
+    --danger-line:#e0b3ae;
+    --sample-line:#8fb99b; --sample-bg:#e7f4ec;
+    --dot-fg:#2b241c; --tag-fg:#33290f;
+    --code-bg:#f6e8d2; --placeholder:#97836d;
+    --readonly-bg:#eef7ef; --readonly-line:#a9cbb2;
+    --accent-check:#1d7a5f; --accent-radio:#2a639f;
+    --seg-checked-bg:#e0edf9; --seg-checked-fg:#1d4266; --seg-checked-line:#2a639f;
+    --on-sky:#14202e; --on-peach:#2b2013; --on-mint:#14241d;
+    --shadow:rgba(122,90,50,.18);
+    --ring-sky:rgba(42,99,159,.22); --ring-mint:rgba(29,122,95,.22); --ring-lav:rgba(93,67,156,.22);
+    --chip-bg:#fdf1e0; --chip-line:#e6d2ae; --chip-fg:#54463a; --chip-pdf-line:#cfa76f;
+    --panel-bg:#fff8ee; --panel-line:#f0e0c8;
+    --dz-line:#84ad90; --dz-bg:#eef7ef; --dz-hover:#e2f2e5; --dz-drag:#d2ead6;
+    --dz-icon-bg:rgba(26,104,80,.13);
+    --dzr-line:#c99e5f; --dzr-bg:#fdf0dc; --dzr-hover:#fae4c6; --dzr-drag:#f4d5a6;
+    --dzr-icon-bg:rgba(147,87,17,.13);
+    --banner-bg:#e7f4ec; --banner-line:#a9cbb2; --banner-fg:#1e4d3d;
+    --table-line:#f0e0c8;
+    --confirm-bg:#e7f4ec; --confirm-line:#a9cbb2;
+    --import-panel-bg:#eef7ef; --import-panel-line:#a9cbb2;
+    --column-sample-bg:#fffdf8; --column-sample-line:#f0e0c8;
+    --residual-btn-bg:#ffe9b0; --residual-btn-hover:#ffdc85; --residual-btn-fg:#6b4a07;
+    --overlay-bg:#fdf3e7; --lock-icon-bg:#e2f2e8;
+    --modal-back:rgba(74,56,32,.42);
+    --erase-bg:#a52a24; --erase-line:#8c211c; --erase-fg:#ffffff;
+    --theme-panel-bg:#fffdf8; --theme-panel-line:#e6d2ae;
+    --theme-opt-bg:#fff8ee; --theme-opt-line:#e6d2ae;
+    --theme-opt-checked-bg:#e7f4ec; --theme-opt-checked-line:#1a6850;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--body-bg);
+    color:var(--text);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans JP",system-ui,sans-serif;
+    line-height:1.65;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  main{max-width:960px;margin:0 auto;padding:22px 16px 8px}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button:disabled{cursor:default;opacity:.4;box-shadow:none !important}
+  :focus-visible{outline:2px solid var(--sky-text);outline-offset:2px}
+
+  /* ===== ヘッダー（題名が主役） ===== */
+  .app-header{
+    position:relative;overflow:hidden;
+    background:linear-gradient(130deg,var(--header-a) 0%,var(--header-b) 52%,var(--header-c) 100%);
+    border:1px solid var(--header-line);border-radius:24px;
+    padding:26px 26px 22px;margin:0 0 14px;
+  }
+  .app-header::after{
+    content:"";position:absolute;right:-46px;top:-46px;width:170px;height:170px;
+    border-radius:50%;background:var(--header-glow);pointer-events:none;
+  }
+  .header-top{display:flex;gap:18px;align-items:flex-start;position:relative;z-index:1}
+  .app-mark{
+    flex:none;width:60px;height:60px;border-radius:18px;position:relative;
+    background:var(--mint);color:var(--mark-fg);
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.7rem;font-weight:800;line-height:1;
+    box-shadow:0 6px 18px var(--shadow);
+  }
+  .app-mark::after{
+    content:"";position:absolute;left:9px;right:9px;top:50%;height:4px;border-radius:2px;
+    background:var(--mark-fg);transform:rotate(-16deg);
+  }
+  .app-title{font-size:clamp(1.75rem,5.2vw,2.35rem);line-height:1.25;margin:2px 0 6px;letter-spacing:.02em;font-weight:800}
+  .app-sub{color:var(--sub-text);font-size:1.02rem;margin:0}
+  .app-sub b{color:var(--mint-text)}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;position:relative;z-index:1}
+  .badge{
+    display:inline-flex;align-items:center;gap:7px;
+    font-size:.84rem;font-weight:700;border-radius:999px;padding:5px 13px;
+    border:1px solid var(--badge-line);background:var(--badge-bg);color:var(--badge-fg);
+  }
+  .badge.neutral{border-color:var(--badge-neutral-line);background:var(--badge-neutral-bg);color:var(--muted);font-weight:600}
+  .badge .dot{width:8px;height:8px;border-radius:50%;background:var(--mint);flex:none}
+  .top-actions{
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+    margin:18px 0 0;padding-top:16px;border-top:1px solid var(--divider);
+    position:relative;z-index:1;
+  }
+  .btn{
+    min-height:42px;padding:8px 16px;border-radius:999px;
+    border:1px solid var(--line);background:var(--btn-bg);color:var(--text);
+    font-size:.9rem;display:inline-flex;align-items:center;gap:6px;
+  }
+  .btn:hover{border-color:var(--btn-hover-line)}
+  .btn:active{transform:translateY(1px)}
+  .btn-danger{color:var(--danger);border-color:var(--danger-line);margin-left:auto;font-size:.86rem;min-height:38px;padding:6px 14px}
+  .btn-sample{border-color:var(--sample-line);color:var(--mint-text);font-weight:700;background:var(--sample-bg)}
+
+  /* ===== 3ステップの流れ ===== */
+  .steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:0 0 18px}
+  .step-card{
+    position:relative;background:var(--surface);border:1px solid var(--line-soft);
+    border-radius:16px;padding:14px 14px 12px;
+  }
+  .step-card:not(:last-child)::after{
+    content:"→";position:absolute;right:-15px;top:50%;transform:translateY(-50%);
+    color:var(--faint);font-size:1rem;z-index:2;
+  }
+  .step-dot{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:30px;height:30px;border-radius:50%;font-size:.95rem;font-weight:800;color:var(--dot-fg);flex:none;
+  }
+  .dot1{background:var(--mint)} .dot2{background:var(--sky)} .dot3{background:var(--peach)}
+  .dot-lav{background:var(--lav)} .dot-rose{background:var(--rose)} .dot-butter{background:var(--butter)}
+  .step-card .step-name{display:block;font-weight:700;font-size:.98rem;margin-top:8px;line-height:1.4}
+  .step-card .step-sub{display:block;color:var(--faint);font-size:.8rem;margin-top:2px;line-height:1.45}
+
+  /* ===== カード ===== */
+  .card{
+    position:relative;overflow:hidden;
+    background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);
+    padding:24px 24px 22px;margin:0 0 18px;
+  }
+  .card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--mint)}
+  .card.accent-sky::before{background:var(--sky)}
+  .card.accent-peach::before{background:var(--peach)}
+  .card.accent-lav::before{background:var(--lav)}
+  .card.accent-rose::before{background:var(--rose)}
+  .card h2{font-size:1.22rem;margin:0 0 6px;display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+  .card h2 .step-dot{width:34px;height:34px;font-size:1.05rem}
+  .h2-tag{
+    font-size:.78rem;font-weight:700;color:var(--tag-fg);background:var(--butter);
+    border-radius:999px;padding:3px 11px;
+  }
+  .hint{color:var(--muted);font-size:.9rem;margin:4px 0 14px}
+  .hint code,.note code{background:var(--code-bg);border-radius:5px;padding:1px 6px;font-size:.85em;color:var(--text)}
+
+  label.field-label,.field-label{display:block;font-size:.94rem;font-weight:700;margin:0 0 7px}
+  textarea{
+    width:100%;background:var(--input);border:1px solid var(--line);border-radius:14px;
+    padding:13px 14px;font-size:1rem;line-height:1.65;resize:vertical;
+    transition:border-color .15s,box-shadow .15s;
+  }
+  textarea:focus{outline:none;border-color:var(--sky-text);box-shadow:0 0 0 3px var(--ring-sky)}
+  textarea::placeholder{color:var(--placeholder)}
+  textarea[readonly]{background:var(--readonly-bg);border-color:var(--readonly-line)}
+  textarea[readonly]:focus{border-color:var(--mint-text);box-shadow:0 0 0 3px var(--ring-mint)}
+  #roster{min-height:118px}
+  #source,#result{min-height:176px}
+  #reverseSource,#reverseResult{min-height:124px}
+  #maskPdfText,#restorePdfText{min-height:150px}
+
+  .row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:12px}
+  .check{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:.92rem}
+  .check input{width:20px;height:20px;accent-color:var(--accent-check);flex:none;margin:0}
+  .note{color:var(--faint);font-size:.83rem;line-height:1.7}
+  .count{font-size:.92rem;color:var(--muted)}
+  .count b{color:var(--mint-text);font-size:1.08rem}
+
+  .seg{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 4px}
+  .seg label{
+    display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:9px 16px;
+    border:1px solid var(--line);border-radius:999px;background:var(--surface2);cursor:pointer;font-size:.94rem;
+  }
+  .seg input{width:18px;height:18px;accent-color:var(--accent-radio);margin:0}
+  .seg label:has(input:checked){border-color:var(--seg-checked-line);background:var(--seg-checked-bg);color:var(--seg-checked-fg);font-weight:700}
+
+  .cols{display:grid;grid-template-columns:1fr;gap:16px}
+  @media (min-width:760px){ .cols{grid-template-columns:1fr 1fr} }
+
+  .copy-btn{
+    width:100%;min-height:60px;margin-top:16px;border:none;border-radius:16px;
+    background:var(--sky);color:var(--on-sky);font-size:1.12rem;font-weight:800;letter-spacing:.02em;
+    box-shadow:0 8px 22px var(--shadow);
+  }
+  .copy-btn:hover{filter:brightness(1.05)}
+  .copy-btn.peach{background:var(--peach);color:var(--on-peach)}
+  .copy-btn:active{transform:translateY(1px)}
+  .copy-done{background:var(--mint) !important;color:var(--on-mint) !important}
+
+  /* ===== ファイル ===== */
+  .file-flow{font-size:.94rem;color:var(--muted);margin:0 0 12px}
+  .file-flow b{color:var(--text)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+  .chip{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.8rem;background:var(--chip-bg);border:1px solid var(--chip-line);color:var(--chip-fg);
+    border-radius:999px;padding:3px 11px;
+  }
+  .chip b{color:var(--sky-text);font-weight:700}
+  .chip.pdf{border-color:var(--chip-pdf-line);color:var(--peach-text)}
+  .file-grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:6px}
+  @media (min-width:760px){ .file-grid{grid-template-columns:1fr 1fr} }
+  .file-panel{background:var(--panel-bg);border:1px solid var(--panel-line);border-radius:16px;padding:18px}
+  .file-panel h3{margin:0 0 4px;font-size:1.02rem;display:flex;align-items:center;gap:9px}
+  .file-panel h3 .p-dot{width:12px;height:12px;border-radius:50%;flex:none}
+  .file-panel .hint{margin:0 0 12px;font-size:.86rem}
+  .dropzone{
+    width:100%;min-height:134px;border:2px dashed var(--dz-line);border-radius:16px;
+    background:var(--dz-bg);color:var(--text);padding:20px 12px;text-align:center;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    transition:background .15s,border-color .15s;
+  }
+  .dropzone:hover{border-color:var(--mint-text);background:var(--dz-hover)}
+  .dropzone .dz-icon{
+    width:44px;height:44px;border-radius:50%;background:var(--dz-icon-bg);color:var(--mint-text);
+    display:flex;align-items:center;justify-content:center;margin-bottom:4px;
+  }
+  .dropzone .dz-main{font-weight:800;font-size:1.02rem}
+  .dropzone .dz-sub{color:var(--muted);font-size:.85rem}
+  .dropzone.drag-over{border-color:var(--mint-text);background:var(--dz-drag);border-style:solid}
+  .dropzone.reverse{border-color:var(--dzr-line);background:var(--dzr-bg)}
+  .dropzone.reverse:hover{border-color:var(--peach-text);background:var(--dzr-hover)}
+  .dropzone.reverse .dz-icon{background:var(--dzr-icon-bg);color:var(--peach-text)}
+  .dropzone.reverse.drag-over{border-color:var(--peach-text);background:var(--dzr-drag)}
+  .file-status{font-size:.9rem;color:var(--muted);margin:10px 0 0;min-height:1.4em;word-break:break-all}
+  .file-status b{color:var(--mint-text)}
+  .file-status.err{color:var(--danger)}
+  .download-btn{
+    width:100%;min-height:58px;margin-top:12px;border:none;border-radius:16px;
+    background:var(--mint);color:var(--on-mint);font-size:1.05rem;font-weight:800;display:none;
+    padding:10px 12px;word-break:break-all;box-shadow:0 8px 22px var(--shadow);
+  }
+  .download-btn:hover{filter:brightness(1.05)}
+  .download-btn.show{display:block}
+  .download-btn.peach{background:var(--peach);color:var(--on-peach)}
+  .download-btn:active{transform:translateY(1px)}
+  details.fineprint{margin-top:16px;border-top:1px solid var(--line-soft);padding-top:6px}
+  details.fineprint summary{
+    min-height:44px;display:flex;align-items:center;cursor:pointer;
+    color:var(--muted);font-size:.88rem;font-weight:700;
+  }
+  details.fineprint .note{margin:2px 0 4px}
+
+  .warn{
+    display:none;margin-top:12px;padding:13px 15px;border-radius:14px;
+    background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-text);
+    font-size:.9rem;
+  }
+  .warn.show{display:block}
+  .warn b{color:var(--warn-strong)}
+  .warn ul{margin:4px 0 0;padding-left:1.2em}
+
+  .sample-banner{
+    display:none;margin:0 0 18px;padding:13px 16px;border-radius:16px;
+    background:var(--banner-bg);border:1px solid var(--banner-line);color:var(--banner-fg);font-size:.92rem;
+    align-items:center;gap:12px;flex-wrap:wrap;
+  }
+  .sample-banner.show{display:flex}
+  .sample-banner .btn{min-height:40px}
+
+  details.mapping{
+    margin:0 0 18px;background:var(--surface);border:1px solid var(--line-soft);
+    border-radius:var(--radius);padding:8px 24px;
+  }
+  details.mapping summary{min-height:52px;display:flex;align-items:center;cursor:pointer;font-weight:700;font-size:1rem}
+  details.mapping .inner{padding:2px 0 16px}
+  table{border-collapse:collapse;width:100%;font-size:.92rem}
+  th,td{text-align:left;padding:8px;border-bottom:1px solid var(--table-line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:.84rem}
+  td.label-cell{white-space:nowrap;color:var(--sky-text);font-weight:700}
+
+  .pin-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+  .pin-row input{
+    width:150px;min-height:50px;background:var(--input);border:1px solid var(--line);
+    border-radius:14px;padding:10px 14px;font-size:1.1rem;letter-spacing:.35em;text-align:center;
+  }
+  .pin-row input:focus{outline:none;border-color:var(--lav-text);box-shadow:0 0 0 3px var(--ring-lav)}
+  .msg{font-size:.9rem;color:var(--mint-text);min-height:1.4em;margin:8px 0 0}
+  .msg.err{color:var(--danger)}
+
+  /* ===== 名簿のバックアップ ===== */
+  .backup{margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft)}
+  .backup .field-label{margin:0 0 2px}
+  .backup-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .backup-btns .btn{min-height:46px;padding:9px 18px;font-size:.94rem}
+  .btn-backup-export{border-color:var(--sample-line);color:var(--mint-text);font-weight:700;background:var(--sample-bg)}
+  .backup-confirm{
+    display:none;margin-top:12px;padding:14px 16px;border-radius:14px;
+    background:var(--confirm-bg);border:1px solid var(--confirm-line);font-size:.93rem;
+  }
+  .backup-confirm.show{display:block}
+  .backup-confirm p{margin:0}
+  .backup-confirm .note{margin-top:4px}
+  .backup-confirm .backup-btns{margin-top:12px}
+  .btn-backup-replace{background:var(--mint);border-color:transparent;color:var(--on-mint);font-weight:800}
+  .btn-backup-add{border-color:var(--sample-line);color:var(--mint-text);font-weight:700;background:var(--sample-bg)}
+
+  /* ===== 名簿ファイルの取り込み ===== */
+  .roster-import{margin:0 0 18px}
+  .import-btn{
+    width:100%;min-height:64px;border:none;border-radius:16px;
+    background:var(--mint);color:var(--on-mint);font-size:1.08rem;font-weight:800;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    padding:10px 14px;box-shadow:0 8px 22px var(--shadow);
+  }
+  .import-btn span{font-size:.82rem;font-weight:700;opacity:.75}
+  .import-btn:hover{filter:brightness(1.05)}
+  .import-btn:active{transform:translateY(1px)}
+  .import-btn.drag-over{outline:3px dashed var(--mark-fg);outline-offset:-8px;filter:brightness(1.08)}
+  .roster-import .note{margin:8px 2px 0}
+  .import-panel{
+    margin-top:14px;padding:16px;border-radius:16px;
+    background:var(--import-panel-bg);border:1px solid var(--import-panel-line);
+  }
+  .import-panel .field-label{margin:0 0 8px}
+  .import-panel select{
+    width:100%;min-height:48px;background:var(--input);border:1px solid var(--line);
+    border-radius:12px;padding:9px 12px;font-size:.98rem;margin-top:5px;
+  }
+  .import-panel select:focus{outline:none;border-color:var(--mint-text);box-shadow:0 0 0 3px var(--ring-mint)}
+  .sheet-row{margin:0 0 14px}
+  .sheet-row label{display:block;font-size:.94rem;font-weight:700}
+  .column-samples{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0 14px;
+  }
+  .column-sample{
+    background:var(--column-sample-bg);border:1px solid var(--column-sample-line);border-radius:12px;padding:9px 11px;
+    font-size:.84rem;color:var(--muted);line-height:1.55;word-break:break-all;
+  }
+  .column-sample b{display:block;color:var(--text);font-size:.9rem;margin-bottom:2px}
+  .import-selects{display:grid;grid-template-columns:1fr;gap:12px}
+  @media (min-width:640px){ .import-selects{grid-template-columns:1fr 1fr} }
+  .import-selects label{display:block;font-size:.92rem;font-weight:700}
+  .preview-list{
+    margin:10px 0;padding:12px 16px 12px 34px;max-height:230px;overflow:auto;
+    background:var(--input);border:1px solid var(--line-soft);border-radius:14px;
+    font-size:.96rem;line-height:1.75;
+  }
+  .preview-list:empty{display:none}
+  .residual-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .residual-add-btn{
+    min-height:44px;padding:8px 15px;border-radius:999px;
+    border:1px solid var(--warn-line);background:var(--residual-btn-bg);
+    color:var(--residual-btn-fg);font-size:.9rem;font-weight:700;
+  }
+  .residual-add-btn:hover{background:var(--residual-btn-hover)}
+  @media (prefers-reduced-motion:reduce){ .import-btn:active{transform:none} }
+
+  /* ===== 割り当てを決める ===== */
+  .assign{margin-top:18px;padding-top:16px;border-top:1px solid var(--line-soft)}
+  .assign .field-label{margin:0 0 2px;font-size:1.02rem}
+  .assign .hint{margin:2px 0 12px}
+  .assign-list{display:flex;flex-direction:column;gap:8px}
+  .assign-row{
+    display:grid;align-items:center;gap:8px 10px;
+    grid-template-columns:138px minmax(0,1fr) auto auto auto;
+    grid-template-areas:"sel name up down pin";
+    background:var(--panel-bg);border:1px solid var(--panel-line);
+    border-radius:14px;padding:9px 12px;
+  }
+  .assign-row.is-pinned{border-color:var(--sample-line);background:var(--sample-bg)}
+  .assign-select{
+    grid-area:sel;width:100%;min-height:48px;
+    background:var(--input);border:1px solid var(--line);border-radius:12px;
+    padding:8px 10px;font-size:1rem;font-weight:800;color:var(--sky-text);
+  }
+  .assign-select:focus{outline:none;border-color:var(--sky-text);box-shadow:0 0 0 3px var(--ring-sky)}
+  .assign-name{grid-area:name;min-width:0;font-weight:700;line-height:1.45;word-break:break-all}
+  .assign-name .assign-alias{display:block;color:var(--faint);font-size:.82rem;font-weight:400}
+  .assign-move{
+    width:46px;height:48px;border-radius:12px;flex:none;
+    border:1px solid var(--line);background:var(--btn-bg);color:var(--text);
+    font-size:1.05rem;line-height:1;
+  }
+  .assign-move:hover{border-color:var(--btn-hover-line)}
+  .assign-up{grid-area:up}
+  .assign-down{grid-area:down}
+  .assign-pin{
+    grid-area:pin;min-height:48px;padding:8px 16px;border-radius:999px;flex:none;
+    border:1px solid var(--line);background:var(--btn-bg);color:var(--muted);
+    font-size:.92rem;font-weight:700;white-space:nowrap;
+  }
+  .assign-pin:hover{border-color:var(--btn-hover-line)}
+  .assign-pin[aria-pressed="true"]{
+    background:var(--mint);border-color:transparent;color:var(--on-mint);
+  }
+  .assign-empty{color:var(--faint);font-size:.9rem;margin:0}
+  @media (max-width:560px){
+    .assign-row{
+      grid-template-columns:minmax(0,1fr) auto auto auto;
+      grid-template-areas:"name name name name" "sel up down pin";
+      padding:11px 12px;
+    }
+    .assign-select{width:100%;min-width:0;padding:8px 6px}
+    .assign-move{width:44px}
+    .assign-pin{padding:8px 12px}
+  }
+
+  /* ===== 画面の色の設定 ===== */
+  .btn-theme{border-color:var(--sample-line);background:var(--sample-bg);color:var(--text);font-weight:700;min-height:46px;padding:9px 18px;font-size:.95rem}
+  .btn-theme .theme-now{color:var(--mint-text)}
+  .btn-theme .theme-swatches{display:inline-flex;gap:3px;flex:none}
+  .btn-theme .theme-swatches i{width:12px;height:12px;border-radius:50%;border:1px solid var(--line);display:block}
+  .theme-panel{
+    margin:14px 0 0;padding:16px;border-radius:16px;position:relative;z-index:1;
+    background:var(--theme-panel-bg);border:1px solid var(--theme-panel-line);
+  }
+  .theme-panel[hidden]{display:none}
+  .theme-panel .field-label{margin:0 0 4px}
+  .theme-panel .note{margin:0 0 12px}
+  .theme-options{display:grid;grid-template-columns:1fr;gap:10px}
+  @media (min-width:640px){ .theme-options{grid-template-columns:1fr 1fr 1fr} }
+  .theme-option{
+    display:flex;align-items:center;gap:12px;text-align:left;width:100%;
+    min-height:64px;padding:12px 14px;border-radius:14px;
+    border:2px solid var(--theme-opt-line);background:var(--theme-opt-bg);color:var(--text);
+  }
+  .theme-option:hover{border-color:var(--btn-hover-line)}
+  .theme-option[aria-checked="true"]{
+    border-color:var(--theme-opt-checked-line);background:var(--theme-opt-checked-bg);
+  }
+  .theme-option .swatches{display:inline-flex;flex:none}
+  .theme-option .swatches i{
+    width:22px;height:22px;border-radius:50%;display:block;
+    border:1px solid rgba(0,0,0,.18);margin-left:-7px;
+  }
+  .theme-option .swatches i:first-child{margin-left:0}
+  .theme-option .theme-name{display:block;font-weight:800;font-size:1rem;line-height:1.35}
+  .theme-option .theme-desc{display:block;color:var(--muted);font-size:.82rem;line-height:1.45;margin-top:1px}
+  .theme-option .theme-check{
+    margin-left:auto;flex:none;width:26px;height:26px;border-radius:50%;
+    display:none;align-items:center;justify-content:center;
+    background:var(--mint);color:var(--on-mint);font-weight:800;font-size:.9rem;
+  }
+  .theme-option[aria-checked="true"] .theme-check{display:inline-flex}
+
+  footer{
+    max-width:960px;margin:0 auto;padding:10px 16px 36px;
+    color:var(--faint);font-size:.84rem;text-align:center;line-height:1.9;
+  }
+  footer .f-title{color:var(--muted);font-weight:700}
+
+  .overlay{
+    position:fixed;inset:0;background:var(--overlay-bg);z-index:50;
+    display:none;align-items:center;justify-content:center;padding:24px;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .overlay.show{display:flex}
+  .lock-box{text-align:center;max-width:340px;width:100%}
+  .lock-box .lock-icon{
+    width:72px;height:72px;margin:0 auto;border-radius:22px;background:var(--lock-icon-bg);color:var(--mint-text);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .lock-box p{color:var(--muted);margin:14px 0 18px;font-size:1.02rem}
+  .lock-box input{
+    width:180px;min-height:58px;background:var(--input);border:1px solid var(--line);
+    border-radius:14px;padding:10px;font-size:1.4rem;letter-spacing:.5em;text-align:center;margin-bottom:14px;
+  }
+  .lock-box .btn{width:100%;justify-content:center;min-height:54px;font-size:1rem;font-weight:700}
+  .lock-err{color:var(--danger);font-size:.9rem;min-height:1.4em;margin:10px 0 0}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  .shake{animation:shake .25s ease 2}
+  @media (prefers-reduced-motion:reduce){
+    .shake{animation:none}
+    .btn:active,.copy-btn:active,.download-btn:active{transform:none}
+    textarea,.dropzone{transition:none}
+  }
+
+  .modal-back{
+    position:fixed;inset:0;background:var(--modal-back);z-index:60;
+    display:none;align-items:center;justify-content:center;padding:20px;
+  }
+  .modal-back.show{display:flex}
+  .modal{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:24px;max-width:420px;width:100%;
+  }
+  .modal h3{margin:0 0 8px;font-size:1.08rem}
+  .modal p{color:var(--muted);font-size:.92rem;margin:0 0 18px}
+  .modal .row{justify-content:flex-end;margin-top:0}
+  .modal .btn{min-height:48px;padding:10px 20px}
+  .btn-erase{background:var(--erase-bg);border-color:var(--erase-line);color:var(--erase-fg);font-weight:700}
+
+  @media (max-width:560px){
+    main{padding:14px 12px 8px}
+    .app-header{padding:20px 18px 18px;border-radius:20px}
+    .header-top{gap:14px}
+    .app-mark{width:50px;height:50px;border-radius:15px;font-size:1.45rem}
+    .app-sub{font-size:.96rem}
+    .btn-danger{margin-left:0}
+    .steps{gap:8px}
+    .step-card{padding:12px 10px 10px;border-radius:14px}
+    .step-card:not(:last-child)::after{right:-12px;font-size:.85rem}
+    .step-card .step-name{font-size:.88rem}
+    .step-card .step-sub{font-size:.74rem}
+    .card{padding:20px 16px 18px}
+    .file-panel{padding:15px}
+    details.mapping{padding:6px 16px}
+  }
+
+</style>
+</head>
+<body>
+<main>
+  <header class="app-header">
+    <div class="header-top">
+      <div class="app-mark" aria-hidden="true">名</div>
+      <div>
+        <h1 class="app-title">なまえかくれんぼ</h1>
+        <p class="app-sub">AIに渡す前に、名前はかくれんぼ。<br>貼るだけで<b>「生徒A」</b>に置き換えます。</p>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge"><span class="dot" aria-hidden="true"></span>端末の中だけ・外部送信なし</span>
+      <span class="badge neutral">文章は保存しません</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn btn-theme" id="themeBtn" aria-expanded="false" aria-controls="themePanel">
+        <span class="theme-swatches" aria-hidden="true"><i style="background:#ffffff"></i><i style="background:#f2c79b"></i><i style="background:#222222"></i></span>
+        画面の色：<span class="theme-now" id="themeNow">ダークグレー</span>
+      </button>
+      <button type="button" class="btn btn-sample" id="sampleBtn">見本を入れて試す</button>
+      <button type="button" class="btn" id="hideBtn">画面を隠す</button>
+      <button type="button" class="btn btn-danger" id="eraseBtn">すべて消去</button>
+    </div>
+    <div class="theme-panel" id="themePanel" hidden>
+      <p class="field-label" id="themePanelLabel">画面の色を選ぶ</p>
+      <p class="note">選んだ色はこの端末に保存され、次に開いたときもその色になります。「すべて消去」を押しても、色の設定は消えません。</p>
+      <div class="theme-options" role="radiogroup" aria-labelledby="themePanelLabel">
+        <button type="button" class="theme-option" role="radio" aria-checked="false" data-theme-value="light">
+          <span class="swatches" aria-hidden="true"><i style="background:#ffffff"></i><i style="background:#eef1f4"></i><i style="background:#9fd3bf"></i></span>
+          <span><span class="theme-name">明るい</span><span class="theme-desc">白〜淡いグレー。学校の普通の画面に近い色</span></span>
+          <span class="theme-check" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="theme-option" role="radio" aria-checked="false" data-theme-value="honwaka">
+          <span class="swatches" aria-hidden="true"><i style="background:#fdf0e2"></i><i style="background:#a8d8c8"></i><i style="background:#f2c79b"></i></span>
+          <span><span class="theme-name">ほんわか</span><span class="theme-desc">淡いパステル。カードの色分けが映える明るい色</span></span>
+          <span class="theme-check" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="theme-option" role="radio" aria-checked="false" data-theme-value="dark">
+          <span class="swatches" aria-hidden="true"><i style="background:#1A1A1A"></i><i style="background:#222222"></i><i style="background:#a8d8c8"></i></span>
+          <span><span class="theme-name">ダークグレー</span><span class="theme-desc">まぶしさを抑えた色（最初の設定）</span></span>
+          <span class="theme-check" aria-hidden="true">✓</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="steps" aria-hidden="true">
+    <div class="step-card">
+      <span class="step-dot dot1">1</span>
+      <span class="step-name">名簿を入れる</span>
+      <span class="step-sub">最初だけ</span>
+    </div>
+    <div class="step-card">
+      <span class="step-dot dot2">2</span>
+      <span class="step-name">文章・ファイル<br>を渡す</span>
+      <span class="step-sub">貼るか、落とす</span>
+    </div>
+    <div class="step-card">
+      <span class="step-dot dot3">3</span>
+      <span class="step-name">コピー・<br>ダウンロード</span>
+      <span class="step-sub">そのままAIへ</span>
+    </div>
+  </div>
+
+  <div class="sample-banner" id="sampleBanner">
+    <span>見本を表示しています（保存されません）。</span>
+    <button type="button" class="btn" id="sampleRestoreBtn">元の名簿と文章に戻す</button>
+  </div>
+
+  <!-- 1. 名簿 -->
+  <section class="card" aria-labelledby="h-roster">
+    <h2 id="h-roster"><span class="step-dot dot1">1</span>名簿を入れる</h2>
+    <p class="hint">
+      名簿ファイル（Excel・CSV）を渡すだけでも作れます。手入力もできます。<br>
+      手入力のときは1行に1人ずつ書いてください。<code>山田 太郎</code> のように姓と名の間に空白を入れると、
+      フルネーム・姓だけ・名だけ・「山田さん」「太郎くん」も自動で隠します。
+      読み方や呼び名は <code>、</code> で足せます。例：<code>山田 太郎、やまだたろう、たろう</code>
+    </p>
+    <div class="roster-import">
+      <button type="button" class="import-btn" id="rosterImportBtn">
+        名簿ファイルから取り込む
+        <span>Excel（.xlsx）・CSV・TSV・テキスト ／ ここに落としてもOK</span>
+      </button>
+      <input type="file" id="rosterImportFile" accept=".xlsx,.csv,.tsv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/tab-separated-values,text/plain" hidden>
+      <p class="note">学校の名簿Excelをそのまま渡せます。氏名とふりがなの列を自動で探します。「出席番号」の列があれば、その番号順（1番の子が「生徒A」）に並べます。出席番号は並び順にだけ使い、性別・生年月日・住所・電話などの列と一緒に名簿には入れません。取り込む前に中身を確認できます。ファイルはこの端末の中だけで読み、外部に送ることはありません。</p>
+      <div class="import-panel" id="rosterImportPanel" hidden>
+        <p class="field-label" id="rosterImportTitle"></p>
+        <div class="sheet-row" id="rosterSheetRow" hidden>
+          <label for="rosterSheetSelect">シートを選ぶ
+            <select id="rosterSheetSelect"></select>
+          </label>
+        </div>
+        <div id="rosterColumnArea">
+          <p class="note" id="rosterColumnNote" style="margin:0"></p>
+          <div class="column-samples" id="rosterColumnSamples"></div>
+          <div class="import-selects">
+            <label for="rosterNameCol">名前（氏名）の列
+              <select id="rosterNameCol"></select>
+            </label>
+            <label for="rosterKanaCol">ふりがなの列（任意）
+              <select id="rosterKanaCol"></select>
+            </label>
+            <label for="rosterFamilyCol">姓の列（姓と名が別れている場合）
+              <select id="rosterFamilyCol"></select>
+            </label>
+            <label for="rosterGivenCol">名の列（姓と名が別れている場合）
+              <select id="rosterGivenCol"></select>
+            </label>
+          </div>
+          <p class="note">姓と名が別々の列のときは、姓・名の列を選んでください（名前の列より優先して「山田 太郎」の形にします）。</p>
+        </div>
+        <p class="count" id="rosterPreviewCount" style="margin:14px 0 0" aria-live="polite"></p>
+        <ul class="preview-list" id="rosterPreviewList"></ul>
+        <p class="note" id="rosterPreviewNote" style="margin:0"></p>
+        <div class="backup-btns">
+          <button type="button" class="btn btn-backup-replace" id="rosterImportReplaceBtn">今の名簿と入れ替える</button>
+          <button type="button" class="btn btn-backup-add" id="rosterImportAddBtn">今の名簿に足す</button>
+          <button type="button" class="btn" id="rosterImportCancelBtn">やめる</button>
+        </div>
+      </div>
+      <p class="msg" id="rosterImportMsg" aria-live="polite"></p>
+    </div>
+    <label class="field-label" for="roster">名簿（1行に1人）</label>
+    <textarea id="roster" rows="5" placeholder="山田 太郎、やまだたろう&#10;佐藤 花、さとうはな、はな" autocomplete="off" spellcheck="false"></textarea>
+    <div class="row">
+      <span class="count" id="rosterCount">0人</span>
+      <label class="check" for="saveRoster">
+        <input type="checkbox" id="saveRoster" checked>
+        この端末に名簿を保存する
+      </label>
+    </div>
+    <p class="note" style="margin:2px 0 0">共有パソコンでは、チェックを外すと名簿を保存しません（保存済みの名簿も消えます）。</p>
+    <div class="warn" id="ambiguousWarn" role="status"></div>
+
+    <div class="assign" id="assignArea">
+      <p class="field-label" id="assignLabel">割り当てを決める（誰を「生徒A」にするか）</p>
+      <p class="hint">
+        自分のクラスで「あの子はいつも生徒A」と決めておけます。置き換え先を選ぶと、すでに使われている場合は相手と入れ替わります。
+        <b>「固定」した人は、名簿に人を足したり消したり、並び替えたり、名簿ファイルを入れ替えたりしても置き換え先が変わりません。</b>
+      </p>
+      <div class="assign-list" id="assignList" role="group" aria-labelledby="assignLabel"></div>
+      <p class="msg" id="assignMsg" aria-live="polite"></p>
+    </div>
+
+    <div class="backup">
+      <p class="field-label">名簿のバックアップ</p>
+      <p class="note" style="margin:0">道具の更新や端末の買い替えで名簿が消えないよう、ファイルに書き出して保管できます。読み込みは、書き出したファイルのほか、1行1人の名前一覧のテキストでもできます。</p>
+      <div class="backup-btns">
+        <button type="button" class="btn btn-backup-export" id="backupExportBtn">名簿を書き出す</button>
+        <button type="button" class="btn" id="backupImportBtn">バックアップ（.txt）を読み込む</button>
+        <input type="file" id="backupFile" accept=".txt,text/plain" hidden>
+      </div>
+      <p class="note" style="margin:8px 0 0">バックアップには生徒の名前が入ります。保管場所に気をつけてください。</p>
+      <div class="backup-confirm" id="backupConfirm" role="group" aria-labelledby="backupConfirmText">
+        <p id="backupConfirmText"></p>
+        <p class="note" id="backupConfirmNote"></p>
+        <div class="backup-btns">
+          <button type="button" class="btn btn-backup-replace" id="backupReplaceBtn">今の名簿と入れ替える</button>
+          <button type="button" class="btn btn-backup-add" id="backupAddBtn">今の名簿に足す</button>
+          <button type="button" class="btn" id="backupCancelBtn">やめる</button>
+        </div>
+      </div>
+      <p class="msg" id="backupMsg" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- 2. 変換 -->
+  <section class="card accent-sky" aria-labelledby="h-convert">
+    <h2 id="h-convert"><span class="step-dot dot2">2</span>文章を貼る</h2>
+    <p class="hint">貼った瞬間に右側（スマホでは下）へ変換されます。名簿にない名前は隠れませんので、コピー前に一度目を通してください。</p>
+
+    <p class="field-label" id="styleLabel">置き換え方</p>
+    <div class="seg" role="radiogroup" aria-labelledby="styleLabel">
+      <label><input type="radio" name="style" value="student" checked>生徒A・生徒B</label>
+      <label><input type="radio" name="style" value="san">Aさん・Bさん</label>
+      <label><input type="radio" name="style" value="bracket">[生徒1]・[生徒2]</label>
+    </div>
+    <div class="row" style="margin-top:2px">
+      <label class="check" for="maskContact">
+        <input type="checkbox" id="maskContact" checked>
+        電話番号・メールアドレス・郵便番号も隠す
+      </label>
+    </div>
+
+    <div class="cols" style="margin-top:8px">
+      <div>
+        <label class="field-label" for="source">元の文章</label>
+        <textarea id="source" placeholder="ここに文章を貼ってください" autocomplete="off" spellcheck="false"></textarea>
+      </div>
+      <div>
+        <label class="field-label" for="result">名前を隠した文章</label>
+        <textarea id="result" readonly placeholder="変換した文章がここに出ます" aria-live="off"></textarea>
+      </div>
+    </div>
+
+    <div class="row">
+      <span class="count" id="convertCount" aria-live="polite">まだ変換していません</span>
+    </div>
+    <div class="warn" id="residualWarn" role="alert"></div>
+    <div class="warn" id="leftWarn" role="alert"></div>
+
+    <button type="button" class="copy-btn" id="copyBtn" disabled>名前を隠した文章をコピー</button>
+  </section>
+
+  <!-- ファイル変換 -->
+  <section class="card accent-sky" aria-labelledby="h-file">
+    <h2 id="h-file"><span class="step-dot dot2" aria-hidden="true">2</span>または、ファイルで変換する<span class="h2-tag">文章の代わりに</span></h2>
+    <p class="file-flow">
+      <b>名前を隠したファイル</b>をダウンロードしてAIへ渡し、返ってきたファイルを
+      <b>「名前を戻す」</b>に入れると、元の名前のファイルとしてダウンロードできます。
+      ファイル名に名前が入っている場合も置き換えます。
+    </p>
+    <div class="chips" aria-label="対応形式">
+      <span class="chip"><b>Excel</b> .xlsx</span>
+      <span class="chip"><b>Word</b> .docx</span>
+      <span class="chip"><b>PowerPoint</b> .pptx</span>
+      <span class="chip"><b>OpenDocument</b> .odt .ods</span>
+      <span class="chip"><b>テキスト</b> .txt .md .csv .tsv</span>
+      <span class="chip pdf"><b>PDF</b> .pdf（文字を取り出して .txt で返します）</span>
+    </div>
+    <p class="hint">
+      上の「置き換え方」と電話・メール・郵便番号の設定がそのまま効きます。
+      ファイルの処理はこの端末の中だけで行い、外部に送ることはありません。元のファイルは上書きされません。
+    </p>
+    <div class="file-grid">
+      <div class="file-panel">
+        <h3><span class="p-dot" style="background:var(--mint)" aria-hidden="true"></span>名前を隠すファイル</h3>
+        <p class="hint">「元のファイル名_名前かくし済み」で返します。</p>
+        <button type="button" class="dropzone" id="maskDrop">
+          <span class="dz-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></span>
+          <span class="dz-main">ここにファイルを落とす</span>
+          <span class="dz-sub">または、押してファイルを選ぶ</span>
+        </button>
+        <input type="file" id="maskFile" accept=".xlsx,.docx,.pptx,.odt,.ods,.txt,.md,.csv,.tsv,.pdf" hidden>
+        <p class="file-status" id="maskFileStatus" aria-live="polite"></p>
+        <div class="warn" id="maskFileWarn" role="alert"></div>
+        <div id="maskPdfArea" style="display:none">
+          <label class="field-label" for="maskPdfText" style="margin-top:12px">PDFから取り出した文字（名前かくし済み）</label>
+          <textarea id="maskPdfText" readonly></textarea>
+          <button type="button" class="btn" id="maskPdfCopy" style="margin-top:8px">取り出した文字をコピー</button>
+        </div>
+        <button type="button" class="download-btn" id="maskDownload"></button>
+      </div>
+      <div class="file-panel">
+        <h3><span class="p-dot" style="background:var(--peach)" aria-hidden="true"></span>名前を戻すファイル</h3>
+        <p class="hint">AIから返ってきたファイルを入れると「元のファイル名_名前戻し済み」で返します。</p>
+        <button type="button" class="dropzone reverse" id="restoreDrop">
+          <span class="dz-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></span>
+          <span class="dz-main">ここにファイルを落とす</span>
+          <span class="dz-sub">または、押してファイルを選ぶ</span>
+        </button>
+        <input type="file" id="restoreFile" accept=".xlsx,.docx,.pptx,.odt,.ods,.txt,.md,.csv,.tsv,.pdf" hidden>
+        <p class="file-status" id="restoreFileStatus" aria-live="polite"></p>
+        <div class="warn" id="restoreFileWarn" role="alert"></div>
+        <div id="restorePdfArea" style="display:none">
+          <label class="field-label" for="restorePdfText" style="margin-top:12px">PDFから取り出した文字（名前戻し済み）</label>
+          <textarea id="restorePdfText" readonly></textarea>
+          <button type="button" class="btn" id="restorePdfCopy" style="margin-top:8px">取り出した文字をコピー</button>
+        </div>
+        <button type="button" class="download-btn peach" id="restoreDownload"></button>
+      </div>
+    </div>
+    <details class="fineprint">
+      <summary>くわしい注意（書式・対応できないファイルなど）</summary>
+      <p class="note">
+      Excel・Word・PowerPoint・OpenDocumentは、書式・数式・画像・グラフをできる限りそのまま残して文字列だけを置き換えますが、
+      ファイルによっては崩れる場合があります。ダウンロードしたファイルを一度開いて確かめてからAIへ渡してください。
+      数値や日付のセルは変えません。マクロ付き（.xlsmなど）・旧形式（.xls / .doc / .ppt）・パスワード付きファイルには対応していません。
+      シート名ではExcelの決まりで <code>[ ]</code> が使えないため、「[生徒1]」方式でもシート名だけ「生徒1」になります。
+      ハイパーリンク先に名前が入っている場合は置き換えるため、そのリンクは開けなくなることがあります。
+      画像の中の文字や、埋め込まれた別のファイル（オブジェクト）の中身は置き換えません。<br>
+      PDFは文字を取り出して名前を消したテキストで返します。元のPDFの見た目や表の形は残りません。スキャンしただけのPDF（画像）からは文字を取り出せません。
+      .csv / .tsv はBOM付きUTF-8で出力します（Excelでそのまま開けます）。
+      </p>
+    </details>
+  </section>
+
+  <!-- 3. 逆変換 -->
+  <section class="card accent-peach" aria-labelledby="h-reverse">
+    <h2 id="h-reverse"><span class="step-dot dot3" aria-hidden="true">↩</span>AIの返事を元の名前に戻す</h2>
+    <p class="hint">AIの返事（「生徒A」など）を貼ると、名簿の名前に戻します。どの置き換え方で書かれていても戻せます。割り当てが変換したときと同じである必要があります（「固定」しておくとずれません）。</p>
+    <div class="cols">
+      <div>
+        <label class="field-label" for="reverseSource">AIの返事</label>
+        <textarea id="reverseSource" placeholder="ここにAIの返事を貼ってください" autocomplete="off" spellcheck="false"></textarea>
+      </div>
+      <div>
+        <label class="field-label" for="reverseResult">名前を戻した文章</label>
+        <textarea id="reverseResult" readonly placeholder="戻した文章がここに出ます"></textarea>
+      </div>
+    </div>
+    <div class="row">
+      <span class="count" id="reverseCount" aria-live="polite"></span>
+    </div>
+    <button type="button" class="copy-btn peach" id="reverseCopyBtn" disabled>名前を戻した文章をコピー</button>
+  </section>
+
+  <!-- 対応表 -->
+  <details class="mapping" id="mappingDetails">
+    <summary>対応表を見る（誰が「生徒A」か）</summary>
+    <div class="inner" id="mappingInner">
+      <p class="hint" style="margin:0">名簿を入れると、ここに対応表が出ます。</p>
+    </div>
+  </details>
+
+  <!-- 安全 -->
+  <section class="card accent-lav" aria-labelledby="h-safety">
+    <h2 id="h-safety"><span class="step-dot dot-lav" aria-hidden="true">鍵</span>共有パソコン向け</h2>
+    <p class="hint" style="margin-bottom:6px">
+      席を離れるときは上の「画面を隠す」を押してください。4桁の暗証番号を設定すると、開くときと画面を戻すときに番号が必要になります（簡易ロックです）。
+    </p>
+    <p class="hint" id="pinState" style="margin-bottom:8px">暗証番号は設定されていません。</p>
+    <div class="pin-row">
+      <label class="field-label" for="pinInput" style="margin:0">暗証番号（4桁）</label>
+      <input type="password" id="pinInput" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">
+      <button type="button" class="btn" id="pinBtn">設定する</button>
+    </div>
+    <p class="note" style="margin:8px 0 0">空欄のまま「設定する」を押すと、暗証番号を解除します。</p>
+    <p class="msg" id="pinMsg" aria-live="polite"></p>
+  </section>
+</main>
+
+<footer>
+  <span class="f-title">なまえかくれんぼ</span> v1.4.0<br>
+  ふずる先生 © 2026｜教室・家庭で自由に使ってください。再配布や販売はしないでください。
+</footer>
+
+<!-- ロック画面 -->
+<div class="overlay" id="lockOverlay" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <div class="lock-box" id="lockBox">
+    <div class="lock-icon" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+    <p id="lockTitle">画面を隠しています</p>
+    <div id="lockPinArea" style="display:none">
+      <label class="field-label" for="lockPin">暗証番号（4桁）</label>
+      <input type="password" id="lockPin" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">
+    </div>
+    <button type="button" class="btn" id="unlockBtn">画面を戻す</button>
+    <p class="lock-err" id="lockErr" aria-live="polite"></p>
+    <button type="button" class="btn btn-danger" id="forgotPinBtn" style="display:none;margin-top:18px;width:100%;justify-content:center">暗証番号を忘れた（すべて消去して開く）</button>
+  </div>
+</div>
+
+<!-- 確認ダイアログ -->
+<div class="modal-back" id="modalBack">
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalBody">
+    <h3 id="modalTitle"></h3>
+    <p id="modalBody"></p>
+    <div class="row">
+      <button type="button" class="btn" id="modalCancel">やめる</button>
+      <button type="button" class="btn btn-erase" id="modalOk">消去する</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var LS = {
+    roster: "namekakushi.roster.v1",
+    save:   "namekakushi.save.v1",
+    style:  "namekakushi.style.v1",
+    contact:"namekakushi.contact.v1",
+    assign: "namekakushi.assign.v1",
+    pin:    "namekakushi.pin.v1",
+    theme:  "namekakushi.theme.v1"
+  };
+  var HONORIFICS = ["さん","くん","ちゃん","様","氏"];
+  var sampleMode = false;
+  var sampleStash = null;
+
+  function $(id){ return document.getElementById(id); }
+  var rosterEl=$("roster"), sourceEl=$("source"), resultEl=$("result"),
+      reverseSourceEl=$("reverseSource"), reverseResultEl=$("reverseResult"),
+      saveEl=$("saveRoster"), maskEl=$("maskContact");
+
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+
+  /* ---------- 名簿の解析 ---------- */
+
+  // 0->A, 25->Z, 26->AA, 27->AB ...
+  function letters(i){
+    var s="";
+    i = i+1;
+    while(i>0){
+      var r=(i-1)%26;
+      s=String.fromCharCode(65+r)+s;
+      i=Math.floor((i-1)/26);
+    }
+    return s;
+  }
+  function labelFor(i, style){
+    if(style==="san") return letters(i)+"さん";
+    if(style==="bracket") return "[生徒"+(i+1)+"]";
+    return "生徒"+letters(i);
+  }
+  function currentStyle(){
+    var r=document.querySelector('input[name="style"]:checked');
+    return r ? r.value : "student";
+  }
+  // シート名では [ ] が使えないため、[生徒1] 方式でもシート名は「生徒1」にする
+  function labelForSheet(i, style){
+    if(style==="bracket") return "生徒"+(i+1);
+    return labelFor(i, style);
+  }
+
+  function stripHonorific(s){
+    for(var i=0;i<HONORIFICS.length;i++){
+      var h=HONORIFICS[i];
+      if(s.length>h.length && s.slice(-h.length)===h) return s.slice(0,-h.length);
+    }
+    return s;
+  }
+
+  // 1行 -> {name, family, given, aliases[]}
+  function parseLine(line){
+    var aliases=[];
+    // 括弧の中は読み方・呼び名として扱う
+    var rest=line.replace(/[（(]([^）)]*)[）)]/g, function(m, inner){
+      inner.split(/[、,，\/／・]/).forEach(function(a){
+        a=a.trim(); if(a) aliases.push(a);
+      });
+      return " ";
+    });
+    var parts=rest.split(/[、,，\/／]/).map(function(s){return s.trim();}).filter(Boolean);
+    if(parts.length===0) return null;
+    var name=parts[0].replace(/\s+/g," ").trim();
+    for(var i=1;i<parts.length;i++) aliases.push(parts[i]);
+    var nameParts=name.split(" ").filter(Boolean);
+    var family=null, given=null;
+    if(nameParts.length>=2){
+      family=nameParts[0];
+      given=nameParts.slice(1).join("");
+    }
+    return { name:name, family:family, given:given, aliases:aliases };
+  }
+
+  function parseRoster(){
+    var people=[];
+    rosterEl.value.split(/\r?\n/).forEach(function(line){
+      line=line.trim();
+      if(!line) return;
+      var p=parseLine(line);
+      if(p && p.name) people.push(p);
+    });
+    return reconcileAssignments(people);
+  }
+
+  /* ---------- 割り当て（誰を「生徒A」にするか） ----------
+     各人に slot（0=A, 1=B, …）と pinned（固定）を持たせる。
+     ・固定した人は、名簿の追加・削除・並び替え・ファイル入れ替えでも slot が変わらない
+     ・固定していない人も、名簿を編集しただけでは slot が変わらない
+       （新しい人は空いている一番若い文字をもらう）
+     ・名簿ファイル／旧形式バックアップで「入れ替える」ときは、固定した人だけ引き継ぎ、
+       ほかの人は新しい名簿の順番（出席番号順など）で割り当て直す
+     ・名簿から消えた人の割り当てはしばらく覚えておき、同じ名前が戻ったら復活する */
+  var assignCurrent=[];  // 今の名簿の人と1対1（名簿の順）
+  var assignOrphans=[];  // 名簿から消えた人の割り当て
+  var pendingAssign=null; // 次の parseRoster で使う特別な引き継ぎ方
+
+  function personKey(p){
+    return String(p && p.name ? p.name : "").replace(/[\s　]+/g,"");
+  }
+  function nameKeyOf(raw){
+    return String(raw||"").replace(/[\s　]+/g,"");
+  }
+  function sanitizeAssignRecord(r){
+    if(!r || typeof r.key!=="string" || !r.key) return null;
+    var slot=parseInt(r.slot,10);
+    if(isNaN(slot) || slot<0 || slot>10000) return null;
+    return { key:r.key, slot:slot, pinned:!!r.pinned };
+  }
+  function sanitizeAssignList(list){
+    if(!Array.isArray(list)) return [];
+    var out=[];
+    list.forEach(function(r){
+      var s=sanitizeAssignRecord(r);
+      if(s) out.push(s);
+    });
+    return out;
+  }
+
+  function reconcileAssignments(people){
+    var mode=pendingAssign ? pendingAssign.mode : "normal";
+    var pendingRecords=pendingAssign ? sanitizeAssignList(pendingAssign.records) : [];
+    pendingAssign=null;
+
+    var pool;
+    if(mode==="replace"){
+      pool=pendingRecords.slice();
+    }else if(mode==="resetUnpinned"){
+      pool=assignCurrent.concat(assignOrphans).filter(function(r){ return r.pinned; });
+    }else{
+      pool=assignCurrent.concat(assignOrphans);
+    }
+
+    // 名前で今までの割り当てと結びつける（同姓同名は出てくる順）
+    var used=pool.map(function(){ return false; });
+    var matched=people.map(function(){ return null; });
+    people.forEach(function(p, i){
+      var key=personKey(p);
+      for(var j=0;j<pool.length;j++){
+        if(!used[j] && pool[j].key===key){
+          used[j]=true;
+          matched[i]=pool[j];
+          break;
+        }
+      }
+    });
+
+    // バックアップを「足す」とき: 新しい人にはバックアップ側の割り当てを希望として使う
+    var preferred=people.map(function(){ return null; });
+    if(mode==="add" && pendingRecords.length>0){
+      var pUsed=pendingRecords.map(function(){ return false; });
+      people.forEach(function(p, i){
+        if(matched[i]) return;
+        var key=personKey(p);
+        for(var j=0;j<pendingRecords.length;j++){
+          if(!pUsed[j] && pendingRecords[j].key===key){
+            pUsed[j]=true;
+            preferred[i]=pendingRecords[j];
+            break;
+          }
+        }
+      });
+    }
+
+    var taken={};
+    var result=people.map(function(){ return null; });
+    function claim(i, rec){
+      if(rec && !taken[rec.slot]){
+        taken[rec.slot]=true;
+        result[i]={ key:personKey(people[i]), slot:rec.slot, pinned:!!rec.pinned };
+        return true;
+      }
+      return false;
+    }
+    // 固定した人を先に確定させる（ほかの人とぶつかっても固定が勝つ）
+    people.forEach(function(p, i){
+      var rec=matched[i]||preferred[i];
+      if(rec && rec.pinned) claim(i, rec);
+    });
+    people.forEach(function(p, i){
+      if(result[i]) return;
+      var rec=matched[i]||preferred[i];
+      if(rec && !rec.pinned) claim(i, rec);
+    });
+    // 新しい人・ぶつかった人は、空いている一番若い文字をもらう
+    people.forEach(function(p, i){
+      if(result[i]) return;
+      var rec=matched[i]||preferred[i];
+      var slot=0;
+      while(taken[slot]) slot++;
+      taken[slot]=true;
+      result[i]={ key:personKey(p), slot:slot, pinned:rec ? !!rec.pinned : false };
+    });
+
+    var orphans=[];
+    pool.forEach(function(rec, j){
+      if(!used[j]) orphans.push(rec);
+    });
+    assignCurrent=result;
+    assignOrphans=orphans.slice(0,200);
+    people.forEach(function(p, i){
+      p.slot=result[i].slot;
+      p.pinned=result[i].pinned;
+    });
+    return people;
+  }
+
+  function assignMsg(text){
+    var msg=$("assignMsg");
+    if(msg) msg.textContent=text||"";
+  }
+  function focusAssignControl(index, kind){
+    var el=document.querySelector(
+      '[data-assign-index="'+index+'"][data-assign-kind="'+kind+'"]');
+    if(el && !el.disabled) el.focus();
+    return !!el && !el.disabled;
+  }
+
+  // 置き換え先を直接選ぶ（使われている文字なら相手と入れ替える）
+  function setPersonSlot(index, newSlot){
+    var people=parseRoster();
+    if(index<0 || index>=people.length) return;
+    var oldSlot=people[index].slot;
+    if(newSlot===oldSlot) return;
+    var other=-1;
+    people.forEach(function(p, i){
+      if(i!==index && p.slot===newSlot) other=i;
+    });
+    assignCurrent[index].slot=newSlot;
+    if(other>=0) assignCurrent[other].slot=oldSlot;
+    var style=currentStyle();
+    assignMsg(people[index].name+"を「"+labelFor(newSlot,style)+"」にしました"+
+      (other>=0
+        ? "（"+people[other].name+"は「"+labelFor(oldSlot,style)+"」と入れ替わりました）"
+        : "")+"。");
+    convert();
+    invalidateFileResults();
+    focusAssignControl(index, "select");
+  }
+
+  function togglePersonPin(index){
+    var people=parseRoster();
+    if(index<0 || index>=people.length) return;
+    assignCurrent[index].pinned=!assignCurrent[index].pinned;
+    var style=currentStyle();
+    assignMsg(assignCurrent[index].pinned
+      ? people[index].name+"を「"+labelFor(people[index].slot,style)+"」に固定しました。名簿を変えてもこの割り当ては変わりません。"
+      : people[index].name+"の固定を外しました。");
+    convert();
+    invalidateFileResults();
+    focusAssignControl(index, "pin");
+  }
+
+  // 上下ボタンで並び替える。固定していない人同士は置き換え先も入れ替わり、
+  // 固定した人が関わるときは、どちらの置き換え先も変わらない
+  function movePerson(index, dir){
+    var people=parseRoster();
+    var target=index+dir;
+    if(index<0 || index>=people.length || target<0 || target>=people.length) return;
+    if(!people[index].pinned && !people[target].pinned){
+      var tmp=assignCurrent[index].slot;
+      assignCurrent[index].slot=assignCurrent[target].slot;
+      assignCurrent[target].slot=tmp;
+    }
+    var lines=rosterEl.value.split(/\r?\n/)
+      .map(function(s){ return s.trim(); })
+      .filter(function(s){
+        if(!s) return false;
+        var p=parseLine(s);
+        return !!(p && p.name);
+      });
+    if(lines.length!==people.length) return;
+    var tmpLine=lines[index];
+    lines[index]=lines[target];
+    lines[target]=tmpLine;
+    rosterEl.value=lines.join("\n");
+    assignMsg("");
+    convert();
+    invalidateFileResults();
+    if(!focusAssignControl(target, dir<0 ? "up" : "down")){
+      focusAssignControl(target, dir<0 ? "down" : "up");
+    }
+  }
+
+  var assignRenderKey="";
+  function renderAssignments(people, style){
+    var list=$("assignList");
+    if(!list) return;
+    var key=style+"|"+people.map(function(p){
+      return personKey(p)+":"+p.slot+":"+(p.pinned?1:0)+":"+(p.aliases||[]).join(",");
+    }).join("|");
+    if(key===assignRenderKey) return;
+    assignRenderKey=key;
+    list.innerHTML="";
+    if(people.length===0){
+      var empty=document.createElement("p");
+      empty.className="assign-empty";
+      empty.textContent="名簿を入れると、ここで誰を「生徒A」にするか決められます。";
+      list.appendChild(empty);
+      return;
+    }
+    var maxSlot=people.reduce(function(m,p){ return Math.max(m,p.slot); },0);
+    var optionCount=Math.max(people.length+5, maxSlot+1);
+    var holderBySlot={};
+    people.forEach(function(p, i){ holderBySlot[p.slot]=i; });
+
+    people.forEach(function(p, i){
+      var row=document.createElement("div");
+      row.className="assign-row"+(p.pinned ? " is-pinned" : "");
+
+      var select=document.createElement("select");
+      select.className="assign-select";
+      select.setAttribute("data-assign-index", String(i));
+      select.setAttribute("data-assign-kind", "select");
+      select.setAttribute("aria-label", p.name+"の置き換え先");
+      for(var s=0;s<optionCount;s++){
+        var opt=document.createElement("option");
+        opt.value=String(s);
+        var label=labelFor(s, style);
+        if(s!==p.slot){
+          if(holderBySlot[s]!==undefined){
+            label+="（"+people[holderBySlot[s]].name+"と入れ替え）";
+          }else{
+            label+="（空き）";
+          }
+        }
+        opt.textContent=label;
+        select.appendChild(opt);
+      }
+      select.value=String(p.slot);
+      select.addEventListener("change", function(){
+        setPersonSlot(i, parseInt(this.value,10));
+      });
+      row.appendChild(select);
+
+      var nameBox=document.createElement("div");
+      nameBox.className="assign-name";
+      nameBox.textContent=p.name;
+      if(p.aliases && p.aliases.length>0){
+        var alias=document.createElement("span");
+        alias.className="assign-alias";
+        alias.textContent=p.aliases.join("、");
+        nameBox.appendChild(alias);
+      }
+      row.appendChild(nameBox);
+
+      var up=document.createElement("button");
+      up.type="button";
+      up.className="assign-move assign-up";
+      up.textContent="↑";
+      up.disabled=i===0;
+      up.setAttribute("data-assign-index", String(i));
+      up.setAttribute("data-assign-kind", "up");
+      up.setAttribute("aria-label", p.name+"を上へ");
+      up.addEventListener("click", function(){ movePerson(i,-1); });
+      row.appendChild(up);
+
+      var down=document.createElement("button");
+      down.type="button";
+      down.className="assign-move assign-down";
+      down.textContent="↓";
+      down.disabled=i===people.length-1;
+      down.setAttribute("data-assign-index", String(i));
+      down.setAttribute("data-assign-kind", "down");
+      down.setAttribute("aria-label", p.name+"を下へ");
+      down.addEventListener("click", function(){ movePerson(i,1); });
+      row.appendChild(down);
+
+      var pin=document.createElement("button");
+      pin.type="button";
+      pin.className="assign-pin";
+      pin.textContent=p.pinned ? "固定中" : "固定する";
+      pin.setAttribute("aria-pressed", p.pinned ? "true" : "false");
+      pin.setAttribute("data-assign-index", String(i));
+      pin.setAttribute("data-assign-kind", "pin");
+      pin.setAttribute("aria-label",
+        p.name+"を「"+labelFor(p.slot,style)+"」に"+(p.pinned ? "固定中。押すと固定を外す" : "固定する"));
+      pin.addEventListener("click", function(){ togglePersonPin(i); });
+      row.appendChild(pin);
+
+      list.appendChild(row);
+    });
+  }
+
+  // 各人の「隠す表記」一覧（敬称付きを含む）
+  function variantsFor(p){
+    var bases=[];
+    function addBase(b){
+      if(!b) return;
+      b=b.trim();
+      if(!b) return;
+      if(bases.indexOf(b)===-1) bases.push(b);
+      var noSpace=b.replace(/[\s　]+/g,"");
+      if(noSpace && bases.indexOf(noSpace)===-1) bases.push(noSpace);
+      if(b.indexOf(" ")!==-1){
+        var full=b.replace(/ /g,"　");
+        if(bases.indexOf(full)===-1) bases.push(full);
+      }
+    }
+    addBase(p.name);
+    addBase(p.family);
+    addBase(p.given);
+    p.aliases.forEach(function(a){
+      addBase(a);
+      addBase(stripHonorific(a.replace(/[\s　]+/g,"")));
+    });
+    var variants=bases.slice();
+    bases.forEach(function(b){
+      HONORIFICS.forEach(function(h){
+        var v=b+h;
+        if(variants.indexOf(v)===-1) variants.push(v);
+      });
+    });
+    return variants;
+  }
+
+  // 表記 -> 人の番号。複数人に当たる表記は ambiguous に入れる
+  function buildVariantMap(people){
+    var map={}, ambiguous={};
+    people.forEach(function(p, idx){
+      variantsFor(p).forEach(function(v){
+        if(v.length===0) return;
+        if(v in ambiguous) return;
+        if(v in map){
+          if(map[v]!==idx){ delete map[v]; ambiguous[v]=true; }
+        }else{
+          map[v]=idx;
+        }
+      });
+    });
+    return { map:map, ambiguous:Object.keys(ambiguous) };
+  }
+
+  /* ---------- 置き換え ---------- */
+
+  function replaceAllCount(text, needle, replacement){
+    if(!needle) return { text:text, count:0 };
+    var parts=text.split(needle);
+    if(parts.length===1) return { text:text, count:0 };
+    return { text:parts.join(replacement), count:parts.length-1 };
+  }
+
+  function maskContacts(text){
+    var count=0;
+    function sub(re, label){
+      text=text.replace(re, function(){ count++; return label; });
+    }
+    // メールアドレス
+    sub(/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g, "[メールアドレス]");
+    // 郵便番号（〒あり）
+    sub(/〒\s?\d{3}[-ー−]\d{4}/g, "[郵便番号]");
+    sub(/〒\s?\d{7}(?!\d)/g, "[郵便番号]");
+    // 電話番号（国際表記・ハイフンあり・なし）。郵便番号より先に隠す
+    // （090-1234-5678 の前半を郵便番号とまちがえないため）
+    sub(/\+81[- ]?\d{1,4}[- ]?\d{1,4}[- ]?\d{4}/g, "[電話番号]");
+    sub(/(?<!\d)0\d{1,4}[-ー−(（]\d{1,4}[-ー−)）]\d{4}(?!\d)/g, "[電話番号]");
+    sub(/(?<!\d)0\d{9,10}(?!\d)/g, "[電話番号]");
+    // 郵便番号（〒なし）
+    sub(/(?<!\d)\d{3}[-ー−]\d{4}(?!\d)/g, "[郵便番号]");
+    return { text:text, count:count };
+  }
+
+  var EXCLUDE_RESIDUAL = [
+    "皆","みな","母","父","兄","姉","客","子","たく","おじい","おばあ","おじ","おば",
+    "先生","誰","何","皆様","みなさま","お母","お父","お兄","お姉","お客","お子",
+    "赤ちゃん","坊","嬢","奥","旦那","ご主人","奥様"
+  ];
+  var STRIP_PREFIX = ["昨日","今日","明日","先週","今週","来週","午前","午後","その","この","あの","毎朝","毎晩","先ほど","さっき"];
+
+  function findResidual(text, ambiguousSet){
+    var found={};
+    var re=/([一-龯々]{1,4}|[ァ-ヶー]{2,6}|[ぁ-ん]{2,4})(さん|くん|ちゃん)/g;
+    var m;
+    while((m=re.exec(text))!==null){
+      var name=m[1], full=m[0];
+      // 「昨日田中さん」のような先行語を落とす
+      for(var i=0;i<STRIP_PREFIX.length;i++){
+        var pre=STRIP_PREFIX[i];
+        if(name.length>pre.length && name.indexOf(pre)===0){
+          name=name.slice(pre.length);
+          full=name+m[2];
+          break;
+        }
+      }
+      if(EXCLUDE_RESIDUAL.indexOf(name)!==-1) continue;
+      if(ambiguousSet && ambiguousSet[full]) continue; // あいまい警告で別に知らせる
+      found[full]=true;
+    }
+    return Object.keys(found);
+  }
+
+  // 「○○さん」の残り警告に、名簿へ足すボタンを付けて表示する
+  function renderResidualWarn(el, residual, noteText){
+    el.innerHTML="";
+    var head=document.createElement("b");
+    head.textContent="名簿にない名前かもしれません：";
+    el.appendChild(head);
+    el.appendChild(document.createTextNode(
+      residual.map(function(s){ return "「"+s+"」"; }).join("、")));
+    el.appendChild(document.createElement("br"));
+    el.appendChild(document.createTextNode(noteText));
+    var actions=document.createElement("div");
+    actions.className="residual-actions";
+    var seen={};
+    residual.forEach(function(full){
+      var base=stripHonorific(full);
+      if(!base || seen[base]) return;
+      seen[base]=true;
+      var btn=document.createElement("button");
+      btn.type="button";
+      btn.className="residual-add-btn";
+      btn.textContent="「"+base+"」を名簿に足す";
+      btn.addEventListener("click", function(){ addNameToRoster(base); });
+      actions.appendChild(btn);
+    });
+    if(actions.childNodes.length>0) el.appendChild(actions);
+  }
+
+  // 残り警告からワンタップで名簿に足す
+  function addNameToRoster(rawName){
+    var name=stripHonorific(String(rawName||"").trim());
+    if(!name) return;
+    var lines=rosterLines();
+    var key=rosterLineKey(name);
+    var exists=lines.some(function(line){
+      var p=parseLine(line);
+      if(!p) return false;
+      var forms=[p.name, p.family, p.given].concat(p.aliases||[]);
+      return forms.some(function(f){
+        return f && rosterLineKey(f)===key;
+      });
+    });
+    var msgEl=$("rosterImportMsg");
+    if(exists){
+      if(msgEl){
+        msgEl.textContent="「"+name+"」はすでに名簿にあります。";
+        msgEl.classList.remove("err");
+      }
+      return;
+    }
+    lines.push(name);
+    rosterEl.value=lines.join("\n");
+    convert();
+    invalidateFileResults();
+    if(msgEl){
+      msgEl.textContent="「"+name+"」を名簿に足しました（全部で "+lines.length+"人）。"
+        +(sampleMode ? "見本のため保存はされません。"
+          : (saveEl.checked ? "この端末にも保存しました。" : "保存はオフのため、この画面を閉じると消えます。"));
+      msgEl.classList.remove("err");
+    }
+  }
+
+  // 文章・セル・シート名に共通で使う名前かくし
+  // sheetSafe=true のときはシート名や数式の中でも使える表記にする
+  function buildMasker(people, style, sheetSafe){
+    var built=buildVariantMap(people);
+    var variants=Object.keys(built.map).sort(function(a,b){ return b.length-a.length; });
+    var ambiguousSet={};
+    built.ambiguous.forEach(function(v){ ambiguousSet[v]=true; });
+    return {
+      isMask: true,
+      ambiguous: built.ambiguous,
+      ambiguousSet: ambiguousSet,
+      apply: function(text){
+        var nameCount=0, contactCount=0;
+        if(!text) return { text:text, nameCount:0, contactCount:0, ambiguousInText:[] };
+        if(maskEl.checked){
+          var masked=maskContacts(text);
+          text=masked.text;
+          contactCount=masked.count;
+        }
+        variants.forEach(function(v){
+          var idx=built.map[v];
+          var r=replaceAllCount(text, v, "\uE000"+idx+"\uE001");
+          text=r.text;
+          nameCount+=r.count;
+        });
+        text=text.replace(/\uE000(\d+)\uE001/g, function(m, n){
+          var i=parseInt(n,10);
+          var slot=people[i] ? people[i].slot : i;
+          return sheetSafe ? labelForSheet(slot, style) : labelFor(slot, style);
+        });
+        var inText=[];
+        built.ambiguous.forEach(function(v){
+          if(text.indexOf(v)!==-1) inText.push(v);
+        });
+        return { text:text, nameCount:nameCount, contactCount:contactCount, ambiguousInText:inText };
+      }
+    };
+  }
+
+  // 「生徒A」等を元の名前に戻す（どの置き換え方でも戻せる）
+  function buildRestorer(people){
+    var pairs=[];
+    people.forEach(function(p){
+      var idx=p.slot;
+      var full=p.name;
+      var short=p.family || p.name.replace(/[\s　]+/g,"");
+      var bases=["生徒"+letters(idx), "[生徒"+(idx+1)+"]", "［生徒"+(idx+1)+"］", "生徒"+(idx+1)];
+      bases.forEach(function(b){ pairs.push([b, full]); });
+      bases.concat([letters(idx)]).forEach(function(b){
+        HONORIFICS.forEach(function(h){ pairs.push([b+h, short+h]); });
+      });
+      pairs.push([letters(idx)+"さん", full]);
+    });
+    var seen={}, uniq=[];
+    pairs.forEach(function(pr){
+      if(seen[pr[0]]) return;
+      seen[pr[0]]=true;
+      uniq.push(pr);
+    });
+    uniq.sort(function(a,b){ return b[0].length-a[0].length; });
+    return {
+      isMask: false,
+      ambiguous: [],
+      ambiguousSet: {},
+      apply: function(text){
+        var count=0;
+        if(!text) return { text:text, nameCount:0, contactCount:0, ambiguousInText:[] };
+        uniq.forEach(function(pr, i){
+          var r=replaceAllCount(text, pr[0], "\uE002"+i+"\uE003");
+          text=r.text;
+          count+=r.count;
+        });
+        text=text.replace(/\uE002(\d+)\uE003/g, function(m, n){
+          return uniq[parseInt(n,10)][1];
+        });
+        return { text:text, nameCount:count, contactCount:0, ambiguousInText:[] };
+      }
+    };
+  }
+
+  function convert(){
+    var people=parseRoster();
+    var style=currentStyle();
+    $("rosterCount").textContent=people.length+"人";
+
+    var masker=buildMasker(people, style, false);
+    var ambiguous=masker.ambiguous;
+
+    // 名簿側のあいまい警告（文章がなくても知らせる）
+    var ambWarn=$("ambiguousWarn");
+    if(ambiguous.length>0){
+      // 「山田」と「山田さん」のように敬称違いはまとめて出す
+      var ambBase=ambiguous.filter(function(v){
+        return !HONORIFICS.some(function(h){
+          return v.length>h.length && v.slice(-h.length)===h &&
+            ambiguous.indexOf(v.slice(0,-h.length))!==-1;
+        });
+      });
+      var shown=ambBase.slice(0,12).join("、");
+      if(ambBase.length>12) shown+=" など"+ambBase.length+"件";
+      ambWarn.innerHTML="<b>同じ表記が複数人に当たります：</b>"+escapeHtml(shown)+
+        "<br>この表記は、まちがえて置き換えないよう隠しません。フルネームや名で書くと隠せます。";
+      ambWarn.classList.add("show");
+    }else{
+      ambWarn.classList.remove("show");
+      ambWarn.innerHTML="";
+    }
+
+    renderMapping(people, style);
+    renderAssignments(people, style);
+
+    var text=sourceEl.value;
+    var nameCount=0, contactCount=0;
+    var ambiguousInText=[];
+
+    if(text){
+      var applied=masker.apply(text);
+      text=applied.text;
+      nameCount=applied.nameCount;
+      contactCount=applied.contactCount;
+      ambiguousInText=applied.ambiguousInText;
+    }
+
+    resultEl.value=text;
+
+    var countEl=$("convertCount");
+    if(!sourceEl.value){
+      countEl.textContent="まだ変換していません";
+    }else if(people.length===0){
+      countEl.innerHTML="名簿が空のため、名前は隠れていません";
+    }else{
+      var msg="名前を <b>"+nameCount+"件</b> 隠しました";
+      if(maskEl.checked) msg+="（電話・メール・郵便番号 "+contactCount+"件）";
+      countEl.innerHTML=msg;
+    }
+
+    // 残った敬称付き表記の警告（ワンタップで名簿に足せる）
+    var residual=text ? findResidual(text, masker.ambiguousSet) : [];
+    var resWarn=$("residualWarn");
+    if(residual.length>0){
+      renderResidualWarn(resWarn, residual,
+        "この表記は隠れていません。生徒の名前なら、ボタンを押すだけで名簿に足せます。");
+      resWarn.classList.add("show");
+    }else{
+      resWarn.classList.remove("show");
+      resWarn.innerHTML="";
+    }
+
+    // 「山田さん」の中の「山田」は重ねて出さない
+    ambiguousInText.sort(function(a,b){ return b.length-a.length; });
+    ambiguousInText=ambiguousInText.filter(function(v, i, arr){
+      return !arr.some(function(other, j){ return j<i && other.indexOf(v)!==-1; });
+    });
+    var leftWarn=$("leftWarn");
+    if(ambiguousInText.length>0){
+      leftWarn.innerHTML="<b>複数人に当たるため隠さなかった表記：</b>"+
+        ambiguousInText.map(function(s){ return "「"+escapeHtml(s)+"」"; }).join("、")+
+        "<br>誰のことか決められないため、そのまま残しています。";
+      leftWarn.classList.add("show");
+    }else{
+      leftWarn.classList.remove("show");
+      leftWarn.innerHTML="";
+    }
+
+    $("copyBtn").disabled = !text;
+    convertReverse(people);
+    persist();
+  }
+
+  /* ---------- 逆変換 ---------- */
+
+  function convertReverse(people){
+    people = people || parseRoster();
+    var text=reverseSourceEl.value;
+    var count=0;
+    if(text && people.length>0){
+      var applied=buildRestorer(people).apply(text);
+      text=applied.text;
+      count=applied.nameCount;
+    }
+    reverseResultEl.value=text;
+    var rc=$("reverseCount");
+    if(!reverseSourceEl.value){
+      rc.textContent="";
+    }else if(people.length===0){
+      rc.textContent="名簿が空のため、名前は戻りません";
+    }else{
+      rc.innerHTML="名前を <b>"+count+"件</b> 戻しました";
+    }
+    $("reverseCopyBtn").disabled = !text;
+  }
+
+  /* ---------- 対応表 ---------- */
+
+  function escapeHtml(s){
+    return s.replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  function renderMapping(people, style){
+    var inner=$("mappingInner");
+    if(people.length===0){
+      inner.innerHTML='<p class="hint" style="margin:0">名簿を入れると、ここに対応表が出ます。</p>';
+      return;
+    }
+    var rows=people.slice()
+      .sort(function(a,b){ return a.slot-b.slot; })
+      .map(function(p){
+        var i=p.slot;
+        var others=[labelFor(i,"student"), labelFor(i,"san"), labelFor(i,"bracket")]
+          .filter(function(l){ return l!==labelFor(i,style); }).join(" / ");
+        return "<tr><td class=\"label-cell\">"+escapeHtml(labelFor(i,style))+
+          (p.pinned ? "（固定）" : "")+"</td>"+
+          "<td>"+escapeHtml(p.name)+"</td>"+
+          "<td class=\"note\">"+escapeHtml(others)+"</td></tr>";
+      }).join("");
+    inner.innerHTML="<table><thead><tr><th>置き換え</th><th>名前</th><th>ほかの書き方</th></tr></thead><tbody>"+
+      rows+"</tbody></table>";
+  }
+
+  /* ---------- 保存 ---------- */
+
+  function persist(){
+    if(sampleMode) return;
+    lsSet(LS.save, saveEl.checked ? "1" : "0");
+    lsSet(LS.style, currentStyle());
+    lsSet(LS.contact, maskEl.checked ? "1" : "0");
+    if(saveEl.checked){
+      lsSet(LS.roster, rosterEl.value);
+      lsSet(LS.assign, JSON.stringify({
+        v:1, current:assignCurrent, orphans:assignOrphans
+      }));
+    }else{
+      lsDel(LS.roster);
+      lsDel(LS.assign);
+    }
+  }
+
+  function restore(){
+    var save=lsGet(LS.save);
+    saveEl.checked = save===null ? true : save==="1";
+    if(saveEl.checked){
+      var r=lsGet(LS.roster);
+      if(r) rosterEl.value=r;
+      var savedAssign=lsGet(LS.assign);
+      if(savedAssign){
+        try{
+          var parsedAssign=JSON.parse(savedAssign);
+          assignCurrent=sanitizeAssignList(parsedAssign.current);
+          assignOrphans=sanitizeAssignList(parsedAssign.orphans);
+        }catch(e){
+          assignCurrent=[];
+          assignOrphans=[];
+        }
+      }
+    }
+    var style=lsGet(LS.style);
+    if(style){
+      var radio=document.querySelector('input[name="style"][value="'+style+'"]');
+      if(radio) radio.checked=true;
+    }
+    var contact=lsGet(LS.contact);
+    maskEl.checked = contact===null ? true : contact==="1";
+  }
+
+  /* ---------- コピー ---------- */
+
+  function copyFrom(textarea, btn, defaultLabel){
+    var text=textarea.value;
+    if(!text) return;
+    function done(){
+      btn.textContent="コピーしました";
+      btn.classList.add("copy-done");
+      setTimeout(function(){
+        btn.textContent=defaultLabel;
+        btn.classList.remove("copy-done");
+      }, 1800);
+    }
+    function fallback(){
+      textarea.removeAttribute("readonly");
+      textarea.select();
+      textarea.setSelectionRange(0, text.length);
+      try{ document.execCommand("copy"); }catch(e){}
+      textarea.setAttribute("readonly","");
+      if(window.getSelection) window.getSelection().removeAllRanges();
+      done();
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    }else{
+      fallback();
+    }
+  }
+
+  /* ---------- 見本 ---------- */
+
+  $("sampleBtn").addEventListener("click", function(){
+    if(!sampleMode){
+      sampleStash={
+        roster:rosterEl.value,
+        source:sourceEl.value,
+        reverse:reverseSourceEl.value,
+        assignCurrent:assignCurrent,
+        assignOrphans:assignOrphans
+      };
+    }
+    sampleMode=true;
+    assignCurrent=[];
+    assignOrphans=[];
+    pendingAssign=null;
+    assignMsg("");
+    rosterEl.value="山田 太郎、やまだたろう、たろう\n佐藤 花、さとうはな、はな";
+    sourceEl.value=
+      "山田 太郎さんは朝から元気で、太郎くんは給食を全部食べました。\n"+
+      "佐藤花ちゃんは図工の時間に集中していて、花さんは友だちに色鉛筆を貸していました。\n"+
+      "やまだたろうの連絡帳は明日返します。保護者の連絡先は 090-1234-5678、"+
+      "メールは example@example.com、住所は〒123-4567です。\n"+
+      "鈴木さんにも同じ内容を伝えました。";
+    reverseSourceEl.value="生徒Aは給食の場面で意欲が高まっています。生徒Bさんには、見通しを持てる声かけが合っていそうです。";
+    $("sampleBanner").classList.add("show");
+    clearBackupState();
+    clearRosterImportState();
+    convert();
+    invalidateFileResults();
+  });
+
+  $("sampleRestoreBtn").addEventListener("click", function(){
+    if(sampleStash){
+      rosterEl.value=sampleStash.roster;
+      sourceEl.value=sampleStash.source;
+      reverseSourceEl.value=sampleStash.reverse;
+      assignCurrent=sampleStash.assignCurrent||[];
+      assignOrphans=sampleStash.assignOrphans||[];
+    }
+    pendingAssign=null;
+    assignMsg("");
+    sampleMode=false;
+    sampleStash=null;
+    $("sampleBanner").classList.remove("show");
+    clearBackupState();
+    clearRosterImportState();
+    convert();
+    invalidateFileResults();
+  });
+
+  /* ---------- ファイル変換 ---------- */
+
+  var SUPPORTED_EXTS=["xlsx","docx","pptx","odt","ods","txt","md","csv","tsv","pdf"];
+  var SUPPORTED_LABEL=".xlsx / .docx / .pptx / .odt / .ods / .txt / .md / .csv / .tsv / .pdf（文字取り出し）";
+  var MAX_FILE_BYTES=30*1024*1024;
+
+  function newStats(){
+    return { nameCount:0, contactCount:0, sheetNameCount:0, residual:{}, ambiguous:{} };
+  }
+  // transformerで置き換え、件数と警告をstatsへためる
+  function trackApply(stats, transformer, text, opts){
+    opts=opts||{};
+    if(!text) return text;
+    var r=transformer.apply(text);
+    var mult=opts.multiplier||1;
+    if(opts.count!==false){
+      if(opts.sheet) stats.sheetNameCount+=r.nameCount*mult;
+      else stats.nameCount+=r.nameCount*mult;
+      stats.contactCount+=r.contactCount*mult;
+    }
+    if(transformer.isMask){
+      r.ambiguousInText.forEach(function(v){ stats.ambiguous[v]=true; });
+      if(opts.residual!==false){
+        findResidual(r.text, transformer.ambiguousSet).forEach(function(v){
+          stats.residual[v]=true;
+        });
+      }
+    }
+    return r.text;
+  }
+  function cleanAmbiguousList(stats){
+    var list=Object.keys(stats.ambiguous).sort(function(a,b){ return b.length-a.length; });
+    return list.filter(function(v,i,arr){
+      return !arr.some(function(other,j){ return j<i && other.indexOf(v)!==-1; });
+    });
+  }
+
+  /* --- ZIP読み書き（xlsx/docx/pptx/odt/odsの中身。外部ライブラリなし） --- */
+
+  var CRC_TABLE=null;
+  function crc32(bytes){
+    if(!CRC_TABLE){
+      CRC_TABLE=[];
+      for(var n=0;n<256;n++){
+        var c=n;
+        for(var k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);
+        CRC_TABLE[n]=c>>>0;
+      }
+    }
+    var crc=0xFFFFFFFF;
+    for(var i=0;i<bytes.length;i++) crc=CRC_TABLE[(crc^bytes[i])&0xFF]^(crc>>>8);
+    return (crc^0xFFFFFFFF)>>>0;
+  }
+
+  function inflateRaw(bytes){
+    if(typeof DecompressionStream==="undefined"){
+      return Promise.reject(new Error("このブラウザでは圧縮されたファイルを開けません。新しいブラウザで開いてください。"));
+    }
+    var stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return new Response(stream).arrayBuffer().then(function(buf){ return new Uint8Array(buf); });
+  }
+  function inflateZlib(bytes){
+    if(typeof DecompressionStream==="undefined"){
+      return Promise.reject(new Error("このブラウザでは圧縮されたファイルを開けません。新しいブラウザで開いてください。"));
+    }
+    var stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
+    return new Response(stream).arrayBuffer().then(function(buf){ return new Uint8Array(buf); });
+  }
+
+  // ZIPを展開して [{name, data:Uint8Array}] を返す
+  function readZip(buffer){
+    var bytes=new Uint8Array(buffer);
+    var view=new DataView(buffer);
+    var eocd=-1;
+    var start=Math.max(0, bytes.length-65557);
+    for(var i=bytes.length-22;i>=start;i--){
+      if(view.getUint32(i,true)===0x06054b50){ eocd=i; break; }
+    }
+    if(eocd===-1) throw new Error("ファイルが壊れているか、対応していない形式です。");
+    var count=view.getUint16(eocd+10,true);
+    var cdOffset=view.getUint32(eocd+16,true);
+    if(count===0xFFFF||cdOffset===0xFFFFFFFF){
+      throw new Error("ファイルが大きすぎるため、このツールでは開けません。");
+    }
+    var entries=[];
+    var pos=cdOffset;
+    var decoder=new TextDecoder("utf-8");
+    for(var n=0;n<count;n++){
+      if(pos+46>bytes.length||view.getUint32(pos,true)!==0x02014b50){
+        throw new Error("ファイルが壊れているため開けませんでした。");
+      }
+      var flags=view.getUint16(pos+8,true);
+      var method=view.getUint16(pos+10,true);
+      var compSize=view.getUint32(pos+20,true);
+      var nameLen=view.getUint16(pos+28,true);
+      var extraLen=view.getUint16(pos+30,true);
+      var commentLen=view.getUint16(pos+32,true);
+      var localOffset=view.getUint32(pos+42,true);
+      var name=decoder.decode(bytes.subarray(pos+46,pos+46+nameLen));
+      if(flags&1) throw new Error("パスワード付きファイルには対応していません。パスワードを外してから入れてください。");
+      if(compSize===0xFFFFFFFF) throw new Error("ファイルが大きすぎるため、このツールでは開けません。");
+      entries.push({ name:name, method:method, compSize:compSize, localOffset:localOffset });
+      pos+=46+nameLen+extraLen+commentLen;
+    }
+    var chain=Promise.resolve();
+    entries.forEach(function(entry){
+      chain=chain.then(function(){
+        var lo=entry.localOffset;
+        if(lo+30>bytes.length||view.getUint32(lo,true)!==0x04034b50){
+          throw new Error("ファイルが壊れているため開けませんでした。");
+        }
+        var lNameLen=view.getUint16(lo+26,true);
+        var lExtraLen=view.getUint16(lo+28,true);
+        var dataStart=lo+30+lNameLen+lExtraLen;
+        var comp=bytes.subarray(dataStart,dataStart+entry.compSize);
+        if(entry.method===0){
+          entry.data=new Uint8Array(comp);
+          return null;
+        }
+        if(entry.method===8){
+          return inflateRaw(comp).then(function(data){ entry.data=data; });
+        }
+        throw new Error("このファイルの圧縮方式には対応していません。");
+      });
+    });
+    return chain.then(function(){
+      return entries.map(function(e){ return { name:e.name, data:e.data }; });
+    });
+  }
+
+  // 無圧縮ZIPとして書き出す（中身はそのまま。サイズは少し増えることがある）
+  function writeZip(entries){
+    var encoder=new TextEncoder();
+    var chunks=[], central=[], offset=0;
+    var now=new Date();
+    var dosTime=((now.getHours()&31)<<11)|((now.getMinutes()&63)<<5)|((Math.floor(now.getSeconds()/2))&31);
+    var dosDate=(((Math.max(1980,now.getFullYear())-1980)&127)<<9)|(((now.getMonth()+1)&15)<<5)|(now.getDate()&31);
+    entries.forEach(function(entry){
+      var nameBytes=encoder.encode(entry.name);
+      var data=entry.data;
+      var crc=crc32(data);
+      var local=new DataView(new ArrayBuffer(30));
+      local.setUint32(0,0x04034b50,true);
+      local.setUint16(4,20,true);
+      local.setUint16(6,0x0800,true); // UTF-8ファイル名
+      local.setUint16(8,0,true);      // 無圧縮
+      local.setUint16(10,dosTime,true);
+      local.setUint16(12,dosDate,true);
+      local.setUint32(14,crc,true);
+      local.setUint32(18,data.length,true);
+      local.setUint32(22,data.length,true);
+      local.setUint16(26,nameBytes.length,true);
+      local.setUint16(28,0,true);
+      chunks.push(new Uint8Array(local.buffer), nameBytes, data);
+
+      var cen=new DataView(new ArrayBuffer(46));
+      cen.setUint32(0,0x02014b50,true);
+      cen.setUint16(4,20,true);
+      cen.setUint16(6,20,true);
+      cen.setUint16(8,0x0800,true);
+      cen.setUint16(10,0,true);
+      cen.setUint16(12,dosTime,true);
+      cen.setUint16(14,dosDate,true);
+      cen.setUint32(16,crc,true);
+      cen.setUint32(20,data.length,true);
+      cen.setUint32(24,data.length,true);
+      cen.setUint16(28,nameBytes.length,true);
+      cen.setUint32(42,offset,true);
+      central.push(new Uint8Array(cen.buffer), nameBytes);
+      offset+=30+nameBytes.length+data.length;
+    });
+    var centralSize=central.reduce(function(s,c){ return s+c.length; },0);
+    var end=new DataView(new ArrayBuffer(22));
+    end.setUint32(0,0x06054b50,true);
+    end.setUint16(8,entries.length,true);
+    end.setUint16(10,entries.length,true);
+    end.setUint32(12,centralSize,true);
+    end.setUint32(16,offset,true);
+    return new Blob(chunks.concat(central,[new Uint8Array(end.buffer)]),
+      { type:"application/octet-stream" });
+  }
+
+  /* --- Office / OpenDocument（ZIPの中のXMLだけを書き換え、書式や画像はそのまま残す） --- */
+
+  function localNameOf(el){
+    return el.localName || (el.tagName||"").split(":").pop();
+  }
+  function ancestorsOf(node){
+    var list=[], p=node.parentNode;
+    while(p && p.nodeType===1){ list.push(p); p=p.parentNode; }
+    return list;
+  }
+  function isGroupElement(el){
+    var n=localNameOf(el);
+    return n==="p"||n==="h"||n==="si"||n==="is";
+  }
+  var GROUP_SKIP={ rPh:true, rt:true, annotation:true, note:true, instrText:true };
+
+  // 段落・セル文字列など、ランに分かれた文字列をまとめて置き換える
+  function processGroups(doc, ctx, partName){
+    var processed=[];
+    var groups=Array.prototype.slice.call(doc.getElementsByTagName("*")).filter(isGroupElement);
+    var siIndex=0;
+    groups.forEach(function(group){
+      var gName=localNameOf(group);
+      var multiplier=1;
+      if(partName==="xl/sharedStrings.xml" && gName==="si"){
+        multiplier=(ctx.sharedUsage && ctx.sharedUsage[siIndex]) || 1;
+        siIndex++;
+      }
+      // ODSの数値・日付セルは表示文字列も変えない
+      if(ctx.ext==="ods"){
+        var cell=ancestorsOf(group).filter(function(a){ return localNameOf(a)==="table-cell"; })[0];
+        if(cell){
+          var vt=cell.getAttribute("office:value-type");
+          if(vt && vt!=="string") return;
+        }
+      }
+      var items=[]; // {node} または {sep}
+      (function walk(node){
+        Array.prototype.forEach.call(node.childNodes, function(child){
+          if(child.nodeType===3){
+            if(ctx.isOdf || (child.parentNode && localNameOf(child.parentNode)==="t")){
+              items.push({ node:child });
+            }
+            return;
+          }
+          if(child.nodeType!==1) return;
+          var ln=localNameOf(child);
+          if(isGroupElement(child) || GROUP_SKIP[ln]) return;
+          if(ln==="br"||ln==="cr"||ln==="line-break"){ items.push({ sep:"\n" }); return; }
+          if(ln==="tab"){ items.push({ sep:"\t" }); return; }
+          if(ln==="s" && ctx.isOdf){
+            var cnt=parseInt(child.getAttribute("text:c")||"1",10);
+            items.push({ sep:new Array((isNaN(cnt)?1:cnt)+1).join(" ") });
+            return;
+          }
+          walk(child);
+        });
+      })(group);
+      var textItems=items.filter(function(it){ return it.node; });
+      if(textItems.length===0) return;
+      var joined=items.map(function(it){ return it.node?it.node.nodeValue:it.sep; }).join("");
+      if(!joined) return;
+      var countIt = !(partName.indexOf("docProps/")===0 || partName==="meta.xml" || partName==="settings.xml");
+      var appliedJoined=trackApply(ctx.stats, ctx.normal, joined,
+        { multiplier:multiplier, count:countIt });
+      var perNode=textItems.map(function(it){ return ctx.normal.apply(it.node.nodeValue).text; });
+      var perNodeJoined=items.map(function(it){
+        return it.node ? perNode[textItems.indexOf(it)] : it.sep;
+      }).join("");
+      if(perNodeJoined===appliedJoined){
+        textItems.forEach(function(it,i){ it.node.nodeValue=perNode[i]; });
+      }else{
+        // 名前がランをまたいでいた場合：先頭にまとめる（その段落の部分的な書式は崩れることがある）
+        textItems.forEach(function(it,i){ it.node.nodeValue=(i===0?appliedJoined:""); });
+      }
+      textItems.forEach(function(it){
+        processed.push(it.node);
+        var parent=it.node.parentNode;
+        if(parent && localNameOf(parent)==="t" && /^\s|\s$/.test(it.node.nodeValue)){
+          parent.setAttribute("xml:space","preserve");
+        }
+      });
+    });
+    return processed;
+  }
+
+  function dedupeSheetNames(names){
+    var seen={};
+    return names.map(function(name){
+      var base=name.replace(/[\[\]:*?\/\\]/g,"").replace(/^'+|'+$/g,"").trim();
+      if(!base) base="シート";
+      if(base.length>31) base=base.slice(0,31);
+      var candidate=base, n=2;
+      while(seen[candidate.toLowerCase()]){
+        var suffix=" ("+n+")";
+        candidate=base.slice(0,31-suffix.length)+suffix;
+        n++;
+      }
+      seen[candidate.toLowerCase()]=true;
+      return candidate;
+    });
+  }
+
+  function processXmlPart(entry, ctx){
+    var text=new TextDecoder("utf-8").decode(entry.data);
+    var doc=new DOMParser().parseFromString(text,"text/xml");
+    if(doc.getElementsByTagName("parsererror").length>0){
+      throw new Error("ファイルの中身が壊れているため開けませんでした。");
+    }
+    var partName=entry.name;
+    var isDocProps=partName.indexOf("docProps/")===0||partName==="meta.xml"||partName==="settings.xml";
+
+    // シート名（重複しないようにまとめて処理）
+    var sheetEls=[];
+    if(partName==="xl/workbook.xml"){
+      sheetEls=Array.prototype.slice.call(doc.getElementsByTagName("*"))
+        .filter(function(el){ return localNameOf(el)==="sheet"; });
+    }else if(ctx.ext==="ods" && partName==="content.xml"){
+      sheetEls=Array.prototype.slice.call(doc.getElementsByTagName("*"))
+        .filter(function(el){ return localNameOf(el)==="table"; });
+    }
+    if(sheetEls.length>0){
+      var newNames=dedupeSheetNames(sheetEls.map(function(el){
+        return trackApply(ctx.stats, ctx.sheetSafe, el.getAttribute("name")||"",
+          { sheet:true });
+      }));
+      sheetEls.forEach(function(el,i){ el.setAttribute("name",newNames[i]); });
+      // 数式の再計算をExcelに任せる
+      Array.prototype.forEach.call(doc.getElementsByTagName("*"), function(el){
+        if(localNameOf(el)==="calcPr") el.setAttribute("fullCalcOnLoad","1");
+      });
+    }
+
+    var processed=processGroups(doc, ctx, partName);
+
+    // 段落以外の文字列（数式・グラフの値・ヘッダー/フッター・文書プロパティなど）
+    var walker=doc.createTreeWalker(doc, NodeFilter.SHOW_TEXT);
+    var textNodes=[], node;
+    while((node=walker.nextNode())) textNodes.push(node);
+    textNodes.forEach(function(tn){
+      if(processed.indexOf(tn)!==-1 || !tn.nodeValue) return;
+      var parent=tn.parentNode;
+      if(!parent || parent.nodeType!==1) return;
+      var pn=localNameOf(parent);
+      var anc=ancestorsOf(tn).map(localNameOf);
+      if(pn==="instrText") return;
+      if(anc.indexOf("rPh")!==-1 || anc.indexOf("rt")!==-1){
+        tn.nodeValue=trackApply(ctx.stats, ctx.normal, tn.nodeValue,
+          { count:false, residual:false });
+        return;
+      }
+      if(pn==="f" || pn==="definedName"){
+        tn.nodeValue=trackApply(ctx.stats, ctx.sheetSafe, tn.nodeValue,
+          { residual:false });
+        return;
+      }
+      if(ctx.ext==="xlsx" && /^xl\/worksheets\//.test(partName)){
+        var cell=ancestorsOf(tn).filter(function(a){ return localNameOf(a)==="c"; })[0];
+        if(pn==="v" && cell && cell.getAttribute("t")==="str"){
+          tn.nodeValue=trackApply(ctx.stats, ctx.normal, tn.nodeValue, {});
+        }else if(/^(odd|even|first)(Header|Footer)$/.test(pn)){
+          tn.nodeValue=trackApply(ctx.stats, ctx.normal, tn.nodeValue, {});
+        }
+        return; // 数値・日付セルの値は変えない
+      }
+      if(pn==="v" && partName.indexOf("/charts/")===-1 && ctx.ext==="xlsx") return;
+      tn.nodeValue=trackApply(ctx.stats, ctx.normal, tn.nodeValue,
+        { count:!isDocProps, residual:false });
+    });
+
+    // 属性に入った名前（作成者・図形名・ハイパーリンク先など）
+    Array.prototype.forEach.call(doc.getElementsByTagName("*"), function(el){
+      if(sheetEls.indexOf(el)!==-1 && partName==="xl/workbook.xml") {
+        // シート名は処理済み。ほかの属性は対象外
+        return;
+      }
+      Array.prototype.slice.call(el.attributes||[]).forEach(function(attr){
+        var an=attr.localName||attr.name.split(":").pop();
+        var value=attr.value;
+        if(!value) return;
+        if(an==="name"){
+          if(partName==="styles.xml") return; // スタイル名は参照が壊れるため触らない
+          if(ctx.ext==="ods" && partName==="content.xml" && localNameOf(el)==="table") return;
+          el.setAttribute(attr.name, trackApply(ctx.stats, ctx.sheetSafe, value,
+            { count:false, residual:false }));
+        }else if(an==="formula"){
+          el.setAttribute(attr.name, trackApply(ctx.stats, ctx.sheetSafe, value,
+            { residual:false }));
+        }else if(an==="location"){
+          el.setAttribute(attr.name, trackApply(ctx.stats, ctx.sheetSafe, value,
+            { count:false, residual:false }));
+        }else if(["author","title","descr","tooltip","display","alt","Target","displayName"].indexOf(an)!==-1){
+          el.setAttribute(attr.name, trackApply(ctx.stats, ctx.normal, value,
+            { count:false, residual:false }));
+        }
+      });
+    });
+
+    var serialized=new XMLSerializer().serializeToString(doc);
+    if(serialized.indexOf("<?xml")!==0){
+      serialized='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'+serialized;
+    }
+    return new TextEncoder().encode(serialized);
+  }
+
+  var OFFICE_MIME={
+    xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    pptx:"application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    odt:"application/vnd.oasis.opendocument.text",
+    ods:"application/vnd.oasis.opendocument.spreadsheet"
+  };
+  var OFFICE_REQUIRED={
+    xlsx:"xl/workbook.xml", docx:"word/document.xml", pptx:"ppt/presentation.xml",
+    odt:"content.xml", ods:"content.xml"
+  };
+  function officePartSelected(ext, name){
+    if(/\.rels$/.test(name)) return true;
+    if(/^docProps\/.*\.xml$/.test(name)) return true;
+    if(ext==="xlsx"){
+      return /^xl\/(workbook|sharedStrings)\.xml$/.test(name)
+        || /^xl\/worksheets\/[^\/]+\.xml$/.test(name)
+        || /^xl\/comments[^\/]*\.xml$/.test(name)
+        || /^xl\/(drawings|charts|tables|persons)\/.*\.xml$/.test(name);
+    }
+    if(ext==="docx"){
+      return /^word\/(document|header\d*|footer\d*|footnotes|endnotes|comments)\.xml$/.test(name)
+        || /^word\/glossary\/document\.xml$/.test(name)
+        || /^word\/charts\/.*\.xml$/.test(name);
+    }
+    if(ext==="pptx"){
+      return /^ppt\/(slides|notesSlides|slideMasters|slideLayouts|notesMasters|handoutMasters)\/[^\/]+\.xml$/.test(name)
+        || /^ppt\/(charts|diagrams)\/.*\.xml$/.test(name);
+    }
+    // odt / ods
+    return ["content.xml","styles.xml","meta.xml","settings.xml"].indexOf(name)!==-1;
+  }
+
+  function processOfficeFile(buffer, ext, transformers, stats){
+    return readZip(buffer).then(function(entries){
+      var names=entries.map(function(e){ return e.name; });
+      if(names.indexOf(OFFICE_REQUIRED[ext])===-1){
+        throw new Error("."+ext+" ファイルとして開けませんでした。拡張子と中身が合っているか確かめてください。");
+      }
+      var ctx={
+        ext:ext, stats:stats,
+        normal:transformers.normal, sheetSafe:transformers.sheetSafe,
+        isOdf:(ext==="odt"||ext==="ods"), sharedUsage:null
+      };
+      // 共有文字列が何セルで使われているか数える（件数をセル数に合わせる）
+      if(ext==="xlsx" && names.indexOf("xl/sharedStrings.xml")!==-1){
+        ctx.sharedUsage=[];
+        entries.forEach(function(entry){
+          if(!/^xl\/worksheets\/[^\/]+\.xml$/.test(entry.name)) return;
+          var doc=new DOMParser().parseFromString(
+            new TextDecoder("utf-8").decode(entry.data),"text/xml");
+          Array.prototype.forEach.call(doc.getElementsByTagName("*"), function(el){
+            if(localNameOf(el)!=="c" || el.getAttribute("t")!=="s") return;
+            Array.prototype.forEach.call(el.childNodes, function(child){
+              if(child.nodeType===1 && localNameOf(child)==="v"){
+                var idx=parseInt(child.textContent,10);
+                if(!isNaN(idx)) ctx.sharedUsage[idx]=(ctx.sharedUsage[idx]||0)+1;
+              }
+            });
+          });
+        });
+      }
+      // calcChainは古くなるとExcelが修復を求めるため外す
+      var hasCalcChain=names.indexOf("xl/calcChain.xml")!==-1;
+      var out=[];
+      entries.forEach(function(entry){
+        if(entry.name==="xl/calcChain.xml") return;
+        if(hasCalcChain && (entry.name==="[Content_Types].xml" || entry.name==="xl/_rels/workbook.xml.rels")){
+          var doc=new DOMParser().parseFromString(
+            new TextDecoder("utf-8").decode(entry.data),"text/xml");
+          Array.prototype.slice.call(doc.getElementsByTagName("*")).forEach(function(el){
+            var part=el.getAttribute("PartName")||"";
+            var type=el.getAttribute("Type")||"";
+            if(part==="/xl/calcChain.xml" || /calcChain$/.test(type)){
+              el.parentNode.removeChild(el);
+            }
+          });
+          var s=new XMLSerializer().serializeToString(doc);
+          if(s.indexOf("<?xml")!==0) s='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'+s;
+          out.push({ name:entry.name, data:new TextEncoder().encode(s) });
+          return;
+        }
+        if(officePartSelected(ext, entry.name)){
+          out.push({ name:entry.name, data:processXmlPart(entry, ctx) });
+        }else{
+          out.push(entry);
+        }
+      });
+      // OpenDocumentは mimetype を先頭に置く決まり
+      if(ctx.isOdf){
+        var mi=out.findIndex(function(e){ return e.name==="mimetype"; });
+        if(mi>0){ var m=out.splice(mi,1)[0]; out.unshift(m); }
+      }
+      var blob=writeZip(out);
+      return new Blob([blob], { type:OFFICE_MIME[ext] });
+    });
+  }
+
+  /* --- テキスト系 --- */
+
+  function decodeTextFile(buffer){
+    var bytes=new Uint8Array(buffer);
+    var hadBom=bytes.length>=3 && bytes[0]===0xEF && bytes[1]===0xBB && bytes[2]===0xBF;
+    try{
+      return { text:new TextDecoder("utf-8",{ fatal:true }).decode(bytes), hadBom:hadBom };
+    }catch(e){
+      // Excelで作ったCSVなど、Shift_JISのことがある
+      try{
+        return { text:new TextDecoder("shift_jis").decode(bytes), hadBom:false };
+      }catch(e2){
+        throw new Error("文字コードを読み取れませんでした。UTF-8で保存し直してから入れてください。");
+      }
+    }
+  }
+
+  function parseDelimited(text, delimiter){
+    var rows=[], row=[], field="", inQuotes=false, i=0;
+    if(text.charCodeAt(0)===0xFEFF) text=text.slice(1);
+    while(i<text.length){
+      var ch=text[i];
+      if(inQuotes){
+        if(ch==='"'){
+          if(text[i+1]==='"'){ field+='"'; i+=2; }
+          else{ inQuotes=false; i++; }
+        }else{ field+=ch; i++; }
+      }else if(ch==='"' && field===""){
+        inQuotes=true; i++;
+      }else if(ch===delimiter){
+        row.push(field); field=""; i++;
+      }else if(ch==="\r"||ch==="\n"){
+        if(ch==="\r" && text[i+1]==="\n") i++;
+        row.push(field); field="";
+        rows.push(row); row=[];
+        i++;
+      }else{ field+=ch; i++; }
+    }
+    if(field!=="" || row.length>0){ row.push(field); rows.push(row); }
+    return rows;
+  }
+  function serializeDelimited(rows, delimiter){
+    return rows.map(function(row){
+      return row.map(function(field){
+        if(field.indexOf(delimiter)!==-1 || field.indexOf('"')!==-1 ||
+           field.indexOf("\n")!==-1 || field.indexOf("\r")!==-1){
+          return '"'+field.replace(/"/g,'""')+'"';
+        }
+        return field;
+      }).join(delimiter);
+    }).join("\r\n")+"\r\n";
+  }
+
+  function processTextFile(buffer, ext, transformers, stats){
+    var decoded=decodeTextFile(buffer);
+    var text=decoded.text;
+    if(!text.trim()) throw new Error("ファイルの中身が空です。");
+    var outText;
+    if(ext==="csv"||ext==="tsv"){
+      var delimiter=ext==="csv"?",":"\t";
+      var rows=parseDelimited(text, delimiter);
+      rows=rows.map(function(row){
+        return row.map(function(cell){
+          return trackApply(stats, transformers.normal, cell, {});
+        });
+      });
+      outText="\uFEFF"+serializeDelimited(rows, delimiter);
+    }else{
+      outText=trackApply(stats, transformers.normal, text, {});
+      if(decoded.hadBom && outText.charCodeAt(0)!==0xFEFF) outText="\uFEFF"+outText;
+    }
+    var mime=ext==="md"?"text/markdown":ext==="csv"?"text/csv":"text/plain";
+    return new Blob([outText], { type:mime+";charset=utf-8" });
+  }
+
+  /* --- PDFの文字取り出し（端末内のみ。見た目ではなくテキストで返す） --- */
+
+  function bytesToLatin1(bytes){
+    var out="", chunk=8192;
+    for(var i=0;i<bytes.length;i+=chunk){
+      out+=String.fromCharCode.apply(null, bytes.subarray(i,i+chunk));
+    }
+    return out;
+  }
+  function hexToBytes(hex){
+    hex=hex.replace(/\s+/g,"");
+    if(hex.length%2) hex+="0";
+    var bytes=new Uint8Array(hex.length/2);
+    for(var i=0;i<bytes.length;i++) bytes[i]=parseInt(hex.substr(i*2,2),16);
+    return bytes;
+  }
+  function utf16beToString(bytes){
+    var out="";
+    for(var i=0;i+1<bytes.length;i+=2){
+      out+=String.fromCharCode((bytes[i]<<8)|bytes[i+1]);
+    }
+    return out;
+  }
+
+  function pdfStreamData(obj){
+    if(!obj || !obj.stream) return Promise.resolve(null);
+    if(/\/FlateDecode\b/.test(obj.dict)){
+      return inflateZlib(obj.stream).catch(function(){ return null; });
+    }
+    if(/\/Filter\b/.test(obj.dict)) return Promise.resolve(null); // 画像など対象外の圧縮
+    return Promise.resolve(obj.stream);
+  }
+
+  function parseToUnicode(text){
+    var map={}, codeLen=2;
+    function addRange(src1, src2, dstList){
+      codeLen=src1.length/2;
+      var start=parseInt(src1,16), end=parseInt(src2,16);
+      for(var code=start;code<=end && code-start<dstList.length;code++){
+        map[code]=dstList[code-start];
+      }
+    }
+    var section, re;
+    re=/beginbfchar([\s\S]*?)endbfchar/g;
+    while((section=re.exec(text))!==null){
+      var lineRe=/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g, m;
+      while((m=lineRe.exec(section[1]))!==null){
+        codeLen=m[1].length/2;
+        map[parseInt(m[1],16)]=utf16beToString(hexToBytes(m[2]));
+      }
+    }
+    re=/beginbfrange([\s\S]*?)endbfrange/g;
+    while((section=re.exec(text))!==null){
+      var body=section[1];
+      var arrRe=/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*\[([^\]]*)\]/g, am;
+      while((am=arrRe.exec(body))!==null){
+        var dsts=[], dstRe=/<([0-9A-Fa-f]+)>/g, dm;
+        while((dm=dstRe.exec(am[3]))!==null) dsts.push(utf16beToString(hexToBytes(dm[1])));
+        addRange(am[1],am[2],dsts);
+      }
+      var rangeRe=/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g, rm;
+      while((rm=rangeRe.exec(body))!==null){
+        var start=parseInt(rm[1],16), end=parseInt(rm[2],16);
+        var dstBytes=hexToBytes(rm[3]);
+        var dsts2=[];
+        for(var code=start;code<=end;code++){
+          var b=new Uint8Array(dstBytes);
+          var offset=code-start;
+          // 最後の2バイト（UTF-16の末尾コード）を進める
+          var last=((b[b.length-2]<<8)|b[b.length-1])+offset;
+          b[b.length-2]=(last>>8)&0xFF; b[b.length-1]=last&0xFF;
+          dsts2.push(utf16beToString(b));
+        }
+        addRange(rm[1],rm[2],dsts2);
+      }
+    }
+    return { map:map, codeLen:codeLen };
+  }
+
+  var GLYPH_NAMES={
+    space:" ",exclam:"!",quotedbl:'"',numbersign:"#",dollar:"$",percent:"%",ampersand:"&",
+    quotesingle:"'",parenleft:"(",parenright:")",asterisk:"*",plus:"+",comma:",",hyphen:"-",
+    period:".",slash:"/",colon:":",semicolon:";",less:"<",equal:"=",greater:">",question:"?",
+    at:"@",bracketleft:"[",backslash:"\\",bracketright:"]",asciicircum:"^",underscore:"_",
+    grave:"`",braceleft:"{",bar:"|",braceright:"}",asciitilde:"~",bullet:"・",
+    zero:"0",one:"1",two:"2",three:"3",four:"4",five:"5",six:"6",seven:"7",eight:"8",nine:"9"
+  };
+  function glyphNameToChar(name){
+    if(GLYPH_NAMES[name]) return GLYPH_NAMES[name];
+    if(name.length===1) return name;
+    var m=name.match(/^uni([0-9A-Fa-f]{4})$/);
+    if(m) return String.fromCharCode(parseInt(m[1],16));
+    m=name.match(/^u([0-9A-Fa-f]{4,6})$/);
+    if(m) return String.fromCodePoint(parseInt(m[1],16));
+    return "";
+  }
+  function parseDifferences(dict){
+    var map={};
+    var m=dict.match(/\/Differences\s*\[([^\]]*)\]/);
+    if(!m) return map;
+    var tokens=m[1].match(/\/[^\s\/\[\]]+|\d+/g)||[];
+    var code=0;
+    tokens.forEach(function(tok){
+      if(tok[0]==="/"){ map[code]=glyphNameToChar(tok.slice(1)); code++; }
+      else code=parseInt(tok,10);
+    });
+    return map;
+  }
+
+  // PDFからページごとの文字列を取り出す。取り出せなければ例外
+  function extractPdfPages(buffer){
+    var bytes=new Uint8Array(buffer);
+    var raw=bytesToLatin1(bytes);
+    if(raw.slice(0,1024).indexOf("%PDF-")===-1){
+      throw new Error("PDFファイルとして開けませんでした。");
+    }
+    var objects={};
+    // 間接参照の /Length 用に、数値だけのオブジェクトを先に集める
+    var lengthObjects={};
+    var lenRe=/(\d+)\s+\d+\s+obj\s*(\d+)\s*endobj/g, lm;
+    while((lm=lenRe.exec(raw))!==null){
+      lengthObjects[parseInt(lm[1],10)]=parseInt(lm[2],10);
+    }
+    var objRe=/(\d+)\s+(\d+)\s+obj\b/g, om;
+    while((om=objRe.exec(raw))!==null){
+      var num=parseInt(om[1],10);
+      var bodyStart=om.index+om[0].length;
+      var endObj=raw.indexOf("endobj", bodyStart);
+      if(endObj===-1) break;
+      var streamKw=raw.slice(bodyStart,endObj).search(/\bstream(\r\n|\r|\n)/);
+      if(streamKw===-1){
+        objects[num]={ dict:raw.slice(bodyStart,endObj), stream:null };
+        objRe.lastIndex=endObj+6;
+      }else{
+        var dict=raw.slice(bodyStart,bodyStart+streamKw);
+        var kwMatch=raw.slice(bodyStart+streamKw).match(/^stream(\r\n|\r|\n)/);
+        var dataStart=bodyStart+streamKw+kwMatch[0].length;
+        var length=null;
+        var lengthRef=dict.match(/\/Length\s+(\d+)\s+\d+\s+R/);
+        var lengthDirect=dict.match(/\/Length\s+(\d+)(?!\s+\d+\s+R)/);
+        if(lengthRef && lengthObjects[parseInt(lengthRef[1],10)]!==undefined){
+          length=lengthObjects[parseInt(lengthRef[1],10)];
+        }else if(lengthDirect){
+          length=parseInt(lengthDirect[1],10);
+        }
+        var dataEnd;
+        if(length!==null){
+          dataEnd=Math.min(bytes.length, dataStart+length);
+        }else{
+          dataEnd=raw.indexOf("endstream", dataStart);
+          if(dataEnd===-1) dataEnd=endObj;
+          while(dataEnd>dataStart && (raw[dataEnd-1]==="\n"||raw[dataEnd-1]==="\r")) dataEnd--;
+        }
+        objects[num]={ dict:dict, stream:bytes.subarray(dataStart,dataEnd) };
+        // ストリームの中身（バイナリ）をオブジェクトと誤認しないよう飛ばす
+        var realEnd=raw.indexOf("endobj", dataEnd);
+        objRe.lastIndex=realEnd===-1?dataEnd:realEnd+6;
+      }
+    }
+    if(Object.keys(objects).length===0){
+      throw new Error("PDFファイルとして開けませんでした。");
+    }
+    var encrypted=Object.keys(objects).some(function(n){
+      return /\/Encrypt\b/.test(objects[n].dict);
+    }) || /\/Encrypt\b/.test(raw.slice(-4096));
+    if(encrypted){
+      throw new Error("パスワード付きPDFには対応していません。パスワードを外してから入れてください。");
+    }
+
+    // オブジェクトストリーム（新しいPDFで使われる）の中身も取り出す
+    var objStmNums=Object.keys(objects).filter(function(n){
+      return /\/Type\s*\/ObjStm\b/.test(objects[n].dict);
+    });
+    var chain=Promise.resolve();
+    objStmNums.forEach(function(n){
+      chain=chain.then(function(){
+        var obj=objects[n];
+        var count=parseInt((obj.dict.match(/\/N\s+(\d+)/)||[])[1]||"0",10);
+        var first=parseInt((obj.dict.match(/\/First\s+(\d+)/)||[])[1]||"0",10);
+        return pdfStreamData(obj).then(function(data){
+          if(!data||!count||!first) return;
+          var text=bytesToLatin1(data);
+          var header=text.slice(0,first).trim().split(/\s+/).map(Number);
+          for(var i=0;i<count;i++){
+            var objNum=header[i*2], offset=header[i*2+1];
+            var nextOffset=(i+1<count)?header[(i+1)*2+1]:text.length-first;
+            if(objNum && !objects[objNum]){
+              objects[objNum]={ dict:text.slice(first+offset,first+nextOffset), stream:null };
+            }
+          }
+        });
+      });
+    });
+
+    return chain.then(function(){
+      // フォント情報（ToUnicodeなど）を集める
+      var fonts={};
+      var fontChain=Promise.resolve();
+      Object.keys(objects).forEach(function(n){
+        var dict=objects[n].dict;
+        if(!/\/Type\s*\/Font\b/.test(dict) && !/\/Subtype\s*\/(Type0|Type1|TrueType|CIDFontType[02]|MMType1)\b/.test(dict)) return;
+        var font={
+          subtype:(dict.match(/\/Subtype\s*\/([A-Za-z0-9]+)/)||[])[1]||"",
+          encoding:(dict.match(/\/Encoding\s*\/([A-Za-z0-9\-]+)/)||[])[1]||"",
+          differences:parseDifferences(dict),
+          toUnicode:null
+        };
+        fonts[n]=font;
+        var tuRef=dict.match(/\/ToUnicode\s+(\d+)\s+\d+\s+R/);
+        if(tuRef && objects[tuRef[1]]){
+          fontChain=fontChain.then(function(){
+            return pdfStreamData(objects[tuRef[1]]).then(function(data){
+              if(data) font.toUnicode=parseToUnicode(bytesToLatin1(data));
+            });
+          });
+        }
+        var encRef=dict.match(/\/Encoding\s+(\d+)\s+\d+\s+R/);
+        if(encRef && objects[encRef[1]]){
+          var encDict=objects[encRef[1]].dict;
+          font.differences=parseDifferences(encDict);
+          var baseEnc=encDict.match(/\/BaseEncoding\s*\/([A-Za-z0-9\-]+)/);
+          if(baseEnc) font.encoding=baseEnc[1];
+        }
+      });
+      return fontChain.then(function(){ return fonts; });
+    }).then(function(fonts){
+      function refOf(dict,key){
+        var m=dict.match(new RegExp("/"+key+"\\s+(\\d+)\\s+\\d+\\s+R"));
+        return m?parseInt(m[1],10):null;
+      }
+      function dictOf(ref){
+        return (ref && objects[ref]) ? objects[ref].dict : "";
+      }
+      function extractDictAfter(dict,key){
+        var idx=dict.indexOf("/"+key);
+        if(idx===-1) return "";
+        var rest=dict.slice(idx+key.length+1);
+        var refMatch=rest.match(/^\s*(\d+)\s+\d+\s+R/);
+        if(refMatch) return dictOf(parseInt(refMatch[1],10));
+        var start=rest.indexOf("<<");
+        if(start===-1) return "";
+        var depth=0;
+        for(var i=start;i<rest.length-1;i++){
+          var two=rest.substr(i,2);
+          if(two==="<<"){ depth++; i++; }
+          else if(two===">>"){ depth--; i++; if(depth===0) return rest.slice(start,i+1); }
+        }
+        return rest.slice(start);
+      }
+      function fontMapFor(resourcesDict){
+        var fontDict=extractDictAfter(resourcesDict,"Font");
+        var map={}, re=/\/([A-Za-z0-9_+\-.]+)\s+(\d+)\s+\d+\s+R/g, m;
+        while((m=re.exec(fontDict))!==null) map[m[1]]=parseInt(m[2],10);
+        return map;
+      }
+
+      // ページの順番（目次ツリーをたどる）
+      var pages=[];
+      var catalogNum=Object.keys(objects).filter(function(n){
+        return /\/Type\s*\/Catalog\b/.test(objects[n].dict);
+      })[0];
+      function walkPages(ref, inheritedResources, depth){
+        if(!ref || !objects[ref] || depth>20) return;
+        var dict=objects[ref].dict;
+        var resources=extractDictAfter(dict,"Resources")||inheritedResources;
+        if(/\/Type\s*\/Page\b/.test(dict) && !/\/Type\s*\/Pages\b/.test(dict)){
+          pages.push({ ref:ref, dict:dict, resources:resources });
+          return;
+        }
+        var kidsMatch=dict.match(/\/Kids\s*\[([^\]]*)\]/);
+        if(kidsMatch){
+          var kidRe=/(\d+)\s+\d+\s+R/g, km;
+          while((km=kidRe.exec(kidsMatch[1]))!==null){
+            walkPages(parseInt(km[1],10), resources, depth+1);
+          }
+        }
+      }
+      if(catalogNum){
+        walkPages(refOf(objects[catalogNum].dict,"Pages"), "", 0);
+      }
+      if(pages.length===0){
+        Object.keys(objects).map(Number).sort(function(a,b){return a-b;}).forEach(function(n){
+          var dict=objects[n].dict;
+          if(/\/Type\s*\/Page\b/.test(dict) && !/\/Type\s*\/Pages\b/.test(dict)){
+            pages.push({ ref:n, dict:dict, resources:extractDictAfter(dict,"Resources") });
+          }
+        });
+      }
+      if(pages.length===0){
+        throw new Error("PDFのページを読み取れませんでした。");
+      }
+
+      var undecodable={ count:0, total:0 };
+      function decodeBytes(font, strBytes){
+        undecodable.total+=strBytes.length;
+        if(font && font.toUnicode){
+          var len=font.toUnicode.codeLen||2, out="";
+          for(var i=0;i+len<=strBytes.length;i+=len){
+            var code=0;
+            for(var j=0;j<len;j++) code=(code<<8)|strBytes[i+j];
+            var ch=font.toUnicode.map[code];
+            if(ch===undefined){ undecodable.count+=len; }
+            else out+=ch;
+          }
+          if(i<strBytes.length) undecodable.count+=strBytes.length-i;
+          return out;
+        }
+        if(font && /RKSJ|Shift|90ms/i.test(font.encoding)){
+          try{ return new TextDecoder("shift_jis").decode(strBytes); }catch(e){}
+        }
+        if(font && /UCS2|UTF16/i.test(font.encoding)){
+          return utf16beToString(strBytes);
+        }
+        if(font && (font.subtype==="Type0"||/^CIDFont/.test(font.subtype))){
+          // 文字コード表がないCIDフォントは読み取れない
+          undecodable.count+=strBytes.length;
+          return "";
+        }
+        var out2="";
+        for(var k=0;k<strBytes.length;k++){
+          var b=strBytes[k];
+          if(font && font.differences[b]!==undefined && font.differences[b]!==""){
+            out2+=font.differences[b];
+          }else{
+            out2+=new TextDecoder("windows-1252").decode(new Uint8Array([b]));
+          }
+        }
+        return out2;
+      }
+
+      // 文字の断片を位置付きで集める（あとで行ごとに並べ直す）
+      function contentFragments(content, fontMap){
+        var fragments=[], operands=[], currentFont=null;
+        var fontSize=11, tmScale=1, curX=0, curY=0, lineX=0, lineY=0, leading=0;
+        var ctm=[1,0,0,1,0,0], ctmStack=[];
+        var i=0;
+        function effSize(){ return fontSize*tmScale; }
+        function textWidth(text){
+          var w=0, size=effSize();
+          for(var k=0;k<text.length;k++){
+            var code=text.charCodeAt(k);
+            if(code===32) w+=size*0.26;
+            else if(code<128) w+=size*0.52;
+            else w+=size;
+          }
+          return w;
+        }
+        function showString(strBytes){
+          if(!strBytes) return;
+          // 康熙部首（⼭⽥など）で出てくるPDFがあるため通常の漢字にそろえる
+          var text=decodeBytes(currentFont, strBytes).normalize("NFKC");
+          if(text){
+            var px=ctm[0]*curX+ctm[2]*curY+ctm[4];
+            var py=ctm[1]*curX+ctm[3]*curY+ctm[5];
+            var scaleY=Math.sqrt(ctm[2]*ctm[2]+ctm[3]*ctm[3])||1;
+            fragments.push({ x:px, y:py, size:effSize()*scaleY, text:text });
+            curX+=textWidth(text);
+          }
+        }
+        while(i<content.length){
+          var ch=content[i];
+          if(ch==="%" ){ while(i<content.length && content[i]!=="\n") i++; continue; }
+          if(/\s/.test(ch)){ i++; continue; }
+          if(ch==="("){
+            var depth=1, bytesArr=[];
+            i++;
+            while(i<content.length && depth>0){
+              var c=content[i];
+              if(c==="\\"){
+                var next=content[i+1];
+                if(next==="n"){ bytesArr.push(10); i+=2; }
+                else if(next==="r"){ bytesArr.push(13); i+=2; }
+                else if(next==="t"){ bytesArr.push(9); i+=2; }
+                else if(next==="b"){ bytesArr.push(8); i+=2; }
+                else if(next==="f"){ bytesArr.push(12); i+=2; }
+                else if(next==="("||next===")"||next==="\\"){ bytesArr.push(next.charCodeAt(0)); i+=2; }
+                else if(/[0-7]/.test(next)){
+                  var oct=content.substr(i+1,3).match(/^[0-7]{1,3}/)[0];
+                  bytesArr.push(parseInt(oct,8)&0xFF);
+                  i+=1+oct.length;
+                }
+                else if(next==="\r"||next==="\n"){
+                  i+=2;
+                  if(next==="\r" && content[i]==="\n") i++;
+                }
+                else{ bytesArr.push(next.charCodeAt(0)&0xFF); i+=2; }
+              }else if(c==="("){ depth++; bytesArr.push(40); i++; }
+              else if(c===")"){
+                depth--;
+                if(depth>0) bytesArr.push(41);
+                i++;
+              }else{ bytesArr.push(c.charCodeAt(0)&0xFF); i++; }
+            }
+            operands.push({ type:"string", bytes:new Uint8Array(bytesArr) });
+            continue;
+          }
+          if(ch==="<" && content[i+1]!=="<"){
+            var endHex=content.indexOf(">",i);
+            if(endHex===-1) break;
+            operands.push({ type:"string", bytes:hexToBytes(content.slice(i+1,endHex)) });
+            i=endHex+1;
+            continue;
+          }
+          if(ch==="<"||ch===">"){ i+=2; operands.push({ type:"dict" }); continue; }
+          if(ch==="["){
+            var arr=[], depthArr=1;
+            i++;
+            while(i<content.length && depthArr>0){
+              var ac=content[i];
+              if(/\s/.test(ac)){ i++; continue; }
+              if(ac==="]"){ depthArr--; i++; continue; }
+              if(ac==="["){ depthArr++; i++; continue; }
+              if(ac==="("||ac==="<"){
+                // 配列内の文字列は外側と同じ読み方をするため、部分文字列として切り出す
+                var saveOperands=operands;
+                operands=[];
+                var subStart=i;
+                // 文字列1つ分だけ進める
+                if(ac==="("){
+                  var d=1; i++;
+                  while(i<content.length && d>0){
+                    if(content[i]==="\\") i+=2;
+                    else if(content[i]==="("){ d++; i++; }
+                    else if(content[i]===")"){ d--; i++; }
+                    else i++;
+                  }
+                }else{
+                  var eh=content.indexOf(">",i);
+                  i=(eh===-1?content.length:eh+1);
+                }
+                var sub=contentTextFragment(content.slice(subStart,i));
+                arr.push(sub);
+                operands=saveOperands;
+                continue;
+              }
+              var numMatch=content.slice(i).match(/^[+-]?(\d+\.?\d*|\.\d+)/);
+              if(numMatch){
+                arr.push({ type:"number", value:parseFloat(numMatch[0]) });
+                i+=numMatch[0].length;
+                continue;
+              }
+              i++;
+            }
+            operands.push({ type:"array", items:arr });
+            continue;
+          }
+          if(ch==="/"){
+            var nameMatch=content.slice(i).match(/^\/([^\s\/\[\]<>()%]+)/);
+            operands.push({ type:"name", value:nameMatch?nameMatch[1]:"" });
+            i+=nameMatch?nameMatch[0].length:1;
+            continue;
+          }
+          var numTok=content.slice(i).match(/^[+-]?(\d+\.?\d*|\.\d+)(?=[\s\/\[\]<>()%])/);
+          if(numTok){
+            operands.push({ type:"number", value:parseFloat(numTok[0]) });
+            i+=numTok[0].length;
+            continue;
+          }
+          var opMatch=content.slice(i).match(/^[A-Za-z'"*]+/);
+          if(opMatch){
+            var op=opMatch[0];
+            i+=op.length;
+            var numOps=operands.filter(function(o){ return o.type==="number"; });
+            if(op==="q"){
+              ctmStack.push(ctm.slice());
+            }else if(op==="Q"){
+              if(ctmStack.length) ctm=ctmStack.pop();
+            }else if(op==="cm" && numOps.length>=6){
+              var m=numOps.map(function(o){ return o.value; });
+              ctm=[
+                ctm[0]*m[0]+ctm[2]*m[1],
+                ctm[1]*m[0]+ctm[3]*m[1],
+                ctm[0]*m[2]+ctm[2]*m[3],
+                ctm[1]*m[2]+ctm[3]*m[3],
+                ctm[0]*m[4]+ctm[2]*m[5]+ctm[4],
+                ctm[1]*m[4]+ctm[3]*m[5]+ctm[5]
+              ];
+            }else if(op==="BT"){
+              curX=0; curY=0; lineX=0; lineY=0; tmScale=1;
+            }else if(op==="Tf"){
+              var nameOp=operands.filter(function(o){ return o.type==="name"; })[0];
+              var fontRef=nameOp?fontMap[nameOp.value]:null;
+              currentFont=fontRef?fonts[fontRef]:null;
+              if(numOps.length) fontSize=Math.abs(numOps[numOps.length-1].value)||fontSize;
+            }else if(op==="Tj"||op==="'"||op==='"'){
+              if(op==="'"){ lineY-=leading||effSize()*1.2; curX=lineX; curY=lineY; }
+              var strOp=operands.filter(function(o){ return o.type==="string"; }).pop();
+              if(strOp) showString(strOp.bytes);
+            }else if(op==="TJ"){
+              var arrOp=operands.filter(function(o){ return o.type==="array"; }).pop();
+              if(arrOp){
+                arrOp.items.forEach(function(item){
+                  if(item.type==="string") showString(item.bytes);
+                  else if(item.type==="number") curX+=(-item.value/1000)*effSize();
+                });
+              }
+            }else if(op==="Td"||op==="TD"){
+              if(numOps.length>=2){
+                lineX+=numOps[0].value;
+                lineY+=numOps[1].value;
+                curX=lineX; curY=lineY;
+                if(op==="TD") leading=-numOps[1].value;
+              }
+            }else if(op==="TL"){
+              if(numOps.length) leading=numOps[0].value;
+            }else if(op==="T*"){
+              lineY-=leading||effSize()*1.2;
+              curX=lineX; curY=lineY;
+            }else if(op==="Tm"){
+              if(numOps.length>=6){
+                lineX=numOps[4].value;
+                lineY=numOps[5].value;
+                curX=lineX; curY=lineY;
+                if(Math.abs(numOps[3].value)>0) tmScale=Math.abs(numOps[3].value);
+              }
+            }
+            operands=[];
+            continue;
+          }
+          i++;
+        }
+        return fragments;
+        function contentTextFragment(fragment){
+          // 配列内の文字列トークン1つを {type:"string",bytes} にする
+          if(fragment[0]==="<"){
+            return { type:"string", bytes:hexToBytes(fragment.slice(1,-1)) };
+          }
+          var bytesArr=[], d=1, j=1;
+          while(j<fragment.length && d>0){
+            var c=fragment[j];
+            if(c==="\\"){
+              var next=fragment[j+1];
+              if(next==="n"){ bytesArr.push(10); j+=2; }
+              else if(next==="r"){ bytesArr.push(13); j+=2; }
+              else if(next==="t"){ bytesArr.push(9); j+=2; }
+              else if(/[0-7]/.test(next)){
+                var oct=fragment.substr(j+1,3).match(/^[0-7]{1,3}/)[0];
+                bytesArr.push(parseInt(oct,8)&0xFF);
+                j+=1+oct.length;
+              }
+              else{ bytesArr.push(next.charCodeAt(0)&0xFF); j+=2; }
+            }else if(c==="("){ d++; bytesArr.push(40); j++; }
+            else if(c===")"){ d--; if(d>0) bytesArr.push(41); j++; }
+            else{ bytesArr.push(c.charCodeAt(0)&0xFF); j++; }
+          }
+          return { type:"string", bytes:new Uint8Array(bytesArr) };
+        }
+      }
+
+      // 断片を行ごとに並べ直して文章にする
+      function joinFragments(fragments){
+        var sorted=fragments.slice().sort(function(a,b){
+          if(Math.abs(a.y-b.y)>Math.max(2,Math.min(a.size,b.size)*0.5)) return b.y-a.y;
+          return a.x-b.x;
+        });
+        var lines=[];
+        sorted.forEach(function(frag){
+          var line=lines[lines.length-1];
+          if(!line || Math.abs(frag.y-line.y)>Math.max(2,Math.min(frag.size,line.size)*0.5)){
+            line={ y:frag.y, size:frag.size, frags:[] };
+            lines.push(line);
+          }
+          line.frags.push(frag);
+        });
+        var outLines=lines.map(function(line){
+          line.frags.sort(function(a,b){ return a.x-b.x; });
+          var text="", prevEnd=null, prevSize=line.size;
+          line.frags.forEach(function(frag){
+            if(prevEnd!==null && text && !/\s$/.test(text) && !/^\s/.test(frag.text)){
+              var gap=frag.x-prevEnd;
+              if(gap>Math.max(prevSize,frag.size)*0.35) text+=" ";
+            }
+            text+=frag.text;
+            var w=0;
+            for(var k=0;k<frag.text.length;k++){
+              var code=frag.text.charCodeAt(k);
+              w+=code===32?frag.size*0.26:code<128?frag.size*0.52:frag.size;
+            }
+            prevEnd=frag.x+w;
+            prevSize=frag.size;
+          });
+          return { y:line.y, size:line.size, text:text.replace(/[ \t]+$/,"") };
+        }).filter(function(line){ return line.text.trim()!==""; });
+        var result="";
+        outLines.forEach(function(line,i){
+          if(i>0){
+            var gapY=outLines[i-1].y-line.y;
+            result+=gapY>Math.max(outLines[i-1].size,line.size)*1.9?"\n\n":"\n";
+          }
+          result+=line.text;
+        });
+        return result;
+      }
+
+      var pageTexts=[];
+      var pageChain=Promise.resolve();
+      pages.forEach(function(page){
+        pageChain=pageChain.then(function(){
+          var contentRefs=[];
+          var single=refOf(page.dict,"Contents");
+          if(single) contentRefs.push(single);
+          else{
+            var arrMatch=page.dict.match(/\/Contents\s*\[([^\]]*)\]/);
+            if(arrMatch){
+              var re=/(\d+)\s+\d+\s+R/g, m;
+              while((m=re.exec(arrMatch[1]))!==null) contentRefs.push(parseInt(m[1],10));
+            }
+          }
+          var fontMap=fontMapFor(page.resources);
+          var fragments=[];
+          var cChain=Promise.resolve();
+          contentRefs.forEach(function(ref){
+            cChain=cChain.then(function(){
+              return pdfStreamData(objects[ref]).then(function(data){
+                if(data) fragments=fragments.concat(contentFragments(bytesToLatin1(data), fontMap));
+              });
+            });
+          });
+          return cChain.then(function(){
+            pageTexts.push(joinFragments(fragments).trim());
+          });
+        });
+      });
+      return pageChain.then(function(){
+        var totalChars=pageTexts.join("").replace(/\s/g,"").length;
+        if(totalChars===0){
+          throw new Error("このPDFからは文字を取り出せませんでした。スキャンしただけのPDF（画像）や、図形として描かれた文字は取り出せません。");
+        }
+        if(undecodable.total>0 && undecodable.count/undecodable.total>0.5){
+          throw new Error("このPDFの文字コードを読み取れませんでした。元のアプリでテキストやWord形式に変換してから入れてください。");
+        }
+        return pageTexts;
+      });
+    });
+  }
+
+  function processPdfFile(buffer, transformers, stats){
+    return extractPdfPages(buffer).then(function(pages){
+      var joined=pages.map(function(pageText,i){
+        return "--- "+(i+1)+"ページ目 ---\n"+pageText;
+      }).join("\n\n")+"\n";
+      // 行の折り返しで名前が分かれている場合に備え、長い日本語の行は次の行とつなげる
+      joined=joined.split("\n").reduce(function(acc,line){
+        if(acc.length===0) return [line];
+        var prev=acc[acc.length-1];
+        if(prev.length>=20 && /[ぁ-んァ-ヶ一-龯々ー、]$/.test(prev) &&
+           /^[ぁ-んァ-ヶ一-龯々ー]/.test(line)){
+          acc[acc.length-1]=prev+line;
+        }else{
+          acc.push(line);
+        }
+        return acc;
+      },[]).join("\n");
+      var converted=trackApply(stats, transformers.normal, joined, {});
+      return {
+        blob:new Blob([converted], { type:"text/plain;charset=utf-8" }),
+        previewText:converted
+      };
+    });
+  }
+
+  /* --- ファイル欄の操作 --- */
+
+  var filePanels={
+    mask:{
+      drop:$("maskDrop"), input:$("maskFile"), status:$("maskFileStatus"),
+      warn:$("maskFileWarn"), download:$("maskDownload"),
+      pdfArea:$("maskPdfArea"), pdfText:$("maskPdfText"), pdfCopy:$("maskPdfCopy"),
+      result:null
+    },
+    restore:{
+      drop:$("restoreDrop"), input:$("restoreFile"), status:$("restoreFileStatus"),
+      warn:$("restoreFileWarn"), download:$("restoreDownload"),
+      pdfArea:$("restorePdfArea"), pdfText:$("restorePdfText"), pdfCopy:$("restorePdfCopy"),
+      result:null
+    }
+  };
+
+  function clearFilePanel(panel, message){
+    var had=!!panel.result;
+    panel.result=null;
+    panel.download.classList.remove("show");
+    panel.download.textContent="";
+    panel.warn.classList.remove("show");
+    panel.warn.innerHTML="";
+    panel.pdfArea.style.display="none";
+    panel.pdfText.value="";
+    panel.input.value="";
+    panel.status.classList.remove("err");
+    panel.status.textContent=message||"";
+    return had;
+  }
+  function invalidateFileResults(){
+    ["mask","restore"].forEach(function(key){
+      var panel=filePanels[key];
+      if(panel.result){
+        clearFilePanel(panel,"名簿や設定が変わったので、もう一度ファイルを選んでください。");
+      }
+    });
+  }
+  function clearFilePanels(){
+    ["mask","restore"].forEach(function(key){ clearFilePanel(filePanels[key],""); });
+  }
+
+  function processFile(key, file){
+    var panel=filePanels[key];
+    var isMask=key==="mask";
+    clearFilePanel(panel,"");
+    if(!file) return;
+    var people=parseRoster();
+    function fail(message){
+      panel.status.textContent=message;
+      panel.status.classList.add("err");
+    }
+    if(people.length===0){
+      fail("先に①の名簿を入れてください。名簿がないと名前を置き換えられません。");
+      return;
+    }
+    var dot=file.name.lastIndexOf(".");
+    var ext=dot===-1?"":file.name.slice(dot+1).toLowerCase();
+    var base=dot===-1?file.name:file.name.slice(0,dot);
+    if(SUPPORTED_EXTS.indexOf(ext)===-1){
+      fail("この形式には対応していません。対応形式は "+SUPPORTED_LABEL+" です。");
+      return;
+    }
+    if(file.size===0){
+      fail("ファイルの中身が空です。");
+      return;
+    }
+    if(file.size>MAX_FILE_BYTES){
+      fail("ファイルが大きすぎます（30MBまで）。分けて入れてください。");
+      return;
+    }
+
+    var style=currentStyle();
+    var transformers=isMask
+      ? { normal:buildMasker(people,style,false), sheetSafe:buildMasker(people,style,true) }
+      : (function(){ var r=buildRestorer(people); return { normal:r, sheetSafe:r }; })();
+    var stats=newStats();
+
+    // ファイル名自体に入った名前も置き換える
+    var newBase=trackApply(stats, transformers.normal, base, {})
+      .replace(/[\\\/:*?"<>|]/g,"_").replace(/^[.\s]+|[.\s]+$/g,"");
+    if(!newBase) newBase="ファイル";
+    var outExt=ext==="pdf"?"txt":ext;
+    var outName=newBase+(isMask?"_名前かくし済み":"_名前戻し済み")+"."+outExt;
+
+    panel.drop.disabled=true;
+    panel.status.textContent="「"+file.name+"」を処理しています…";
+
+    file.arrayBuffer().then(function(buffer){
+      if(ext==="pdf") return processPdfFile(buffer, transformers, stats);
+      if(["txt","md","csv","tsv"].indexOf(ext)!==-1){
+        return { blob:processTextFile(buffer, ext, transformers, stats) };
+      }
+      return processOfficeFile(buffer, ext, transformers, stats)
+        .then(function(blob){ return { blob:blob }; });
+    }).then(function(result){
+      panel.result={ blob:result.blob, filename:outName };
+      var totalNames=stats.nameCount+stats.sheetNameCount;
+      var msg;
+      if(isMask){
+        msg="名前を <b>"+totalNames+"件</b> 隠しました";
+        var details=[];
+        if(stats.sheetNameCount>0) details.push("シート名 "+stats.sheetNameCount+"件");
+        if(maskEl.checked) details.push("電話・メール・郵便番号 "+stats.contactCount+"件");
+        if(details.length) msg+="（"+details.join("、")+"）";
+        msg+="。";
+        if(totalNames===0) msg+="名前が見つかりませんでした。名簿とファイルの中身が合っているか確かめてください。";
+      }else{
+        msg="名前を <b>"+totalNames+"件</b> 戻しました。";
+        if(totalNames===0) msg+="戻す名前が見つかりませんでした。割り当てが変換したときと同じか確かめてください。";
+      }
+      if(ext==="pdf") msg+="PDFの文字を取り出してテキストにしました。";
+      panel.status.innerHTML=msg;
+
+      var residual=Object.keys(stats.residual);
+      var ambiguous=cleanAmbiguousList(stats);
+      if(residual.length>0 || ambiguous.length>0){
+        panel.warn.innerHTML="";
+        if(residual.length>0){
+          var resBox=document.createElement("div");
+          renderResidualWarn(resBox, residual,
+            "この表記は隠れていません。生徒の名前なら、ボタンを押して名簿に足してから、もう一度ファイルを選んでください。");
+          panel.warn.appendChild(resBox);
+        }
+        if(ambiguous.length>0){
+          var ambBox=document.createElement("div");
+          if(residual.length>0) ambBox.style.marginTop="10px";
+          var ambHead=document.createElement("b");
+          ambHead.textContent="複数人に当たるため隠さなかった表記：";
+          ambBox.appendChild(ambHead);
+          ambBox.appendChild(document.createTextNode(
+            ambiguous.map(function(s){ return "「"+s+"」"; }).join("、")));
+          ambBox.appendChild(document.createElement("br"));
+          ambBox.appendChild(document.createTextNode(
+            "誰のことか決められないため、そのまま残しています。"));
+          panel.warn.appendChild(ambBox);
+        }
+        panel.warn.classList.add("show");
+      }
+      if(result.previewText!==undefined){
+        panel.pdfText.value=result.previewText;
+        panel.pdfArea.style.display="block";
+      }
+      panel.download.textContent="ダウンロード："+outName;
+      panel.download.classList.add("show");
+    }).catch(function(err){
+      fail(err && err.message ? err.message : "ファイルを処理できませんでした。");
+    }).then(function(){
+      panel.drop.disabled=false;
+      panel.input.value="";
+    });
+  }
+
+  ["mask","restore"].forEach(function(key){
+    var panel=filePanels[key];
+    panel.drop.addEventListener("click", function(){ panel.input.click(); });
+    panel.input.addEventListener("change", function(){
+      if(panel.input.files && panel.input.files[0]) processFile(key, panel.input.files[0]);
+    });
+    ["dragenter","dragover"].forEach(function(type){
+      panel.drop.addEventListener(type, function(e){
+        e.preventDefault();
+        panel.drop.classList.add("drag-over");
+      });
+    });
+    ["dragleave","drop"].forEach(function(type){
+      panel.drop.addEventListener(type, function(e){
+        e.preventDefault();
+        panel.drop.classList.remove("drag-over");
+      });
+    });
+    panel.drop.addEventListener("drop", function(e){
+      var file=e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if(file) processFile(key, file);
+    });
+    panel.download.addEventListener("click", function(){
+      if(!panel.result) return;
+      var url=URL.createObjectURL(panel.result.blob);
+      var a=document.createElement("a");
+      a.href=url;
+      a.download=panel.result.filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    });
+    panel.pdfCopy.addEventListener("click", function(){
+      copyFrom(panel.pdfText, this, "取り出した文字をコピー");
+    });
+  });
+
+  /* ---------- 名簿のバックアップ ---------- */
+
+  var APP_VERSION="v1.4.0";
+  var STYLE_LABELS={ student:"生徒A・生徒B", san:"Aさん・Bさん", bracket:"[生徒1]・[生徒2]" };
+  var pendingBackup=null;
+
+  function backupMsg(text, isErr){
+    var msg=$("backupMsg");
+    msg.textContent=text;
+    msg.classList.toggle("err", !!isErr);
+  }
+  function clearBackupState(){
+    pendingBackup=null;
+    $("backupConfirm").classList.remove("show");
+    $("backupFile").value="";
+    backupMsg("", false);
+  }
+  function rosterLines(){
+    return rosterEl.value.split(/\r?\n/)
+      .map(function(s){ return s.trim(); })
+      .filter(Boolean);
+  }
+  function rosterLineKey(line){
+    return line.replace(/[\s　]+/g,"");
+  }
+
+  $("backupExportBtn").addEventListener("click", function(){
+    if(sampleMode){
+      backupMsg("見本を表示しています。「元の名簿と文章に戻す」を押してから書き出してください。", true);
+      return;
+    }
+    var lines=rosterLines();
+    if(lines.length===0){
+      backupMsg("名簿が空のため書き出せません。先に名簿を入れてください。", true);
+      return;
+    }
+    var now=new Date();
+    function pad(n){ return (n<10?"0":"")+n; }
+    var ymd=now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate());
+    var people=parseRoster();
+    var style=currentStyle();
+    var assignLines=people.slice()
+      .sort(function(a,b){ return a.slot-b.slot; })
+      .map(function(p){
+        return p.name+" = "+labelFor(p.slot, style)+(p.pinned ? "（固定）" : "");
+      });
+    var text=
+      "なまえかくれんぼ 名簿バックアップ\n"+
+      "これは名簿のバックアップです。生徒の名前が入っているので、AIに送ったり人に渡したりしないでください。\n"+
+      "作成日: "+now.getFullYear()+"年"+(now.getMonth()+1)+"月"+now.getDate()+"日\n"+
+      "バージョン: "+APP_VERSION+"\n"+
+      "置き換え方: "+STYLE_LABELS[style]+"\n"+
+      "暗証番号は含まれていません。\n"+
+      "\n"+
+      "--- 名簿（1行に1人）---\n"+
+      lines.join("\n")+"\n"+
+      "--- ここまで ---\n"+
+      "\n"+
+      "--- 割り当て（誰を何にするか）---\n"+
+      assignLines.join("\n")+"\n"+
+      "--- ここまで ---\n";
+    var filename="なまえかくれんぼ_名簿バックアップ_"+ymd+".txt";
+    var blob=new Blob(["\uFEFF"+text], { type:"text/plain;charset=utf-8" });
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url;
+    a.download=filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    backupMsg("「"+filename+"」を書き出しました（"+lines.length+"人分）。保管場所に気をつけてください。", false);
+  });
+
+  // 「生徒A」「Aさん」「[生徒1]」などの表記から割り当て番号を取り出す
+  function slotFromLabel(raw){
+    var v=String(raw||"").replace(/[\s　]+/g,"");
+    var num=v.match(/生徒(\d{1,4})/);
+    if(num) return parseInt(num[1],10)-1;
+    var letMatch=v.match(/生徒([A-Za-z]+)/) || v.match(/^([A-Za-z]+)さん/);
+    if(letMatch){
+      var s=letMatch[1].toUpperCase(), n=0;
+      for(var i=0;i<s.length;i++) n=n*26+(s.charCodeAt(i)-64);
+      return n-1;
+    }
+    return null;
+  }
+
+  function parseBackupText(text){
+    if(!text || !text.trim()){
+      return { error:"ファイルが空です。名簿の入ったテキストファイルを選んでください。" };
+    }
+    var badChars=(text.match(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFD]/g)||[]).length;
+    if(badChars>0 && badChars/text.length>0.02){
+      return { error:"このファイルはテキストとして読めませんでした。名簿のバックアップ（.txt）か、1行1人の名前一覧を選んでください。" };
+    }
+    var rawLines=text.replace(/^\uFEFF/,"").split(/\r\n|\r|\n/);
+
+    // 置き換え方の設定（あれば）
+    var style=null;
+    rawLines.forEach(function(line){
+      var m=line.trim().match(/^置き換え方[:：]\s*(.+)$/);
+      if(!m) return;
+      var v=m[1].trim();
+      if(v.indexOf("生徒A")!==-1 || v==="student") style="student";
+      else if(v.indexOf("Aさん")!==-1 || v==="san") style="san";
+      else if(v.indexOf("[生徒")!==-1 || v.indexOf("［生徒")!==-1 || v==="bracket") style="bracket";
+    });
+
+    // バックアップ形式なら、名簿の区切りの中だけを読む
+    var start=-1, end=rawLines.length;
+    for(var i=0;i<rawLines.length;i++){
+      var t=rawLines[i].trim();
+      if(start===-1 && /^[-=]{2,}.*名簿.*[-=]{2,}$/.test(t)){ start=i; continue; }
+      if(start!==-1 && /^[-=]{2,}/.test(t)){ end=i; break; }
+    }
+    // 割り当ての区切り（あれば）。旧形式のバックアップには無い
+    var assignStart=-1, assignEnd=rawLines.length, assignments=null;
+    for(var a=0;a<rawLines.length;a++){
+      var at=rawLines[a].trim();
+      if(assignStart===-1 && /^[-=]{2,}.*割り当て.*[-=]{2,}$/.test(at)){
+        assignStart=a;
+        continue;
+      }
+      if(assignStart!==-1 && /^[-=]{2,}/.test(at)){ assignEnd=a; break; }
+    }
+    if(assignStart!==-1){
+      assignments=[];
+      rawLines.slice(assignStart+1, assignEnd).forEach(function(line){
+        var m=line.trim().match(/^(.+?)\s*[=＝]\s*(.+)$/);
+        if(!m) return;
+        var slot=slotFromLabel(m[2]);
+        if(slot===null || slot<0) return;
+        var key=nameKeyOf(m[1]);
+        if(!key) return;
+        assignments.push({
+          key:key, slot:slot, pinned:/固定/.test(m[2])
+        });
+      });
+      if(assignments.length===0) assignments=null;
+    }
+
+    var candidates;
+    if(start!==-1){
+      candidates=rawLines.slice(start+1, end);
+    }else{
+      // ふつうのテキスト（1行1人の名前一覧）。バックアップの見出し行は除く
+      candidates=rawLines.filter(function(line, idx){
+        if(assignStart!==-1 && idx>assignStart && idx<assignEnd) return false;
+        var t=line.trim();
+        if(!t) return false;
+        if(/^なまえかくれんぼ.*バックアップ$/.test(t)) return false;
+        if(t.indexOf("これは名簿のバックアップです")!==-1) return false;
+        if(/^(作成日|バージョン|置き換え方)[:：]/.test(t)) return false;
+        if(t.indexOf("暗証番号は含まれていません")!==-1) return false;
+        if(/^[-=]{2,}/.test(t)) return false;
+        return true;
+      });
+    }
+
+    var lines=[], skipped=0, seen={}, dupRemoved=0;
+    candidates.forEach(function(line){
+      var t=line.trim();
+      if(!t) return;
+      var looksLikeName =
+        t.length<=80 &&
+        /[ぁ-んァ-ヶ一-龯々A-Za-z]/.test(t) &&
+        !/[。！？]/.test(t) &&
+        t.indexOf("@")===-1 &&
+        !/https?:\/\//.test(t) &&
+        !/^[\d\s\-ー−()（）+]+$/.test(t);
+      if(!looksLikeName){ skipped++; return; }
+      var key=rosterLineKey(t);
+      if(seen[key]){ dupRemoved++; return; }
+      seen[key]=true;
+      lines.push(t);
+    });
+
+    if(lines.length===0){
+      return { error:"名簿として読める行がありませんでした。1行に1人の名前が書かれたテキストファイルを選んでください。" };
+    }
+    if(skipped>=3 && skipped>lines.length){
+      return { error:"1行1人の名簿として読めませんでした。文章ではなく、名前の一覧が入ったファイルを選んでください。" };
+    }
+    return { lines:lines, style:style, assignments:assignments,
+             skipped:skipped, dupRemoved:dupRemoved };
+  }
+
+  function decodeBackupBytes(buffer){
+    var bytes=new Uint8Array(buffer);
+    if(typeof TextDecoder!=="undefined"){
+      try{
+        return new TextDecoder("utf-8", { fatal:true }).decode(bytes);
+      }catch(e){
+        try{ return new TextDecoder("shift_jis").decode(bytes); }catch(e2){}
+      }
+    }
+    var s="";
+    for(var i=0;i<bytes.length;i++) s+=String.fromCharCode(bytes[i]);
+    return s;
+  }
+
+  $("backupImportBtn").addEventListener("click", function(){
+    if(sampleMode){
+      backupMsg("見本を表示しています。「元の名簿と文章に戻す」を押してから読み込んでください。", true);
+      return;
+    }
+    $("backupFile").click();
+  });
+
+  $("backupFile").addEventListener("change", function(){
+    var file=this.files && this.files[0];
+    this.value="";
+    if(!file) return;
+    pendingBackup=null;
+    $("backupConfirm").classList.remove("show");
+    if(!/\.txt$/i.test(file.name) && file.type!=="text/plain"){
+      backupMsg("テキストファイル（.txt）を選んでください。", true);
+      return;
+    }
+    if(file.size>1024*1024){
+      backupMsg("ファイルが大きすぎます。名簿のバックアップ（.txt）を選んでください。", true);
+      return;
+    }
+    var reader=new FileReader();
+    reader.onload=function(){
+      var parsed=parseBackupText(decodeBackupBytes(reader.result));
+      if(parsed.error){
+        backupMsg(parsed.error, true);
+        return;
+      }
+      pendingBackup=parsed;
+      var current=rosterLines().length;
+      $("backupConfirmText").textContent=
+        "「"+file.name+"」から "+parsed.lines.length+"人分の名簿を読み取りました。"+
+        "今の名簿は "+current+"人です。どうしますか？";
+      var notes=[];
+      if(parsed.style){
+        notes.push("置き換え方「"+STYLE_LABELS[parsed.style]+"」も一緒に読み込みます。");
+      }
+      if(parsed.assignments){
+        var pinnedCount=parsed.assignments.filter(function(r){ return r.pinned; }).length;
+        notes.push("割り当て"+(pinnedCount>0 ? "（固定 "+pinnedCount+"人）" : "")+
+          "も一緒に読み込みます。");
+      }
+      if(parsed.dupRemoved>0){
+        notes.push("ファイルの中で重なっていた "+parsed.dupRemoved+"行は除きました。");
+      }
+      if(parsed.skipped>0){
+        notes.push("名簿として読めなかった "+parsed.skipped+"行は除きました。");
+      }
+      $("backupConfirmNote").textContent=notes.join(" ");
+      backupMsg("", false);
+      $("backupConfirm").classList.add("show");
+      $("backupReplaceBtn").focus();
+    };
+    reader.onerror=function(){
+      backupMsg("ファイルを読めませんでした。もう一度選んでください。", true);
+    };
+    reader.readAsArrayBuffer(file);
+  });
+
+  function applyBackup(mode){
+    if(!pendingBackup) return;
+    var imported=pendingBackup.lines;
+    var style=pendingBackup.style;
+    var assignments=pendingBackup.assignments;
+    var message;
+    if(mode==="add"){
+      var existing=rosterLines();
+      var seen={};
+      existing.forEach(function(line){ seen[rosterLineKey(line)]=true; });
+      var added=0, dup=0;
+      imported.forEach(function(line){
+        var key=rosterLineKey(line);
+        if(seen[key]){ dup++; return; }
+        seen[key]=true;
+        existing.push(line);
+        added++;
+      });
+      rosterEl.value=existing.join("\n");
+      message=added+"人を名簿に足しました（全部で "+existing.length+"人）";
+      if(dup>0) message+="。今の名簿と重なっていた "+dup+"人は除きました";
+      message+="。";
+    }else{
+      rosterEl.value=imported.join("\n");
+      message="名簿を入れ替えました（"+imported.length+"人）。";
+    }
+    if(style){
+      var radio=document.querySelector('input[name="style"][value="'+style+'"]');
+      if(radio) radio.checked=true;
+      message+="置き換え方は「"+STYLE_LABELS[style]+"」にしました。";
+    }
+    if(assignments){
+      pendingAssign={ mode:mode==="add" ? "add" : "replace", records:assignments };
+      message+="割り当てを読み込みました。";
+    }else if(mode!=="add"){
+      // 割り当ての無い旧形式: 固定した人だけ引き継ぎ、ほかは名簿の順に割り当て直す
+      pendingAssign={ mode:"resetUnpinned" };
+    }
+    pendingBackup=null;
+    $("backupConfirm").classList.remove("show");
+    convert();
+    invalidateFileResults();
+    if(saveEl.checked){
+      message+="この端末にも保存しました。";
+    }else{
+      message+="保存はオフのため、この画面を閉じると名簿は消えます。";
+    }
+    backupMsg(message, false);
+  }
+
+  $("backupReplaceBtn").addEventListener("click", function(){ applyBackup("replace"); });
+  $("backupAddBtn").addEventListener("click", function(){ applyBackup("add"); });
+  $("backupCancelBtn").addEventListener("click", function(){
+    pendingBackup=null;
+    $("backupConfirm").classList.remove("show");
+    backupMsg("読み込みをやめました。今の名簿はそのままです。", false);
+  });
+
+  /* ---------- 名簿ファイルの取り込み（Excel・CSV・TSV・テキスト） ---------- */
+
+  var pendingImport=null;
+
+  function rosterImportMsg(text, isErr){
+    var msg=$("rosterImportMsg");
+    msg.textContent=text;
+    msg.classList.toggle("err", !!isErr);
+  }
+  function clearRosterImportState(){
+    pendingImport=null;
+    $("rosterImportPanel").hidden=true;
+    $("rosterImportFile").value="";
+    rosterImportMsg("", false);
+  }
+
+  function normalizeHeaderCell(v){
+    return String(v==null?"":v)
+      .replace(/[\s　]+/g,"")
+      .replace(/[（()）]/g,"")
+      .replace(/[・\-_：:／\/．.]/g,"")
+      .toLowerCase();
+  }
+  // 見出しの種類を判定する: name / kana / family / given / number（出席番号）/ other / null
+  function classifyHeader(raw){
+    var h=normalizeHeaderCell(raw);
+    if(!h || h.length>16) return null;
+    if(/保護者|担任|担当者|教員|教師/.test(h)) return "other";
+    if(/^(姓|名)(ふりがな|フリガナ|よみがな|読み方|よみかた|読みかた|読み仮名|読み|よみ|かな|カナ|ルビ)$/.test(h)) return "kana";
+    if(/^(児童|生徒|園児|学生)?(氏名|名前|姓名)?(ふりがな|フリガナ|よみがな|ヨミガナ|読み方|よみかた|読みかた|読み仮名|読み|よみ|かな|カナ|ルビ)(姓|名)?$/.test(h)) return "kana";
+    if(/^(姓|苗字|名字)(漢字|かんじ)?$/.test(h)) return "family";
+    if(/^(名|下の名前)(漢字|かんじ)?$/.test(h)) return "given";
+    if(/^(児童名|生徒名|園児名|学生名)(漢字|かんじ)?$/.test(h)) return "name";
+    if(/^(対象者|対象児童|対象生徒|生徒|児童|園児)$/.test(h)) return "name";
+    if(/^(児童|生徒|園児|学生|対象者|お)?(氏名|名前|姓名|フルネーム|本名)(漢字|かんじ|欄)?$/.test(h)) return "name";
+    if(/^(漢字)(氏名|名前)$/.test(h)) return "name";
+    if(/^(出席番号|番号)(半角|全角)?$/.test(h)) return "number";
+    if(/^(出席no|no|№|出席)$/.test(h)) return "number";
+    if(/番号|生年月日|住所|電話|メール/.test(h)) return "other";
+    if(/^(性別|誕生日|学年|組|クラス|学級|備考|血液型|身長|体重|年齢|入園日|入学日|進路|部活|委員会|係|班|グループ|id|コード)$/.test(h)) return "other";
+    return null;
+  }
+
+  function cleanNameValue(raw){
+    var v=String(raw==null?"":raw).replace(/　/g," ").replace(/\s+/g," ").trim();
+    v=stripHonorific(v.replace(/\s/g,""))===v.replace(/\s/g,"") ? v
+      : v.replace(/(さん|くん|ちゃん|様|氏)$/,"").trim();
+    return v;
+  }
+  function isValidNameValue(v, minLen){
+    if(!v) return false;
+    var noSpace=v.replace(/\s/g,"");
+    if(noSpace.length<minLen || noSpace.length>20) return false;
+    if(/[0-9０-９@。！？、]/.test(v)) return false;
+    if(!/^[ぁ-んァ-ヶー一-龯々・\sA-Za-z.'\-]+$/.test(v)) return false;
+    if(/^(合計|小計|総計|計|人数|平均|備考|注|※|合計人数|名簿|一覧)/.test(noSpace)) return false;
+    if(classifyHeader(v)) return false;
+    return true;
+  }
+  function cleanKanaValue(raw, nameNoSpace){
+    var v=String(raw==null?"":raw).replace(/[\s　]+/g,"")
+      .replace(/^[（(]/,"").replace(/[）)]$/,"").trim();
+    if(!v || v.length>30) return "";
+    if(!/^[ぁ-んァ-ヶーA-Za-z.'\-]+$/.test(v)) return "";
+    if(v===nameNoSpace) return "";
+    return v;
+  }
+
+  function trimGrid(rows){
+    var out=rows.map(function(row){
+      return row.map(function(cell){ return String(cell==null?"":cell).trim(); });
+    });
+    while(out.length>0 && out[out.length-1].every(function(c){ return c===""; })) out.pop();
+    var maxCol=0;
+    out.forEach(function(row){
+      for(var i=row.length-1;i>=0;i--){
+        if(row[i]!==""){ if(i+1>maxCol) maxCol=i+1; break; }
+      }
+    });
+    return out.map(function(row){
+      var r=row.slice(0,maxCol);
+      while(r.length<maxCol) r.push("");
+      return r;
+    });
+  }
+
+  // 表（シート）の見出し行と、名前・ふりがな等の列を推測する
+  function analyzeGrid(rows){
+    var colCount=rows.reduce(function(m,row){ return Math.max(m,row.length); },0);
+    var headerRow=-1, bestScore=0;
+    var scan=Math.min(rows.length,10);
+    for(var r=0;r<scan;r++){
+      var score=0;
+      rows[r].forEach(function(cell){
+        var cat=classifyHeader(cell);
+        if(cat==="name"||cat==="kana"||cat==="family"||cat==="given") score+=3;
+        else if(cat==="other"||cat==="number") score+=1;
+      });
+      if(score>=3 && score>bestScore){ bestScore=score; headerRow=r; }
+    }
+    var auto={ name:-1, family:-1, given:-1, kana:-1, number:-1, confident:false };
+    if(headerRow>=0){
+      rows[headerRow].forEach(function(cell, idx){
+        var cat=classifyHeader(cell);
+        if(cat && cat!=="other" && auto[cat]===-1) auto[cat]=idx;
+      });
+      if(auto.name>=0){
+        auto.family=-1; auto.given=-1;
+        auto.confident=true;
+      }else if(auto.family>=0 && auto.given>=0){
+        auto.confident=true;
+      }
+      if(auto.kana===auto.name) auto.kana=-1;
+    }else if(rows.length>0 && colCount>0){
+      // 見出しなし: 名前らしい値が多い列を推測する
+      var stats=[];
+      for(var c=0;c<colCount;c++){
+        var total=0, nameLike=0, kanaOnly=0, lenSum=0, spaceCount=0;
+        rows.forEach(function(row){
+          var v=(row[c]||"").trim();
+          if(!v) return;
+          total++;
+          lenSum+=v.replace(/\s/g,"").length;
+          if(/\s/.test(v)) spaceCount++;
+          var cleaned=cleanNameValue(v);
+          // 見出しなしの推測では、説明文のような長い文を名前とまちがえないようにする
+          if(isValidNameValue(cleaned,2) &&
+             cleaned.replace(/\s/g,"").length<=9 &&
+             !/(です|ます|ください|について|シート|説明|あります|います)/.test(cleaned)){
+            nameLike++;
+          }
+          if(/^[ぁ-んァ-ヶー\s]+$/.test(v)) kanaOnly++;
+        });
+        stats.push({
+          col:c, total:total, nameLike:nameLike, kanaOnly:kanaOnly,
+          avgLen:total?lenSum/total:0, spaceRatio:total?spaceCount/total:0
+        });
+      }
+      // 姓・名が別列らしい並び（短い値が2列並ぶ）を先に見る
+      var pairFound=false;
+      for(var p=0;p+1<colCount && !pairFound;p++){
+        var a=stats[p], b=stats[p+1];
+        if(a.total>0 && b.total>0 &&
+           a.nameLike/a.total>=0.7 && b.nameLike/b.total>=0.7 &&
+           a.avgLen<=3.2 && b.avgLen<=3.2 &&
+           a.spaceRatio<0.3 && b.spaceRatio<0.3 &&
+           !(a.kanaOnly===a.total && b.kanaOnly===b.total && colCount<3)){
+          auto.family=p; auto.given=p+1; pairFound=true;
+        }
+      }
+      if(!pairFound){
+        var best=null;
+        stats.forEach(function(s){
+          if(s.total===0 || s.nameLike===0) return;
+          if(s.nameLike/s.total<0.5) return;
+          if(!best || s.nameLike>best.nameLike ||
+             (s.nameLike===best.nameLike && s.nameLike/s.total>best.nameLike/best.total)){
+            best=s;
+          }
+        });
+        if(best) auto.name=best.col;
+      }
+      // ふりがならしい列（かなだけの列）
+      var kanaBest=null;
+      stats.forEach(function(s){
+        if(s.col===auto.name || s.col===auto.family || s.col===auto.given) return;
+        if(s.total===0 || s.kanaOnly/s.total<0.7) return;
+        if(!kanaBest || s.kanaOnly>kanaBest.kanaOnly) kanaBest=s;
+      });
+      if(kanaBest) auto.kana=kanaBest.col;
+    }
+    return { headerRow:headerRow, colCount:colCount, auto:auto };
+  }
+
+  // 出席番号の値を読む（「1」「01」「１」「1番」など）。読めなければ null
+  function parseAttendanceNumber(raw){
+    var v=String(raw==null?"":raw)
+      .replace(/[０-９]/g, function(c){
+        return String.fromCharCode(c.charCodeAt(0)-0xFEE0);
+      })
+      .replace(/[\s　]+/g,"");
+    var m=v.match(/^(\d{1,3})(\.0+)?(番)?$/);
+    if(!m) return null;
+    var n=parseInt(m[1],10);
+    return n>0 ? n : null;
+  }
+
+  // 選んだ列から名簿の行を作る。空行・見出し・合計行などは除いて数える。
+  // 出席番号の列があれば、その番号順に並べる（1番の子が「生徒A」になる）
+  function computeImportLines(rows, analysis, sel){
+    var entries=[], excluded=0, dupRemoved=0;
+    var startRow=analysis.headerRow>=0 ? analysis.headerRow+1 : 0;
+    for(var r=0;r<startRow;r++){
+      if(r===analysis.headerRow) excluded++;
+      else if(rows[r].some(function(c){ return c!==""; })) excluded++;
+    }
+    var usePair=sel.family>=0 && sel.given>=0;
+    if(!usePair && sel.name<0){
+      return { lines:[], items:[], excluded:excluded, dupRemoved:0,
+               sortedByNumber:false,
+               needsSelection:true,
+               needsPair:(sel.family>=0) !== (sel.given>=0) };
+    }
+    for(var i=startRow;i<rows.length;i++){
+      var row=rows[i];
+      if(row.every(function(c){ return c===""; })){ excluded++; continue; }
+      var name="";
+      if(usePair){
+        var fam=cleanNameValue(row[sel.family]||"").replace(/\s/g,"");
+        var giv=cleanNameValue(row[sel.given]||"").replace(/\s/g,"");
+        if(!isValidNameValue(fam,1) || !isValidNameValue(giv,1)){ excluded++; continue; }
+        name=fam+" "+giv;
+      }else{
+        name=cleanNameValue(row[sel.name]||"");
+        if(!isValidNameValue(name,2)){ excluded++; continue; }
+      }
+      var kana=sel.kana>=0
+        ? cleanKanaValue(row[sel.kana]||"", name.replace(/\s/g,"")) : "";
+      var line=kana ? name+"、"+kana : name;
+      var num=sel.number>=0 ? parseAttendanceNumber(row[sel.number]) : null;
+      entries.push({ line:line, num:num, order:i });
+    }
+    var sortedByNumber=sel.number>=0 &&
+      entries.some(function(e){ return e.num!==null; });
+    if(sortedByNumber){
+      entries.sort(function(a,b){
+        if(a.num===null && b.num===null) return a.order-b.order;
+        if(a.num===null) return 1;
+        if(b.num===null) return -1;
+        if(a.num!==b.num) return a.num-b.num;
+        return a.order-b.order;
+      });
+    }
+    var lines=[], items=[], seen={};
+    entries.forEach(function(entry){
+      var key=rosterLineKey(entry.line);
+      if(seen[key]){ dupRemoved++; return; }
+      seen[key]=true;
+      lines.push(entry.line);
+      items.push(entry);
+    });
+    return { lines:lines, items:items, excluded:excluded, dupRemoved:dupRemoved,
+             sortedByNumber:sortedByNumber,
+             needsSelection:false, needsPair:false };
+  }
+
+  /* --- Excel（.xlsx）からシートごとの表を取り出す --- */
+
+  function parseXmlText(text){
+    var doc=new DOMParser().parseFromString(text,"text/xml");
+    if(doc.getElementsByTagName("parsererror").length>0){
+      throw new Error("ファイルの中身が壊れているため開けませんでした。");
+    }
+    return doc;
+  }
+  function xmlTextOf(entry){
+    return new TextDecoder("utf-8").decode(entry.data);
+  }
+  // 要素の中の <t> の文字をつなげる（ふりがな rPh の中は除く）
+  function joinedTText(el){
+    var out=[];
+    Array.prototype.forEach.call(el.getElementsByTagName("*"), function(node){
+      if(localNameOf(node)!=="t") return;
+      var anc=ancestorsOf(node).map(localNameOf);
+      if(anc.indexOf("rPh")!==-1) return;
+      out.push(node.textContent||"");
+    });
+    return out.join("");
+  }
+  function columnIndexFromRef(ref){
+    var m=String(ref||"").match(/^([A-Z]+)/i);
+    if(!m) return -1;
+    var idx=0;
+    var letters=m[1].toUpperCase();
+    for(var i=0;i<letters.length;i++) idx=idx*26+(letters.charCodeAt(i)-64);
+    return idx-1;
+  }
+
+  function parseXlsxSheets(buffer){
+    return readZip(buffer).then(function(entries){
+      var byName={};
+      entries.forEach(function(e){ byName[e.name]=e; });
+      if(!byName["xl/workbook.xml"]){
+        throw new Error("Excelファイルとして開けませんでした。拡張子と中身が合っているか確かめてください。");
+      }
+      var shared=[];
+      if(byName["xl/sharedStrings.xml"]){
+        var ssDoc=parseXmlText(xmlTextOf(byName["xl/sharedStrings.xml"]));
+        Array.prototype.forEach.call(ssDoc.getElementsByTagName("*"), function(el){
+          if(localNameOf(el)==="si") shared.push(joinedTText(el));
+        });
+      }
+      var rels={};
+      if(byName["xl/_rels/workbook.xml.rels"]){
+        var relDoc=parseXmlText(xmlTextOf(byName["xl/_rels/workbook.xml.rels"]));
+        Array.prototype.forEach.call(relDoc.getElementsByTagName("*"), function(el){
+          if(localNameOf(el)!=="Relationship") return;
+          rels[el.getAttribute("Id")]=el.getAttribute("Target")||"";
+        });
+      }
+      var wbDoc=parseXmlText(xmlTextOf(byName["xl/workbook.xml"]));
+      var sheetEls=Array.prototype.slice.call(wbDoc.getElementsByTagName("*"))
+        .filter(function(el){ return localNameOf(el)==="sheet"; });
+      if(sheetEls.length===0){
+        throw new Error("Excelファイルにシートが見つかりませんでした。");
+      }
+      var sheets=sheetEls.map(function(el, order){
+        var rid=null;
+        Array.prototype.forEach.call(el.attributes||[], function(attr){
+          if((attr.localName||attr.name.split(":").pop())==="id") rid=attr.value;
+        });
+        var target=rid ? (rels[rid]||"") : "";
+        var path;
+        if(target.charAt(0)==="/") path=target.slice(1);
+        else if(target) path="xl/"+target;
+        else path="xl/worksheets/sheet"+(order+1)+".xml";
+        path=path.replace(/xl\/worksheets\/\.\.\//g,"xl/");
+        var entry=byName[path];
+        var rows=[];
+        if(entry){
+          var doc=parseXmlText(xmlTextOf(entry));
+          var maxRow=-1, maxCol=-1, cells={};
+          Array.prototype.forEach.call(doc.getElementsByTagName("*"), function(c){
+            if(localNameOf(c)!=="c") return;
+            var ref=c.getAttribute("r")||"";
+            var col=columnIndexFromRef(ref);
+            var rowMatch=ref.match(/(\d+)$/);
+            var rowIdx=rowMatch ? parseInt(rowMatch[1],10)-1 : -1;
+            if(col<0 || rowIdx<0) return;
+            var type=c.getAttribute("t")||"";
+            var value="";
+            if(type==="inlineStr"){
+              value=joinedTText(c);
+            }else{
+              var vEl=null;
+              Array.prototype.forEach.call(c.childNodes, function(child){
+                if(child.nodeType===1 && localNameOf(child)==="v") vEl=child;
+              });
+              if(vEl){
+                value=vEl.textContent||"";
+                if(type==="s"){
+                  var si=parseInt(value,10);
+                  value=isNaN(si) ? "" : (shared[si]||"");
+                }else if(type==="b"){
+                  value=value==="1" ? "TRUE" : "FALSE";
+                }
+              }
+            }
+            if(value==="") return;
+            cells[rowIdx+":"+col]=value;
+            if(rowIdx>maxRow) maxRow=rowIdx;
+            if(col>maxCol) maxCol=col;
+          });
+          for(var r=0;r<=maxRow;r++){
+            var row=[];
+            for(var cc=0;cc<=maxCol;cc++) row.push(cells[r+":"+cc]||"");
+            rows.push(row);
+          }
+        }
+        return { name:el.getAttribute("name")||("シート"+(order+1)), rows:trimGrid(rows) };
+      });
+      return sheets;
+    });
+  }
+
+  /* --- 取り込みパネルの表示 --- */
+
+  function columnLabel(analysis, rows, col){
+    var header=analysis.headerRow>=0 ? (rows[analysis.headerRow][col]||"").trim() : "";
+    return (col+1)+"列目"+(header ? "「"+header+"」" : "");
+  }
+  function fillColumnSelect(select, analysis, rows, noneLabel, selected){
+    select.innerHTML="";
+    var none=document.createElement("option");
+    none.value="-1";
+    none.textContent=noneLabel;
+    select.appendChild(none);
+    for(var c=0;c<analysis.colCount;c++){
+      var opt=document.createElement("option");
+      opt.value=String(c);
+      opt.textContent=columnLabel(analysis, rows, c);
+      select.appendChild(opt);
+    }
+    select.value=String(selected);
+  }
+  function currentImportSelection(){
+    return {
+      name:parseInt($("rosterNameCol").value,10),
+      kana:parseInt($("rosterKanaCol").value,10),
+      family:parseInt($("rosterFamilyCol").value,10),
+      given:parseInt($("rosterGivenCol").value,10),
+      number:pendingImport && pendingImport.analysis
+        ? pendingImport.analysis.auto.number : -1
+    };
+  }
+
+  function updateImportPreview(){
+    if(!pendingImport) return;
+    var result;
+    if(pendingImport.kind==="lines"){
+      result={ lines:pendingImport.lines, excluded:pendingImport.skipped||0,
+               dupRemoved:pendingImport.dupRemoved||0, needsSelection:false };
+    }else{
+      var sheet=pendingImport.sheets[pendingImport.sheetIndex];
+      result=computeImportLines(sheet.rows, pendingImport.analysis,
+        currentImportSelection());
+    }
+    pendingImport.currentLines=result.lines;
+    var countEl=$("rosterPreviewCount");
+    if(result.needsSelection){
+      countEl.textContent=result.needsPair
+        ? "姓と名の両方の列を選んでください。"
+        : "名前の列（または姓・名の列）を選んでください。";
+    }else{
+      countEl.innerHTML="<b>"+result.lines.length+"人分</b>見つかりました"+
+        (result.sortedByNumber ? "（出席番号順）" : "")+
+        "。今の名簿は "+rosterLines().length+"人です。";
+    }
+    var list=$("rosterPreviewList");
+    list.innerHTML="";
+    var previewItems=result.items && result.items.length===result.lines.length
+      ? result.items
+      : result.lines.map(function(line){ return { line:line, num:null }; });
+    previewItems.slice(0,100).forEach(function(item){
+      var li=document.createElement("li");
+      li.textContent=(item.num!==null && item.num!==undefined
+        ? item.num+"番：" : "")+item.line;
+      list.appendChild(li);
+    });
+    if(result.lines.length>100){
+      var more=document.createElement("li");
+      more.textContent="…ほか "+(result.lines.length-100)+"人";
+      list.appendChild(more);
+    }
+    var notes=[];
+    if(result.sortedByNumber){
+      notes.push("出席番号の順（1番から）に並べています。「今の名簿と入れ替える」と、1番の子から「生徒A」「生徒B」…になります（固定した割り当てがある子はそのままです）。");
+    }
+    if(result.excluded>0){
+      notes.push("見出し・空行・合計行など "+result.excluded+"行は名簿に入れません。");
+    }
+    if(result.dupRemoved>0){
+      notes.push("重なっていた "+result.dupRemoved+"人は除きました。");
+    }
+    if(pendingImport.style){
+      notes.push("置き換え方「"+STYLE_LABELS[pendingImport.style]+"」も一緒に読み込みます。");
+    }
+    if(pendingImport.assignments){
+      var pinnedCount=pendingImport.assignments.filter(function(r){ return r.pinned; }).length;
+      notes.push("割り当て"+(pinnedCount>0 ? "（固定 "+pinnedCount+"人）" : "")+
+        "も一緒に読み込みます。");
+    }
+    notes.push("確定するまで今の名簿は変わりません。");
+    $("rosterPreviewNote").textContent=notes.join(" ");
+    $("rosterImportReplaceBtn").disabled=result.lines.length===0;
+    $("rosterImportAddBtn").disabled=result.lines.length===0;
+  }
+
+  function setupImportSheet(index){
+    var sheet=pendingImport.sheets[index];
+    pendingImport.sheetIndex=index;
+    var analysis=analyzeGrid(sheet.rows);
+    pendingImport.analysis=analysis;
+    var auto=analysis.auto;
+    fillColumnSelect($("rosterNameCol"), analysis, sheet.rows, "使わない", auto.name);
+    fillColumnSelect($("rosterKanaCol"), analysis, sheet.rows, "なし（使わない）", auto.kana);
+    fillColumnSelect($("rosterFamilyCol"), analysis, sheet.rows, "使わない", auto.family);
+    fillColumnSelect($("rosterGivenCol"), analysis, sheet.rows, "使わない", auto.given);
+
+    var note=$("rosterColumnNote");
+    if(auto.confident && auto.kana>=0){
+      note.textContent="名前とふりがなの列を自動で見つけました。ちがうときは選び直してください。";
+    }else if(auto.confident){
+      note.textContent="名前の列を自動で見つけました。ふりがなの列があれば選んでください。";
+    }else if(analysis.headerRow>=0){
+      note.textContent="名前の列を自動で見つけられませんでした。列の見本を見て、名前の列（または姓・名の列）を選んでください。";
+    }else if(auto.name>=0 || auto.family>=0){
+      note.textContent="見出しが見つからなかったので、列の見本を見て名前の列を確認してください（推測で選んでいます）。";
+    }else{
+      note.textContent="見出しが見つかりませんでした。列の見本を見て、名前の列（または姓・名の列）を選んでください。";
+    }
+    if(auto.number>=0){
+      note.textContent+="「出席番号」の列も見つけたので、番号順に並べます。";
+    }
+
+    var samples=$("rosterColumnSamples");
+    samples.innerHTML="";
+    var startRow=analysis.headerRow>=0 ? analysis.headerRow+1 : 0;
+    var shownCols=Math.min(analysis.colCount,16);
+    for(var c=0;c<shownCols;c++){
+      var examples=[];
+      for(var r=startRow;r<sheet.rows.length && examples.length<3;r++){
+        var v=(sheet.rows[r][c]||"").trim();
+        if(v) examples.push(v.length>24 ? v.slice(0,24)+"…" : v);
+      }
+      var box=document.createElement("div");
+      box.className="column-sample";
+      var head=document.createElement("b");
+      head.textContent=columnLabel(analysis, sheet.rows, c);
+      box.appendChild(head);
+      box.appendChild(document.createTextNode(
+        examples.length ? "例："+examples.join(" / ") : "（空）"));
+      samples.appendChild(box);
+    }
+    updateImportPreview();
+  }
+
+  function openImportPanel(){
+    $("rosterImportTitle").textContent=
+      "「"+pendingImport.fileName+"」から取り込みます";
+    var sheetRow=$("rosterSheetRow");
+    if(pendingImport.kind==="grid" && pendingImport.sheets.length>1){
+      var select=$("rosterSheetSelect");
+      select.innerHTML="";
+      pendingImport.sheets.forEach(function(sheet, i){
+        var opt=document.createElement("option");
+        opt.value=String(i);
+        opt.textContent=sheet.name;
+        select.appendChild(opt);
+      });
+      select.value=String(pendingImport.sheetIndex);
+      sheetRow.hidden=false;
+    }else{
+      sheetRow.hidden=true;
+    }
+    $("rosterColumnArea").hidden=pendingImport.kind!=="grid";
+    $("rosterImportPanel").hidden=false;
+    if(pendingImport.kind==="grid") setupImportSheet(pendingImport.sheetIndex);
+    else updateImportPreview();
+    rosterImportMsg("", false);
+    var panel=$("rosterImportPanel");
+    if(panel.scrollIntoView){
+      var reduce=window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      panel.scrollIntoView({ behavior:reduce?"auto":"smooth", block:"nearest" });
+    }
+  }
+
+  // シートが複数あるとき、氏名らしい列のあるシートを初期値にする
+  function pickInitialSheet(sheets){
+    var best=0, bestScore=-1;
+    sheets.forEach(function(sheet, i){
+      var analysis=analyzeGrid(sheet.rows);
+      var result=computeImportLines(sheet.rows, analysis, analysis.auto);
+      var score=(analysis.auto.confident?1000:0)
+        +(analysis.auto.kana>=0?100:0)
+        +Math.min(result.lines.length,99);
+      if(score>bestScore){ bestScore=score; best=i; }
+    });
+    return best;
+  }
+
+  function handleRosterImportFile(file){
+    if(!file) return;
+    if(sampleMode){
+      rosterImportMsg("見本を表示しています。「元の名簿と文章に戻す」を押してから取り込んでください。", true);
+      return;
+    }
+    var dot=file.name.lastIndexOf(".");
+    var ext=dot===-1?"":file.name.slice(dot+1).toLowerCase();
+    if(["xlsx","csv","tsv","txt"].indexOf(ext)===-1){
+      rosterImportMsg("この形式には対応していません。Excel（.xlsx）・CSV・TSV・テキスト（.txt）を選んでください。", true);
+      return;
+    }
+    if(file.size===0){
+      rosterImportMsg("ファイルの中身が空です。", true);
+      return;
+    }
+    if(file.size>MAX_FILE_BYTES){
+      rosterImportMsg("ファイルが大きすぎます（30MBまで）。名簿のシートだけのファイルで入れてください。", true);
+      return;
+    }
+    rosterImportMsg("「"+file.name+"」を読み込んでいます…", false);
+    file.arrayBuffer().then(function(buffer){
+      if(ext==="xlsx"){
+        return parseXlsxSheets(buffer).then(function(sheets){
+          return { kind:"grid", sheets:sheets };
+        });
+      }
+      var text=decodeTextFile(buffer).text;
+      if(!text.trim()) throw new Error("ファイルの中身が空です。");
+      if(ext==="csv" || ext==="tsv"){
+        var rows=trimGrid(parseDelimited(text, ext==="csv"?",":"\t"));
+        return { kind:"grid", sheets:[{ name:"", rows:rows }] };
+      }
+      // .txt: 見出し付きの表形式なら表として、それ以外はバックアップ／1行1人として読む
+      var firstLine=text.split(/\r\n|\r|\n/).filter(function(l){ return l.trim(); })[0]||"";
+      var delimiter=firstLine.indexOf("\t")!==-1 ? "\t"
+        : (firstLine.indexOf(",")!==-1 ? "," : null);
+      if(delimiter){
+        var headCells=firstLine.split(delimiter);
+        var hasHeader=headCells.some(function(cell){
+          var cat=classifyHeader(cell);
+          return cat==="name"||cat==="kana"||cat==="family"||cat==="given";
+        });
+        if(hasHeader){
+          return { kind:"grid",
+                   sheets:[{ name:"", rows:trimGrid(parseDelimited(text, delimiter)) }] };
+        }
+      }
+      var parsed=parseBackupText(text);
+      if(parsed.error) throw new Error(parsed.error);
+      return { kind:"lines", lines:parsed.lines, style:parsed.style,
+               assignments:parsed.assignments,
+               skipped:parsed.skipped, dupRemoved:parsed.dupRemoved };
+    }).then(function(result){
+      if(result.kind==="grid"){
+        var hasData=result.sheets.some(function(sheet){
+          return sheet.rows.some(function(row){
+            return row.some(function(c){ return c!==""; });
+          });
+        });
+        if(!hasData) throw new Error("ファイルの中身が空です。名簿の入ったファイルを選んでください。");
+        result.sheetIndex=pickInitialSheet(result.sheets);
+      }
+      result.fileName=file.name;
+      result.currentLines=[];
+      pendingImport=result;
+      pendingBackup=null;
+      $("backupConfirm").classList.remove("show");
+      openImportPanel();
+    }).catch(function(err){
+      pendingImport=null;
+      $("rosterImportPanel").hidden=true;
+      rosterImportMsg(err && err.message ? err.message
+        : "ファイルを読み込めませんでした。もう一度選んでください。", true);
+    });
+  }
+
+  function applyRosterImport(mode){
+    if(!pendingImport || !pendingImport.currentLines ||
+       pendingImport.currentLines.length===0) return;
+    var imported=pendingImport.currentLines;
+    var style=pendingImport.style;
+    var assignments=pendingImport.assignments;
+    var message;
+    if(mode==="add"){
+      var existing=rosterLines();
+      var seen={};
+      existing.forEach(function(line){ seen[rosterLineKey(line)]=true; });
+      var added=0, dup=0;
+      imported.forEach(function(line){
+        var key=rosterLineKey(line);
+        if(seen[key]){ dup++; return; }
+        seen[key]=true;
+        existing.push(line);
+        added++;
+      });
+      rosterEl.value=existing.join("\n");
+      message=added+"人を名簿に足しました（全部で "+existing.length+"人）";
+      if(dup>0) message+="。今の名簿と重なっていた "+dup+"人は除きました";
+      message+="。";
+    }else{
+      rosterEl.value=imported.join("\n");
+      message="名簿を入れ替えました（"+imported.length+"人）。";
+    }
+    if(style){
+      var radio=document.querySelector('input[name="style"][value="'+style+'"]');
+      if(radio) radio.checked=true;
+      message+="置き換え方は「"+STYLE_LABELS[style]+"」にしました。";
+    }
+    if(assignments){
+      pendingAssign={ mode:mode==="add" ? "add" : "replace", records:assignments };
+      message+="割り当てを読み込みました。";
+    }else if(mode!=="add"){
+      // 名簿ファイルで入れ替えるときは、固定した人だけ引き継ぎ、
+      // ほかの人は新しい名簿の順番（出席番号順など）で割り当て直す
+      pendingAssign={ mode:"resetUnpinned" };
+    }
+    pendingImport=null;
+    $("rosterImportPanel").hidden=true;
+    convert();
+    invalidateFileResults();
+    message+=saveEl.checked
+      ? "この端末にも保存しました。"
+      : "保存はオフのため、この画面を閉じると名簿は消えます。";
+    rosterImportMsg(message, false);
+  }
+
+  $("rosterImportBtn").addEventListener("click", function(){
+    if(sampleMode){
+      rosterImportMsg("見本を表示しています。「元の名簿と文章に戻す」を押してから取り込んでください。", true);
+      return;
+    }
+    $("rosterImportFile").click();
+  });
+  $("rosterImportFile").addEventListener("change", function(){
+    var file=this.files && this.files[0];
+    this.value="";
+    handleRosterImportFile(file);
+  });
+  ["dragenter","dragover"].forEach(function(type){
+    $("rosterImportBtn").addEventListener(type, function(e){
+      e.preventDefault();
+      this.classList.add("drag-over");
+    });
+  });
+  ["dragleave","drop"].forEach(function(type){
+    $("rosterImportBtn").addEventListener(type, function(e){
+      e.preventDefault();
+      this.classList.remove("drag-over");
+    });
+  });
+  $("rosterImportBtn").addEventListener("drop", function(e){
+    var file=e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    handleRosterImportFile(file);
+  });
+  $("rosterSheetSelect").addEventListener("change", function(){
+    if(pendingImport) setupImportSheet(parseInt(this.value,10));
+  });
+  ["rosterNameCol","rosterKanaCol","rosterFamilyCol","rosterGivenCol"].forEach(function(id){
+    $(id).addEventListener("change", updateImportPreview);
+  });
+  $("rosterImportReplaceBtn").addEventListener("click", function(){
+    applyRosterImport("replace");
+  });
+  $("rosterImportAddBtn").addEventListener("click", function(){
+    applyRosterImport("add");
+  });
+  $("rosterImportCancelBtn").addEventListener("click", function(){
+    clearRosterImportState();
+    rosterImportMsg("取り込みをやめました。今の名簿はそのままです。", false);
+  });
+
+  /* ---------- 画面の色 ---------- */
+
+  var THEME_LABELS={ light:"明るい", honwaka:"ほんわか", dark:"ダークグレー" };
+  function currentTheme(){
+    var t=document.documentElement.getAttribute("data-theme");
+    return THEME_LABELS[t] ? t : "dark";
+  }
+  function applyTheme(theme, save){
+    if(!THEME_LABELS[theme]) theme="dark";
+    document.documentElement.setAttribute("data-theme", theme);
+    var meta=document.getElementById("colorSchemeMeta");
+    if(meta) meta.setAttribute("content", theme==="dark" ? "dark" : "light");
+    $("themeNow").textContent=THEME_LABELS[theme];
+    document.querySelectorAll(".theme-option").forEach(function(opt){
+      opt.setAttribute("aria-checked",
+        opt.getAttribute("data-theme-value")===theme ? "true" : "false");
+    });
+    if(save) lsSet(LS.theme, theme);
+  }
+  function setThemePanel(open){
+    $("themePanel").hidden=!open;
+    $("themeBtn").setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  $("themeBtn").addEventListener("click", function(){
+    setThemePanel($("themePanel").hidden);
+  });
+  document.querySelectorAll(".theme-option").forEach(function(opt){
+    opt.addEventListener("click", function(){
+      applyTheme(opt.getAttribute("data-theme-value"), true);
+    });
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key==="Escape" && !$("themePanel").hidden){
+      setThemePanel(false);
+      $("themeBtn").focus();
+    }
+  });
+
+  /* ---------- ロック・暗証番号 ---------- */
+
+  function hashPin(pin){
+    var h=5381, s="namekakushi:"+pin;
+    for(var i=0;i<s.length;i++){ h=((h<<5)+h+s.charCodeAt(i))>>>0; }
+    return "h"+h.toString(36);
+  }
+  function hasPin(){ return !!lsGet(LS.pin); }
+
+  function refreshPinState(){
+    $("pinState").textContent = hasPin()
+      ? "暗証番号が設定されています。開くときと画面を戻すときに必要です。"
+      : "暗証番号は設定されていません。";
+  }
+
+  function lock(){
+    var overlay=$("lockOverlay");
+    $("lockPinArea").style.display = hasPin() ? "block" : "none";
+    $("forgotPinBtn").style.display = hasPin() ? "inline-flex" : "none";
+    $("lockTitle").textContent = hasPin() ? "暗証番号を入れてください" : "画面を隠しています";
+    $("lockErr").textContent="";
+    $("lockPin").value="";
+    overlay.classList.add("show");
+    if(hasPin()) setTimeout(function(){ $("lockPin").focus(); }, 50);
+    else setTimeout(function(){ $("unlockBtn").focus(); }, 50);
+  }
+  function unlock(){
+    if(hasPin()){
+      var pin=$("lockPin").value.trim();
+      if(hashPin(pin)!==lsGet(LS.pin)){
+        $("lockErr").textContent="暗証番号がちがいます。";
+        var box=$("lockBox");
+        box.classList.remove("shake");
+        void box.offsetWidth;
+        box.classList.add("shake");
+        $("lockPin").value="";
+        $("lockPin").focus();
+        return;
+      }
+    }
+    $("lockOverlay").classList.remove("show");
+  }
+
+  $("hideBtn").addEventListener("click", lock);
+  $("unlockBtn").addEventListener("click", unlock);
+  $("lockPin").addEventListener("keydown", function(e){
+    if(e.key==="Enter") unlock();
+  });
+
+  $("pinBtn").addEventListener("click", function(){
+    var pin=$("pinInput").value.trim();
+    var msg=$("pinMsg");
+    msg.classList.remove("err");
+    if(pin===""){
+      if(hasPin()){
+        lsDel(LS.pin);
+        msg.textContent="暗証番号を解除しました。";
+      }else{
+        msg.textContent="4桁の数字を入れてください。";
+        msg.classList.add("err");
+      }
+    }else if(/^\d{4}$/.test(pin)){
+      lsSet(LS.pin, hashPin(pin));
+      msg.textContent="暗証番号を設定しました。忘れた場合は、すべて消去しないと開けません。覚えておいてください。";
+    }else{
+      msg.textContent="暗証番号は4桁の数字で入れてください。";
+      msg.classList.add("err");
+      return;
+    }
+    $("pinInput").value="";
+    refreshPinState();
+  });
+
+  /* ---------- すべて消去 ---------- */
+
+  var modalOkHandler=null;
+  function showModal(title, body, okLabel, onOk){
+    $("modalTitle").textContent=title;
+    $("modalBody").textContent=body;
+    $("modalOk").textContent=okLabel;
+    modalOkHandler=onOk;
+    $("modalBack").classList.add("show");
+    $("modalCancel").focus();
+  }
+  function hideModal(){
+    $("modalBack").classList.remove("show");
+    modalOkHandler=null;
+  }
+  $("modalCancel").addEventListener("click", hideModal);
+  $("modalBack").addEventListener("click", function(e){
+    if(e.target===$("modalBack")) hideModal();
+  });
+  $("modalOk").addEventListener("click", function(){
+    var fn=modalOkHandler;
+    hideModal();
+    if(fn) fn();
+  });
+
+  function eraseAll(){
+    sampleMode=false;
+    sampleStash=null;
+    $("sampleBanner").classList.remove("show");
+    rosterEl.value="";
+    sourceEl.value="";
+    reverseSourceEl.value="";
+    $("pinInput").value="";
+    $("pinMsg").textContent="";
+    assignCurrent=[];
+    assignOrphans=[];
+    pendingAssign=null;
+    assignMsg("");
+    lsDel(LS.roster); lsDel(LS.assign); lsDel(LS.pin);
+    saveEl.checked=true;
+    maskEl.checked=true;
+    var def=document.querySelector('input[name="style"][value="student"]');
+    if(def) def.checked=true;
+    $("lockOverlay").classList.remove("show");
+    clearBackupState();
+    clearRosterImportState();
+    clearFilePanels();
+    refreshPinState();
+    convert();
+  }
+
+  $("eraseBtn").addEventListener("click", function(){
+    showModal(
+      "すべて消去しますか？",
+      "名簿・割り当て・文章・保存した名簿・暗証番号をすべて消します。この操作は戻せません。",
+      "消去する",
+      eraseAll
+    );
+  });
+
+  $("forgotPinBtn").addEventListener("click", function(){
+    showModal(
+      "すべて消去して開きますか？",
+      "名簿・割り当て・文章・保存した名簿・暗証番号をすべて消して、画面を開きます。この操作は戻せません。",
+      "消去して開く",
+      eraseAll
+    );
+  });
+
+  /* ---------- イベント ---------- */
+
+  rosterEl.addEventListener("input", function(){ convert(); invalidateFileResults(); });
+  sourceEl.addEventListener("input", convert);
+  reverseSourceEl.addEventListener("input", function(){ convertReverse(); });
+  saveEl.addEventListener("change", persist);
+  maskEl.addEventListener("change", function(){ convert(); invalidateFileResults(); });
+  document.querySelectorAll('input[name="style"]').forEach(function(r){
+    r.addEventListener("change", function(){ convert(); invalidateFileResults(); });
+  });
+  $("copyBtn").addEventListener("click", function(){
+    copyFrom(resultEl, this, "名前を隠した文章をコピー");
+  });
+  $("reverseCopyBtn").addEventListener("click", function(){
+    copyFrom(reverseResultEl, this, "名前を戻した文章をコピー");
+  });
+
+  /* ---------- 初期化 ---------- */
+  applyTheme(lsGet(LS.theme) || currentTheme(), false);
+  restore();
+  refreshPinState();
+  convert();
+  if(hasPin()) lock();
+})();
+</script>
+</body>
+</html>
