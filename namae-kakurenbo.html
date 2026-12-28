@@ -682,7 +682,7 @@
     min-height:52px;padding:10px 20px;border:none;border-radius:14px;
     background:var(--mint);color:var(--on-mint);font-weight:800;font-size:1rem;
   }
-  /* ===== v1.7.0: ファイル主役の初期画面 ===== */
+  /* ===== v1.7.1: ファイル主役の初期画面 ===== */
   .app-header{padding:18px 22px 16px;margin-bottom:12px}
   .app-mark{width:50px;height:50px;border-radius:15px;font-size:1.45rem}
   .app-title{font-size:clamp(1.55rem,4.5vw,2rem);margin:0 0 4px}
@@ -883,7 +883,7 @@
             <p class="field-label">文言から見つけた候補（確認してください）</p>
             <p class="candidate-summary" id="maskCandidateSummary" aria-live="polite"></p>
             <div class="candidate-list" id="maskCandidateList"></div>
-            <p class="candidate-note">チェックした候補だけ置き換えます。確認できたら下のボタンを押してください。</p>
+            <p class="candidate-note" id="maskCandidateNote">チェックした候補だけ置き換えます。確認できたら下のボタンを押してください。</p>
             <div class="candidate-actions">
               <button type="button" class="btn-candidate-go" id="maskCandidateGo">確認して変換する</button>
               <button type="button" class="btn" id="maskCandidateCancel">やめる</button>
@@ -923,7 +923,7 @@
       AIから返ってきたファイルは<b>「名前を戻すファイル」</b>に入れると元の名前でダウンロードできます（対応表はこの画面で保持します）。
     </p>
     <p class="hint">
-      「氏名：」などの文言や、表の見出し（氏名・担任名・クラスなど）の右隣・下のセルから候補を見つけ、確認してから変換します。
+      「氏名：」などの文言や、表の見出し（氏名・担任名・クラスなど）の右隣・下のセル、名前だけのセル、本文の「山田さん」「高橋先生」のような敬称付き表記から候補を見つけ、確認してから変換します。姓・名だけの表記も既定で置き換えます。
       置き換え方（生徒Aなど）・学年・クラスの隠し方・電話などの設定は、下の「隠し方の設定」で変えられます（そのままでも使えます。変えるときはファイルを選ぶ前にどうぞ）。
       ファイルの処理はこの端末の中だけで行い、外部に送ることはありません。元のファイルは上書きされません。
     </p>
@@ -970,7 +970,7 @@
   <!-- 文章変換 -->
   <section class="card accent-sky" aria-labelledby="h-convert">
     <h2 id="h-convert"><span class="step-dot dot2" aria-hidden="true">文</span>または、文章を貼る</h2>
-    <p class="hint">貼るだけで自動で候補を見つけ、右側（スマホでは下）に名前を隠した文章が出ます。「氏名：山田太郎」「担任名：佐藤花子」「保護者名：山田一郎」「学年：2年」「クラス：1組」のような文言も読み取って候補に出します。確かな候補は最初からチェック済み、迷うものは「要確認」としてチェックなしで出るので、確認してからコピーしてください。置き換え方などの設定は、上のファイル欄の「隠し方の設定」で変えられます。</p>
+    <p class="hint">貼るだけで自動で候補を見つけ、右側（スマホでは下）に名前を隠した文章が出ます。「氏名：山田太郎」「担任名：佐藤花子」「保護者名：山田一郎」「学年：2年」「クラス：1組」のような文言も読み取って候補に出します。名前らしい候補は「要確認」のものも含めて最初からチェック済みで出ます（名前が残らないようにするためです）。文章らしい値だけチェックなしで出るので、確認してからコピーしてください。置き換え方などの設定は、上のファイル欄の「隠し方の設定」で変えられます。</p>
 
     <div class="candidate-panel" id="candidatePanel" hidden>
       <p class="field-label">文言から見つけた候補（確認してください）</p>
@@ -1151,7 +1151,7 @@
 </main>
 
 <footer>
-  <span class="f-title">なまえかくれんぼ</span> v1.7.0<br>
+  <span class="f-title">なまえかくれんぼ</span> v1.7.1<br>
   ふずる先生 © 2026｜教室・家庭で自由に使ってください。再配布や販売はしないでください。
 </footer>
 
@@ -1263,6 +1263,64 @@
     return s;
   }
 
+  /* よくある姓。空白のないフルネーム（山田太郎）を姓・名に分けるために使う。
+     これがないと「山田さん」「高橋先生」のような姓だけの表記を隠せない。 */
+  var COMMON_SURNAMES=("佐藤 鈴木 高橋 田中 渡辺 渡邊 伊藤 山本 中村 小林 加藤 吉田 山田 佐々木 山口 松本 井上 木村 林 斎藤 齋藤 清水 山崎 森 池田 橋本 阿部 石川 山下 中島 石井 小川 前田 岡田 長谷川 藤田 後藤 近藤 村上 遠藤 青木 藤井 西村 福田 太田 三浦 藤原 岡本 松田 中川 中野 原田 小野 田村 竹内 金子 和田 中山 石田 上田 森田 小島 柴田 原 宮崎 酒井 工藤 横山 宮本 内田 高木 安藤 島田 谷口 大野 高田 今井 河野 藤本 村田 武田 上野 杉山 増田 小山 大塚 千葉 菅原 木下 野口 松井 菊地 野村 新井 渡部 佐野 杉本 大西 古川 浜田 島崎 桜井 堀内 望月 内山 柴山 堀 小松 平野 本田 中西 浅野 川口 関 小山田 増山 篠原 亀山 寺田 大久保 平田 久保 岩田 土屋 坂本 杉浦 大橋 石原 松浦 市川 沢田 辻 松下 渡部 菅野 小倉 岡崎 山内 川上 戸田 塚本 石橋 岩崎 岡村 榊原 西田 東 松岡 伊東 飯田 川崎 小池 坂口 沢井 大谷 内藤 松尾 平山 大石 塚田 斉藤 三宅 島村 堀田 大場 杉田 星野 服部 大竹 野中 小笠原 川島 坂井 田口 岡野 宇野 倉持 小泉 中田 大森 西山 石塚 白石 尾崎 宮下 植田 冨田 小沢 飯塚 栗原 水野 谷村 長田 倉田 辻本 小島田 樋口 浅井 小林田 須藤 冨永 大城 大嶋 飯島 上原 中原 小原 大原 田原 藤沢 小田 大田 田辺 渡部田 稲川 稲垣 稲葉 稲村 稲田 小稲 宇佐美 宇野澤 宇田川 宇都宮 宇賀神").split(" ");
+  var SURNAME_SET={};
+  COMMON_SURNAMES.forEach(function(s){ SURNAME_SET[s]=true; });
+  var ONE_CHAR_SURNAMES="林森原星空海陸翔南西東北中高小大山川田村島岡野谷池橋本木石井上内下前後左右新古明暗長短広狭深浅強弱早遅多小";
+  // フルネームを姓・名に分ける。分けられないときは {family:null,given:null}
+  function splitJapaneseName(raw){
+    var v=String(raw||"").trim();
+    var parts=v.split(/[\s　]+/).filter(Boolean);
+    if(parts.length>=2) return { family:parts[0], given:parts.slice(1).join("") };
+    var name=parts[0]||"";
+    if(!/^[一-龯々]+$/.test(name)) return { family:null, given:null };
+    if(SURNAME_SET[name]) return { family:name, given:null }; // 姓だけ
+    for(var len=3;len>=1;len--){
+      if(name.length<=len) continue;
+      var fam=name.slice(0,len), giv=name.slice(len);
+      if(giv.length>4) continue;
+      if(len===1 ? ONE_CHAR_SURNAMES.indexOf(fam)!==-1 : SURNAME_SET[fam]){
+        return { family:fam, given:giv };
+      }
+    }
+    if(name.length>=4 && name.length<=7){
+      return { family:name.slice(0,2), given:name.slice(2) };
+    }
+    if(name.length===3){
+      return { family:name.slice(0,2), given:name.slice(2) };
+    }
+    return { family:null, given:null };
+  }
+  // セルに名前だけが入っている形かどうか（見出し語は除く）
+  var NON_NAME_CELLS={};
+  ("氏名 名前 担任 担任名 保護者 保護者名 学年 クラス 学級 学部 学校 実態 目標 支援 指導 学習 活動 内容 評価 記録 備考 合計 平均 欠席 出席 遅刻 早退 給食 清掃 登校 下校 教室 家庭 連絡 相談 面談 行事 予定 教科 国語 算数 数学 理科 社会 英語 音楽 体育 図工 美術 家庭科 道徳 総合 自立 生活 作業 単元 題材 教材 準備 注意 方法 結果 考察 まとめ 反省 課題 対策 対応 状況 様子 態度 意欲 関心 技能 知識 理解 表現 思考 判断 主体 協働 交流 連携 関係 機関 医療 福祉 事業所 実習 就業 進路 卒業 入学 進級 退学 転校 休学 復学 保健 養護 栄養 事務 校長 教頭 主任 学年主任 生徒会 委員会 クラブ 部活動 陸上 野球 サッカー バスケ バレー テニス 卓球 水泳 柔道 剣道 弓道 吹奏楽 合唱 美術部 書道 華道 茶道 囲碁 将棋 パソコン 放送 図書 保健室 職員室 校長室 事務室 体育館 プール 運動場 校庭 教室棟 管理棟 特別棟 理科室 音楽室 図工室 家庭科室 パソコン室 視聴覚室 会議室 相談室 進路室 生徒指導 教育相談 特別支援 通級 ことば きこえ まなび そだち ひまわり たんぽぽ さくら あさがお ひまわり組 さくら組 たんぽぽ組 あさがお組 つくし組 わかば組 あおぞら組 にじ組 ほし組 つき組 たいよう組 そら組 うみ組 やま組 かわ組 もり組 はな組 ゆき組 あめ組 かぜ組 くも組").split(" ")
+    .forEach(function(s){ NON_NAME_CELLS[s]=true; });
+  function isNameOnlyValue(raw){
+    var v=String(raw||"").trim();
+    if(!v || NON_NAME_CELLS[v.replace(/[\s　]+/g,"")]) return false;
+    if(isExcludedValue(v)) return false;
+    var sp=v.split(/[\s　]+/).filter(Boolean);
+    if(sp.length>=2){
+      // 「山田 太郎」の形（「氏名 山田太郎」のようなラベル付きセルは除く）
+      if(NON_NAME_CELLS[sp[0]] || LABEL_BY_NAME[sp[0]]) return false;
+      return /^[一-龯々]{1,3}$/.test(sp[0]) &&
+        /^[一-龯々ぁ-んァ-ヶー]{1,4}$/.test(sp.slice(1).join("")) &&
+        sp.join("").length>=3 && sp.join("").length<=7;
+    }
+    if(!/^[一-龯々]+$/.test(v)) return false;
+    if(v.length<3 || v.length>6) return false;
+    if(SENTENCE_HINTS.test(v)) return false;
+    // 「山田町」「高橋駅」のような地名・施設名を名前とまちがえない
+    if(/[町村市区駅校園館室棟階号番組年月日時分秒円個件回点位級段列行頁]$/.test(v)) return false;
+    var split=splitJapaneseName(v);
+    if(!split.family || !split.given) return false;
+    // よくある姓で始まるものは名前らしい。そうでない4文字以上は列の並びで判断する
+    return !!SURNAME_SET[split.family] ||
+      (split.family.length===1 && ONE_CHAR_SURNAMES.indexOf(split.family)!==-1);
+  }
+
   // 1行 -> {name, family, given, aliases[], kind}
   // 行頭の「先生：」「担任：」「保護者：」で種類を付ける（無ければ生徒）。
   // 「山田 一郎（先生）」のように括弧で書いてもよい。
@@ -1295,6 +1353,11 @@
     if(nameParts.length>=2){
       family=nameParts[0];
       given=nameParts.slice(1).join("");
+    }else{
+      // 空白のないフルネームも姓・名に分ける（「山田さん」も隠せるように）
+      var split=splitJapaneseName(name);
+      family=split.family;
+      given=split.given;
     }
     return { name:name, family:family, given:given, aliases:aliases, kind:kind };
   }
@@ -1698,12 +1761,16 @@
       }
     }
     addBase(p.name);
-    // ラベル候補（今回だけ使う名前）は、確認を選んだときだけ姓・名だけも隠す
-    // （「森」「光」のような普通の言葉を巻き込まないため）
+    // 姓・名だけの表記も隠す。「山田さん」「高橋先生」のような敬称付きは常に対象。
+    // 敬称なしの姓・名だけ（「山田」「太郎」）は partial がオフのときだけ外す。
+    // 候補から作った人（candidate）は、1文字の姓・名だけの裸の表記は
+    // 普通の言葉（「森」「花」）を巻き込むため対象にしない（敬称付きは隠す）。
+    var bareBases=[];
     if(p.partial!==false){
-      addBase(p.family);
-      addBase(p.given);
+      if(p.family && !(p.candidate && p.family.length<2)) bareBases.push(p.family);
+      if(p.given && !(p.candidate && p.given.length<2)) bareBases.push(p.given);
     }
+    bareBases.forEach(addBase);
     p.aliases.forEach(function(a){
       addBase(a);
       addBase(stripHonorific(a.replace(/[\s　]+/g,"")));
@@ -1716,7 +1783,12 @@
         ? ["さん","様","氏"]
         : ["さん","くん","ちゃん","氏"];
     var variants=bases.slice();
-    bases.forEach(function(b){
+    // 敬称付きは姓・名だけでも常に対象（partial オフでも「山田さん」は隠す）
+    var honorificBases=bases.slice();
+    [p.family,p.given].forEach(function(b){
+      if(b && honorificBases.indexOf(b)===-1) honorificBases.push(b);
+    });
+    honorificBases.forEach(function(b){
       honorifics.forEach(function(h){
         var v=b+h;
         if(variants.indexOf(v)===-1) variants.push(v);
@@ -1727,7 +1799,7 @@
       ? ["保護者の","お母さんの","お父さんの"]
       : kindOf(p)==="teacher" ? ["担任の"] : [];
     prefixes.forEach(function(pre){
-      bases.forEach(function(b){
+      honorificBases.forEach(function(b){
         [pre+b].concat(honorifics.map(function(h){ return pre+b+h; }))
           .forEach(function(v){
             if(variants.indexOf(v)===-1) variants.push(v);
@@ -1759,7 +1831,7 @@
      表の見出しセルの右隣・下のセルから、隠す候補を見つける。
      判定は4段階:
        A 自動候補 … 人名ラベルに完全一致し、値が名前らしい（最初からチェック済み）
-       B 要確認   … コロンなし・姓だけ・曖昧なラベル・文章らしい値（チェックなし）
+       B 要確認   … コロンなし・敬称付き・名前だけのセルなど（名前らしいものはチェック済み、文章らしい値だけチェックなし）
        C 警告のみ … ラベルなしの「○○さん」・イニシャル・「2-1 山田」（残り警告で知らせる）
        D 対象外   … 未記入・なし・同上・印・〇〇・空欄など
      ラベルは部分一致にしない（「作品名」「単元名」「薬品名」を巻き込まない）。
@@ -1767,16 +1839,36 @@
 
   var LABEL_DEFS=[
     // 生徒
+    {label:"児童生徒氏名",cat:"person",kind:"student"},
+    {label:"対象児童生徒氏名",cat:"person",kind:"student"},
+    {label:"対象児童生徒名",cat:"person",kind:"student"},
     {label:"児童生徒名",cat:"person",kind:"student"},
     {label:"児童氏名",cat:"person",kind:"student"},
     {label:"生徒氏名",cat:"person",kind:"student"},
     {label:"本人氏名",cat:"person",kind:"student"},
+    {label:"対象児童生徒",cat:"person",kind:"student"},
     {label:"対象生徒",cat:"person",kind:"student"},
+    {label:"対象児童",cat:"person",kind:"student"},
     {label:"児童名",cat:"person",kind:"student"},
     {label:"生徒名",cat:"person",kind:"student"},
+    {label:"園児名",cat:"person",kind:"student"},
     {label:"氏名",cat:"person",kind:"student"},
     // 先生
     {label:"特別支援教育コーディネーター",cat:"person",kind:"teacher"},
+    {label:"学級担任氏名",cat:"person",kind:"teacher"},
+    {label:"学級担任名",cat:"person",kind:"teacher"},
+    {label:"担任氏名",cat:"person",kind:"teacher"},
+    {label:"副担任氏名",cat:"person",kind:"teacher"},
+    {label:"副担任名",cat:"person",kind:"teacher"},
+    {label:"担当教員氏名",cat:"person",kind:"teacher"},
+    {label:"担当教員名",cat:"person",kind:"teacher"},
+    {label:"担当者氏名",cat:"person",kind:"teacher"},
+    {label:"担当者名",cat:"person",kind:"teacher"},
+    {label:"記入者氏名",cat:"person",kind:"teacher"},
+    {label:"記入者名",cat:"person",kind:"teacher"},
+    {label:"作成者氏名",cat:"person",kind:"teacher"},
+    {label:"作成者名",cat:"person",kind:"teacher"},
+    {label:"記録者名",cat:"person",kind:"teacher"},
     {label:"学級担任",cat:"person",kind:"teacher"},
     {label:"担任名",cat:"person",kind:"teacher"},
     {label:"担当教員",cat:"person",kind:"teacher"},
@@ -1785,23 +1877,35 @@
     {label:"作成者",cat:"person",kind:"teacher"},
     {label:"記録者",cat:"person",kind:"teacher"},
     {label:"授業者",cat:"person",kind:"teacher"},
+    {label:"校長氏名",cat:"person",kind:"teacher"},
+    {label:"校長名",cat:"person",kind:"teacher"},
+    {label:"副校長名",cat:"person",kind:"teacher"},
+    {label:"教頭名",cat:"person",kind:"teacher"},
     {label:"副担",cat:"person",kind:"teacher"},
     {label:"主担",cat:"person",kind:"teacher"},
     {label:"校長",cat:"person",kind:"teacher"},
+    {label:"副校長",cat:"person",kind:"teacher",amb:true},
+    {label:"教頭",cat:"person",kind:"teacher",amb:true},
     {label:"担任",cat:"person",kind:"teacher"},
     // 保護者
     {label:"保護者氏名",cat:"person",kind:"guardian"},
     {label:"保護者名",cat:"person",kind:"guardian"},
+    {label:"緊急連絡先氏名",cat:"person",kind:"guardian"},
     {label:"緊急連絡先",cat:"person",kind:"guardian"},
+    {label:"兄弟姉妹名",cat:"person",kind:"student",prefix:"兄弟姉妹"},
     {label:"兄弟姉妹",cat:"person",kind:"student",prefix:"兄弟姉妹"},
+    {label:"父氏名",cat:"person",kind:"guardian"},
+    {label:"母氏名",cat:"person",kind:"guardian"},
     {label:"父名",cat:"person",kind:"guardian"},
     {label:"母名",cat:"person",kind:"guardian"},
     {label:"保護者",cat:"person",kind:"guardian",amb:true},
     {label:"父",cat:"person",kind:"guardian",amb:true},
     {label:"母",cat:"person",kind:"guardian",amb:true},
-    // 曖昧な人名ラベル
+    // 曖昧な人名ラベル（表の中・コロン付きで名前らしい値なら自動候補にする）
     {label:"担当者",cat:"person",kind:"teacher",amb:true},
     {label:"名前",cat:"person",kind:"student",amb:true},
+    {label:"生徒",cat:"person",kind:"student",amb:true},
+    {label:"児童",cat:"person",kind:"student",amb:true},
     {label:"担当",cat:"person",kind:"teacher",amb:true},
     // 読み
     {label:"ふりがな",cat:"kana"},
@@ -1827,8 +1931,15 @@
     {label:"住所",cat:"ident",repl:"[住所]"},
     {label:"メール",cat:"ident",repl:"[メールアドレス]"},
     // 所属
+    {label:"学年・学級",cat:"affil"},
+    {label:"学年学級",cat:"affil"},
+    {label:"学年・組",cat:"affil"},
+    {label:"所属学級",cat:"affil"},
+    {label:"在籍学級",cat:"affil"},
+    {label:"交流学級名",cat:"class"},
     {label:"交流学級",cat:"class"},
     {label:"学校名",cat:"school"},
+    {label:"学級名",cat:"class"},
     {label:"クラス",cat:"class"},
     {label:"学級",cat:"class"},
     {label:"所属",cat:"affil",amb:true},
@@ -1865,7 +1976,7 @@
   var LABEL_RE=new RegExp(
     "(?<![一-龯々ぁ-んァ-ヶー0-9０-９])" +
     "(?:[【\\[（(](" + LABEL_ALT + ")[】\\]）)](" + LABEL_SEP + "|)" +
-    "|(" + LABEL_ALT + ")(" + LABEL_SEP + "))",
+    "|(" + LABEL_ALT + ")(?:[ \\u3000\\t]*[（(][^）)]*[）)])?(" + LABEL_SEP + "))",
     "g");
 
   function normalizeLabelText(raw){
@@ -1952,6 +2063,8 @@
           if(existing.forms.indexOf(f)===-1) existing.forms.push(f);
         });
         if(cand.grade==="A") existing.grade="A";
+        if(cand.partialAvailable) existing.partialAvailable=true;
+        if(cand.surnameOnly) existing.surnameOnly=true;
         return existing;
       }
       cand.key=key;
@@ -1962,14 +2075,16 @@
       cand.cellRefs=cand.cellRefs||[];
       cand.forms=cand.forms||[];
       var dec=decisions ? decisions[key] : null;
-      cand.checked=dec ? !!dec.checked : cand.grade==="A";
-      cand.partial=dec ? !!dec.partial : false;
+      cand.checked=dec ? !!dec.checked
+        : (cand.checkedDefault!==undefined ? !!cand.checkedDefault : cand.grade==="A");
+      // 姓・名だけの表記も既定で置き換える（外したいときは確認画面でチェックを外す）
+      cand.partial=dec ? !!dec.partial : true;
       cand.regChoice=dec ? (dec.regChoice||"once") : "once";
       byKey[key]=cand;
       list.push(cand);
       return cand;
     }
-    return { add:add, list:list, ctx:ctx, people:people };
+    return { add:add, list:list, ctx:ctx, people:people, honorificHits:[] };
   }
 
   function rosterMatchFor(value, kind, people){
@@ -2023,19 +2138,27 @@
     if(isExcludedValue(v)) return null;
     if(/^[\d０-９]/.test(v)) return null; // 番号だけの値は人名ではない
     var noSpace=v.replace(/[\s　]+/g,"");
-    var sentenceLike=SENTENCE_HINTS.test(noSpace) || /[はがをにへとで]/.test(noSpace.slice(1)) && noSpace.length>=5;
+    // 「高橋さとみ」「山田はるか」のような名前の中の「と」「は」を文章とまちがえない
+    var sentenceLike=SENTENCE_HINTS.test(noSpace) ||
+      (/[はがをにへとで]/.test(noSpace.slice(1)) && noSpace.length>=8) ||
+      /(します|しました|です|ます|ください|希望|お願い)$/.test(noSpace);
     var nameLike=/^[一-龯々ぁ-んァ-ヶー・\s　]+$/.test(v) && noSpace.length>=1 && noSpace.length<=30;
     var grade="A", notes=[];
-    if(def.amb){ grade="B"; notes.push("文言だけでは決められないため要確認"); }
+    if(def.amb && !hasColon){ grade="B"; notes.push("文言だけでは決められないため要確認"); }
     if(!hasColon){ grade="B"; notes.push("コロンがないため要確認"); }
-    if(!nameLike || sentenceLike || noSpace.length>12){
+    if(!nameLike || sentenceLike || noSpace.length>10){
       grade="B"; notes.push("文章らしく見えるため要確認");
     }
-    if(noSpace.length<=2 && !/[\s　]/.test(v)){
-      grade="B"; notes.push("姓だけ・短い名前の可能性があるため要確認");
+    if(noSpace.length===1){
+      grade="B"; notes.push("短い名前のため要確認");
     }
     if(v.length>30){ grade="B"; }
-    return { value:v, grade:grade, note:notes.join("／"), alias:alias, kindNote:kindNote };
+    // 名前らしい短い値は、要確認でも最初からチェックを入れる。
+    // チェックなしのまま変換して名前が残るのが一番困るため。
+    var checkedDefault=nameLike && !sentenceLike &&
+      noSpace.length>=2 && noSpace.length<=10;
+    return { value:v, grade:grade, note:notes.join("／"), alias:alias,
+      kindNote:kindNote, checkedDefault:checkedDefault };
   }
 
   function addPersonCandidate(col, def, rawValue, opts){
@@ -2048,12 +2171,14 @@
     var match=rosterMatchFor(value, kind, col.people);
     var similar=match ? null : similarRosterName(value, col.people);
     var forms=[];
-    // フルネームは文書全体に広げる。姓・名だけは確認（partial）を選んだときだけ
+    // フルネームは文書全体に広げる。姓・名だけの表記も既定で広げる
     forms.push(value, value.replace(/[\s　]+/g,""));
     if(judged.alias) forms.push(judged.alias);
+    var split=splitJapaneseName(value);
     var cand={
       label:def.label, value:value, cat:"person", kind:kind,
       grade:match ? "A" : judged.grade,
+      checkedDefault:judged.checkedDefault,
       note:judged.note, alias:judged.alias,
       prefix:def.prefix||null,
       contexts:opts.context ? [opts.context] : [],
@@ -2062,7 +2187,8 @@
       cellRefs:opts.cellRefs||[],
       forms:forms,
       rosterMatch:match, similar:similar,
-      partialAvailable:/[\s　]/.test(value),
+      partialAvailable:!!(split.family && split.given),
+      surnameOnly:!!(split.family && !split.given),
       registerable:!def.prefix
     };
     if(match){
@@ -2178,6 +2304,10 @@
         replacement:inlineReplacement(inline, col), note:"", inline:inline,
         allocGroup:"klass", allocKey:inline.classKey, classKey:inline.classKey };
     }
+    var parsedClass=parseClassValue(v);
+    if(parsedClass){
+      return judgeClassValue(v, def, opts, col);
+    }
     return { value:v, grade:"B", replacement:"[所属]", forms:[],
       note:"所属の中身が決められないため要確認" };
   }
@@ -2254,8 +2384,41 @@
     return null;
   }
 
+  /* 本文の「山田さん」「高橋先生」のような敬称付き表記をためる。
+     フルネーム候補や名簿と重なるものは finalizeCandidates で除き、
+     重ならないものは候補として出す（ラベルがなくても名前を隠せるように）。 */
+  function collectHonorificHits(col, text){
+    if(!text) return;
+    findResidual(text, null).forEach(function(item){
+      var key=item.base+"|"+item.kind+"|"+item.full;
+      var dup=col.honorificHits.some(function(h){
+        return h.base+"|"+h.kind+"|"+h.full===key;
+      });
+      if(!dup) col.honorificHits.push(item);
+    });
+  }
+  // ファイル名・シート名の中の名前らしい部分を候補にする
+  function addNameTokenCandidates(col, text, label){
+    if(!text) return;
+    String(text).split(/[_\-・\s　()（）【】\[\]「」]+/).forEach(function(token){
+      var t=stripHonorific(token.trim());
+      if(!t || !isNameOnlyValue(t)) return;
+      var match=rosterMatchFor(t, "student", col.people);
+      col.add({
+        label:label, value:t, cat:"person", kind:"student",
+        grade:"B", checkedDefault:true,
+        note:label+"の中の名前らしい部分です",
+        prefix:null, contexts:[label+"："+text],
+        anchored:[], exactForms:[], cellRefs:[],
+        forms:[t], rosterMatch:match, similar:null,
+        partialAvailable:true, registerable:true
+      });
+    });
+  }
+
   /* 文章からラベル候補を探す */
-  function detectTextCandidates(col, text, sourceLabel){
+  function detectTextCandidates(col, text, sourceLabel, opts){
+    opts=opts||{};
     if(!text) return;
     var matches=[];
     LABEL_RE.lastIndex=0;
@@ -2284,6 +2447,9 @@
       if(hit.def.cat==="person" && hit.def.label!=="兄弟姉妹"){
         var comma=raw.search(/[、,，]/);
         if(comma!==-1) raw=raw.slice(0,comma);
+        // 「保護者名：中村 誠　作品名：ひまわり」のような次の項目で止める
+        var nextItem=raw.search(/[\s　][^\s　:：]{1,10}[:：]/);
+        if(nextItem>0) raw=raw.slice(0,nextItem);
       }
       var value=raw.trim();
       if(!value) return;
@@ -2316,6 +2482,25 @@
       };
       col.add(cand);
     }
+    collectHonorificHits(col, text);
+    if(opts.nameOnlyLines){
+      text.split(/\r?\n/).forEach(function(line){
+        var t=line.trim();
+        if(!isNameOnlyValue(t)) return;
+        var match=rosterMatchFor(t, "student", col.people);
+        col.add({
+          label:"名前だけの行", value:t.replace(/[\s　]+/g,""),
+          cat:"person", kind:"student",
+          grade:"B", checkedDefault:true,
+          note:"ラベルがないため要確認（名前らしい行です）",
+          prefix:null, contexts:[t],
+          anchored:[], exactForms:[{ form:t, replacement:null }], cellRefs:[],
+          forms:[t, t.replace(/[\s　]+/g,"")],
+          rosterMatch:match, similar:null,
+          partialAvailable:true, registerable:true
+        });
+      });
+    }
   }
 
   /* 表（グリッド）から候補を探す。
@@ -2325,10 +2510,23 @@
     return v===undefined ? "" : String(v);
   }
   function labelDefOfCell(text){
-    var t=String(text||"").trim()
-      .replace(/^[【\[（(]/,"").replace(/[】\]）)]$/,"")
-      .replace(/[:：=＝]\s*$/,"").trim();
+    var t=String(text||"").trim().replace(/[:：=＝]\s*$/,"").trim();
+    // 「【氏名】」のような囲みだけ外す（「氏名（ふりがな）」の括弧は後で処理）
+    if(/^[【\[（(]/.test(t) && /[】\]）)]$/.test(t) &&
+       t.indexOf("（")!==t.length-1 && !/[（(][^）)]*[）)]$/.test(t.slice(1))){
+      t=t.slice(1,-1).trim();
+    }
     var label=normalizeLabelText(t);
+    if(LABEL_BY_NAME[label]) return LABEL_BY_NAME[label];
+    // 「氏名（ふりがな）」「保護者氏名（続柄）」「氏名・ふりがな」のような表記ゆれ
+    for(var i=0;i<3;i++){
+      t=t.replace(/[（(][^）)]*[）)]\s*$/,"").trim()
+         .replace(/^[【\[（(]/,"").replace(/[】\]）)]$/,"").trim();
+      if(LABEL_BY_NAME[normalizeLabelText(t)]) break;
+    }
+    t=t.replace(/[・／\/].*$/,"").trim()
+       .replace(/[:：=＝]\s*$/,"").trim();
+    label=normalizeLabelText(t);
     return LABEL_BY_NAME[label] || null;
   }
   function cellRefFor(grid, r, c, replacementOverride){
@@ -2365,8 +2563,9 @@
         if(!text.trim()) continue;
         var def=labelDefOfCell(text);
         if(def) labelCells[r+","+c]=def;
-        else if(/[:：]/.test(text)){
-          // セル内が「氏名：山田太郎」なら文章と同じ処理
+        else{
+          // セル内が「氏名：山田太郎」「氏名 山田太郎」の形や、
+          // 本文セルの「山田さん」「高橋先生」も文章と同じ処理で拾う
           detectTextCandidates(col, text, sourceLabel);
         }
       }
@@ -2443,12 +2642,17 @@
       });
       var startC=merge ? merge.c2+1 : lc+1;
       var found=null;
-      for(var cc=startC;cc<=Math.min(grid.maxC,startC+2);cc++){
-        var rv=gridCell(grid,lr,cc).trim();
-        if(!rv) continue;
-        if(isLabelAt(lr,cc)) break;
-        found={ value:rv, r:lr, c:cc };
-        break;
+      // 縦に結合したラベルは、結合した行の範囲で右隣を探す
+      var rowFrom=merge ? merge.r1 : lr;
+      var rowTo=merge ? merge.r2 : lr;
+      for(var sr=rowFrom;sr<=rowTo && !found;sr++){
+        for(var cc=startC;cc<=Math.min(grid.maxC,startC+2);cc++){
+          var rv=gridCell(grid,sr,cc).trim();
+          if(!rv) continue;
+          if(isLabelAt(sr,cc)) break;
+          found={ value:rv, r:sr, c:cc };
+          break;
+        }
       }
       if(!found){
         // 下を見る。値が縦に続く場合は見出し列として全部読む
@@ -2473,6 +2677,31 @@
       }
       if(found) addGridValue(col, def, found.value, grid, found.r, found.c, sourceLabel);
     });
+    // ラベルなしで名前だけが入っているセル（見出しのない名簿列など）。
+    // ラベル付きで見つけた名前と重なるものは finalizeCandidates で除く。
+    for(r=0;r<=grid.maxR;r++){
+      for(c=0;c<=grid.maxC;c++){
+        if(isLabelAt(r,c)) continue;
+        var cellText=gridCell(grid,r,c).trim();
+        if(!isNameOnlyValue(cellText)) continue;
+        var value=cellText.replace(/[\s　]+/g,"");
+        var match=rosterMatchFor(value, "student", col.people);
+        var ref=cellRefFor(grid, r, c);
+        col.add({
+          label:"名前だけのセル", value:value, cat:"person", kind:"student",
+          grade:"B", checkedDefault:true,
+          note:"ラベルがないため要確認（名前らしいセルです）",
+          prefix:null,
+          contexts:[(sourceLabel||"表")+"："+cellText],
+          anchored:[],
+          exactForms:[{ form:cellText, replacement:null }],
+          cellRefs:ref ? [ref] : [],
+          forms:[cellText, value],
+          rosterMatch:match, similar:null,
+          partialAvailable:true, registerable:true
+        });
+      }
+    }
   }
   function addSplitNameCandidate(col, family, given, grid, r, familyCol, givenCol, sourceLabel){
     var def={ label:"氏名", cat:"person", kind:"student" };
@@ -2499,6 +2728,116 @@
   /* 候補に置き換え先を割り当てる（名簿・確定済みとぶつからない番号） */
   function finalizeCandidates(col, style){
     var people=col.people;
+    // 「名前だけのセル／行」「ファイル名」「シート名」の候補は、
+    // ラベル付きで同じ名前が見つかっていれば重複なので除く（種類はラベル側が正しい）
+    var weakLabels={ "名前だけのセル":true, "名前だけの行":true,
+      "ファイル名":true, "シート名":true };
+    var strongValues={};
+    col.list.forEach(function(cand){
+      if(cand.cat==="person" && !weakLabels[cand.label]){
+        strongValues[nameKeyOf(cand.value)]=true;
+      }
+    });
+    for(var wi=col.list.length-1;wi>=0;wi--){
+      var wc=col.list[wi];
+      if(weakLabels[wc.label] && strongValues[nameKeyOf(wc.value)]){
+        col.list.splice(wi,1);
+      }
+    }
+    // 弱い候補同士（ファイル名・シート名・名前だけのセル）も同じ名前は1件にまとめる
+    var weakKept={};
+    for(var wj=col.list.length-1;wj>=0;wj--){
+      var cand2=col.list[wj];
+      if(!weakLabels[cand2.label]) continue;
+      var wkey=nameKeyOf(cand2.value);
+      if(weakKept[wkey]){
+        var kept=weakKept[wkey];
+        kept.count+=cand2.count||1;
+        (cand2.cellRefs||[]).forEach(function(r){ kept.cellRefs.push(r); });
+        (cand2.exactForms||[]).forEach(function(f){
+          if(!kept.exactForms.some(function(b){ return b.form===f.form; })){
+            kept.exactForms.push(f);
+          }
+        });
+        (cand2.contexts||[]).forEach(function(x){
+          if(kept.contexts.length<3 && kept.contexts.indexOf(x)===-1){
+            kept.contexts.push(x);
+          }
+        });
+        col.list.splice(wj,1);
+      }else{
+        weakKept[wkey]=cand2;
+      }
+    }
+    // 「学年・学級：高等部2年1組」のラベル候補と本文の所属表記が重なったら本文側を除く
+    var affilLabelKeys={};
+    col.list.forEach(function(cand){
+      if((cand.cat==="affil"||cand.cat==="class") && cand.label!=="所属（本文）" &&
+         cand.classKey){
+        affilLabelKeys[cand.classKey]=true;
+      }
+    });
+    for(var ai=col.list.length-1;ai>=0;ai--){
+      var ac=col.list[ai];
+      if(ac.label==="所属（本文）" && ac.classKey && affilLabelKeys[ac.classKey]){
+        col.list.splice(ai,1);
+      }
+    }
+    // 本文の敬称付き表記: フルネーム候補・名簿の姓／名と重なるものは
+    // その人の姓・名だけの表記として隠れるので除き、重ならないものは候補にする
+    if(col.honorificHits && col.honorificHits.length>0){
+      var entries=[];
+      people.forEach(function(p){
+        entries.push({ kind:kindOf(p),
+          forms:[p.name,p.family,p.given].concat(p.aliases||[]) });
+      });
+      col.list.forEach(function(cand){
+        if(cand.cat!=="person" || cand.prefix) return;
+        var split=splitJapaneseName(cand.value);
+        entries.push({ kind:cand.kind,
+          forms:[cand.value, split.family, split.given, cand.alias] });
+      });
+      col.honorificHits.forEach(function(hit){
+        var honor=hit.full.slice(hit.base.length);
+        var covered=entries.some(function(entry){
+          var formMatch=entry.forms.some(function(f){
+            return f && nameKeyOf(f)===nameKeyOf(hit.base);
+          });
+          if(!formMatch) return false;
+          if(entry.kind===hit.kind) return true;
+          // 「山田さん」は生徒でも保護者でもありうる。どちらかの候補があれば
+          // 姓・名だけの表記として隠れる（同姓同士は○○になる）
+          if((honor==="さん"||honor==="くん"||honor==="ちゃん") &&
+             (entry.kind==="student"||entry.kind==="guardian")) return true;
+          // フルネームそのものに敬称が付いた形は、種類が違っても隠れる
+          var fullMatch=entry.forms[0] &&
+            nameKeyOf(entry.forms[0])===nameKeyOf(hit.base);
+          return fullMatch;
+        });
+        if(covered) return;
+        // この候補の姓・名で後の敬称表記（「太郎くん」など）も隠れるようにする
+        var hitSplit=splitJapaneseName(hit.base);
+        entries.push({ kind:hit.kind,
+          forms:[hit.base, hitSplit.family, hitSplit.given] });
+        var split=splitJapaneseName(hit.base);
+        var isFull=!!(split.family && split.given && isNameOnlyValue(hit.base));
+        var match=rosterMatchFor(hit.base, hit.kind, people);
+        col.add({
+          label:"敬称付き（"+KIND_LABELS[hit.kind]+"）", value:hit.base,
+          cat:"person", kind:hit.kind,
+          grade:"B", checkedDefault:true,
+          note:"「"+hit.full+"」のような敬称付き表記から見つけました",
+          prefix:null, contexts:[hit.full],
+          anchored:[], exactForms:[], cellRefs:[],
+          forms:[hit.base],
+          rosterMatch:match, similar:null,
+          partialAvailable:isFull,
+          surnameOnly:!isFull,
+          registerable:true
+        });
+      });
+      col.honorificHits=[];
+    }
     var taken={ student:{}, teacher:{}, guardian:{} };
     people.forEach(function(p){ taken[kindOf(p)][p.slot]=true; });
     assignOrphans.forEach(function(rec){
@@ -2603,6 +2942,8 @@
         cand.replacement="学校"+letters(cand.allocSlot);
       }else if(cand.cat==="class"){
         allocateClass(cand);
+      }else if(cand.cat==="affil" && cand.classKey && !cand.inline){
+        allocateClass(cand);
       }else if(cand.cat==="affil" && cand.classKey && cand.inline){
         // 「高等部2年1組」と「クラス：1組」で同じ学級Aになるようにそろえる
         var affil2=currentAffilStyle();
@@ -2658,8 +2999,11 @@
           given:parsed ? parsed.given : null,
           aliases:cand.alias ? [cand.alias] : [],
           kind:cand.kind, slot:cand.allocSlot, pinned:false,
-          partial:!!cand.partial, temp:true
+          partial:!!cand.partial, temp:true, candidate:true
         };
+        if(cand.surnameOnly && !person.family){
+          person.family=cand.value.replace(/[\s　]+/g,"");
+        }
         extraPeople.push(person);
         if(cand.anchored.length || cand.exactForms.length){
           extras.push({ forms:[], anchored:cand.anchored,
@@ -2909,6 +3253,7 @@
     });
     var variants=Object.keys(formMap).sort(function(a,b){ return b.length-a.length; });
     var ambiguousList=Object.keys(ambiguousSet);
+    var ambiguousSorted=[];
     // ラベル＋値の場所だけを置き換える正規表現（クラス・住所など全体に広げないもの用）
     var anchoredRes=anchored.map(function(a){
       var sepPat="[ \\u3000\\t]*[:：=＝][ \\u3000\\t]*" +
@@ -2916,7 +3261,8 @@
         "|[ \\u3000\\t]*\\r?\\n[ \\u3000\\t]*";
       var re=new RegExp(
         "((?:[【\\[（(]" + labelPattern(a.label) + "[】\\]）)](?:" + sepPat + "|)" +
-        "|" + labelPattern(a.label) + "(?:" + sepPat + ")))" +
+        "|" + labelPattern(a.label) +
+        "(?:[ \\u3000\\t]*[（(][^）)]*[）)])?(?:" + sepPat + ")))" +
         escapeRegExp(a.value) + "(?:先生様|先生|さん|くん|ちゃん|様|殿|氏|印)?",
         "g");
       return { re:re, replacement:a.replacement };
@@ -2963,6 +3309,28 @@
         var inText=[];
         ambiguousList.forEach(function(v){
           if(text.indexOf(v)!==-1) inText.push(v);
+        });
+        // 4) 複数人に当たる表記（同姓の「山田さん」など）は、誰のことか決められなくても
+        //    名前を残さず「○○」に置き換える（敬称は残す）
+        ambiguousList.slice().sort(function(a,b){ return b.length-a.length; })
+          .forEach(function(v, ai){
+            if(text.indexOf(v)===-1) return;
+            var r=replaceAllCount(text, v, "\uE004"+ai+"\uE005");
+            text=r.text;
+            nameCount+=r.count;
+            ambiguousSorted[ai]=v;
+          });
+        text=text.replace(/\uE004(\d+)\uE005/g, function(m, n){
+          var v=ambiguousSorted[parseInt(n,10)]||"";
+          var prefix="";
+          ["保護者の","お母さんの","お父さんの","担任の"].forEach(function(pre){
+            if(v.indexOf(pre)===0){ prefix=pre; v=v.slice(pre.length); }
+          });
+          var honor="";
+          ["先生様","先生","さん","くん","ちゃん","様","氏"].forEach(function(h){
+            if(!honor && v.length>h.length && v.slice(-h.length)===h) honor=h;
+          });
+          return prefix+"○○"+honor;
         });
         return { text:text, nameCount:nameCount, contactCount:contactCount, ambiguousInText:inText };
       }
@@ -3145,10 +3513,11 @@
             onChange(cand, "partial");
           });
           partialLabel.appendChild(partialBox);
-          var fam=cand.value.split(/[\s　]+/)[0];
-          var giv=cand.value.split(/[\s　]+/).slice(1).join("");
+          var splitName=splitJapaneseName(cand.value);
+          var fam=splitName.family||cand.value.split(/[\s　]+/)[0];
+          var giv=splitName.given||cand.value.split(/[\s　]+/).slice(1).join("");
           partialLabel.appendChild(document.createTextNode(
-            "姓・名だけの表記（「"+fam+"」「"+giv+"」）も置き換える"));
+            "姓・名だけの表記（「"+fam+"」「"+giv+"」）も置き換える")); 
           opts.appendChild(partialLabel);
         }
         if(cand.cat!=="class" && cand.cat!=="grade" && cand.cat!=="affil"){
@@ -3215,7 +3584,7 @@
 
     // ラベル付き項目の候補（名簿がなくても見つける）
     var collector=makeCollector(people, textCandidateDecisions);
-    if(sourceEl.value) detectTextCandidates(collector, sourceEl.value, "");
+    if(sourceEl.value) detectTextCandidates(collector, sourceEl.value, "", { nameOnlyLines:true });
     currentTextCandidates=finalizeCandidates(collector, style);
     renderCandidatePanel(
       { panel:$("candidatePanel"), summary:$("candidateSummary"), list:$("candidateList") },
@@ -3243,7 +3612,7 @@
       var shown=ambBase.slice(0,12).join("、");
       if(ambBase.length>12) shown+=" など"+ambBase.length+"件";
       ambWarn.innerHTML="<b>同じ表記が複数人に当たります：</b>"+escapeHtml(shown)+
-        "<br>この表記は、まちがえて置き換えないよう隠しません。フルネームや名で書くと隠せます。";
+        "<br>この表記は誰のことか決められないため「○○」に置き換えます。フルネームで書くと「生徒A」などに置き換わります。";
       ambWarn.classList.add("show");
     }else{
       ambWarn.classList.remove("show");
@@ -3312,9 +3681,9 @@
     });
     var leftWarn=$("leftWarn");
     if(ambiguousInText.length>0){
-      leftWarn.innerHTML="<b>複数人に当たるため隠さなかった表記：</b>"+
+      leftWarn.innerHTML="<b>複数人に当たるため「○○」に置き換えた表記：</b>"+
         ambiguousInText.map(function(s){ return "「"+escapeHtml(s)+"」"; }).join("、")+
-        "<br>誰のことか決められないため、そのまま残しています。";
+        "<br>誰のことか決められないため「○○」にしています（名前は残っていません）。";
       leftWarn.classList.add("show");
     }else{
       leftWarn.classList.remove("show");
@@ -4948,6 +5317,14 @@
       if(ext==="xlsx"){
         var shared=[];
         entries.forEach(function(entry){
+          if(entry.name!=="xl/workbook.xml") return;
+          // シート名の中の名前も候補にする
+          var wbDoc=xmlDocOf(entry);
+          elementsByLocal(wbDoc,"sheet").forEach(function(sheetEl){
+            addNameTokenCandidates(collector, sheetEl.getAttribute("name")||"", "シート名");
+          });
+        });
+        entries.forEach(function(entry){
           if(entry.name!=="xl/sharedStrings.xml") return;
           var doc=xmlDocOf(entry);
           shared=elementsByLocal(doc,"si").map(function(si){
@@ -5106,8 +5483,10 @@
     },[]).join("\n");
   }
 
-  function collectFileCandidates(buffer, ext, people, style){
+  function collectFileCandidates(buffer, ext, people, style, baseName){
     var collector=makeCollector(people, fileCandidateDecisions);
+    // ファイル名の中の名前も候補にする（ダウンロード名でも置き換わるように）
+    if(baseName) addNameTokenCandidates(collector, baseName, "ファイル名");
     var done=function(extra){
       var result={ candidates:finalizeCandidates(collector, style) };
       if(extra) Object.keys(extra).forEach(function(k){ result[k]=extra[k]; });
@@ -5116,7 +5495,7 @@
     if(ext==="pdf"){
       return extractPdfPages(buffer).then(function(pages){
         var joined=pdfJoinedText(pages);
-        detectTextCandidates(collector, joined, "");
+        detectTextCandidates(collector, joined, "", { nameOnlyLines:true });
         return done({ pdfJoined:joined });
       });
     }
@@ -5130,7 +5509,7 @@
     if(ext==="txt" || ext==="md"){
       var decoded2=decodeTextFile(buffer);
       if(!decoded2.text.trim()) throw new Error("ファイルの中身が空です。");
-      detectTextCandidates(collector, decoded2.text, "");
+      detectTextCandidates(collector, decoded2.text, "", { nameOnlyLines:true });
       return Promise.resolve(done());
     }
     return collectOfficeCandidates(buffer, ext, collector).then(function(){
@@ -5226,6 +5605,7 @@
       }
       if(ext==="pdf") msg+="PDFの文字を取り出してテキストにしました。";
       panel.status.innerHTML=msg;
+      panel.status.classList.toggle("err", isMask && totalNames===0);
 
       var residual=Object.keys(stats.residual).map(function(k){
         return stats.residual[k];
@@ -5236,20 +5616,20 @@
         if(residual.length>0){
           var resBox=document.createElement("div");
           renderResidualWarn(resBox, residual,
-            "この表記は隠れていません。候補確認で「姓・名だけの表記も置き換える」にチェックするか、種類を選んでボタンを押して名簿に足してから、もう一度ファイルを選んでください。イニシャルや「2-1 山田」のような表記は、場所を示すだけの警告です。");
+            "この表記は隠れていません。種類を選んでボタンを押して名簿に足してから、もう一度ファイルを選んでください。イニシャルや「2-1 山田」のような表記は、場所を示すだけの警告です。");
           panel.warn.appendChild(resBox);
         }
         if(ambiguous.length>0){
           var ambBox=document.createElement("div");
           if(residual.length>0) ambBox.style.marginTop="10px";
           var ambHead=document.createElement("b");
-          ambHead.textContent="複数人に当たるため隠さなかった表記：";
+          ambHead.textContent="複数人に当たるため「○○」に置き換えた表記：";
           ambBox.appendChild(ambHead);
           ambBox.appendChild(document.createTextNode(
             ambiguous.map(function(s){ return "「"+s+"」"; }).join("、")));
           ambBox.appendChild(document.createElement("br"));
           ambBox.appendChild(document.createTextNode(
-            "誰のことか決められないため、そのまま残しています。"));
+            "誰のことか決められないため「○○」にしています（名前は残っていません）。"));
           panel.warn.appendChild(ambBox);
         }
         panel.warn.classList.add("show");
@@ -5258,7 +5638,8 @@
         panel.pdfText.value=result.previewText;
         panel.pdfArea.style.display="block";
       }
-      panel.download.textContent="ダウンロード："+outName;
+      panel.download.textContent="ダウンロード："+outName+
+        (isMask && totalNames===0 ? "（置き換え0件・名前は隠れていません）" : "");
       panel.download.classList.add("show");
     }).catch(function(err){
       panel.status.textContent=err && err.message ? err.message : "ファイルを処理できませんでした。";
@@ -5273,6 +5654,24 @@
     if(!pendingFile) return;
     var panel=filePanels.mask;
     panel.candidateArea.hidden=false;
+    if(pendingFile.candidates.length===0){
+      // 候補0件のまま「名前かくし済み」ファイルを返さない。
+      // 名前が隠れていないことを大きく示し、進むかどうか選んでもらう。
+      $("maskCandidatePanel").hidden=false;
+      $("maskCandidateSummary").innerHTML=
+        "<b>名前の候補が見つかりませんでした。</b>"+
+        "このまま変換しても名前は隠れません。"+
+        "「氏名」のような文言や名前らしいセルがファイルにあるか確かめるか、"+
+        "下の「名簿を使う（任意）」に名前を入れてから、もう一度ファイルを選んでください。";
+      $("maskCandidateList").innerHTML="";
+      $("maskCandidateNote").textContent=
+        "名前が入っているはずのファイルなら、「やめる」を押して名簿を入れてから試してください。";
+      $("maskCandidateGo").textContent="名前を隠さずに変換する（電話番号などだけ隠します）";
+      return;
+    }
+    $("maskCandidateNote").textContent=
+      "チェックした候補だけ置き換えます。確認できたら下のボタンを押してください。";
+    $("maskCandidateGo").textContent="確認して変換する";
     renderCandidatePanel(
       { panel:$("maskCandidatePanel"), summary:$("maskCandidateSummary"),
         list:$("maskCandidateList") },
@@ -5285,7 +5684,7 @@
           addNameToRoster(cand.value, cand.kind, cand.allocSlot);
           // 名簿が変わったので候補を読み直す（今の名前は名簿と一致になる）
           pendingFile=pf;
-          collectFileCandidates(pf.buffer, pf.ext, parseRoster(), currentStyle())
+          collectFileCandidates(pf.buffer, pf.ext, parseRoster(), currentStyle(), pf.base)
             .then(function(collected){
               if(pendingFile!==pf) return;
               pf.candidates=collected.candidates;
@@ -5339,17 +5738,20 @@
         return runFileConversion(key, file, buffer, ext, base, [], null);
       }
       // 変換の前に、ラベル付き項目の候補を確認してもらう
-      return collectFileCandidates(buffer, ext, people, currentStyle())
+      return collectFileCandidates(buffer, ext, people, currentStyle(), base)
         .then(function(collected){
           panel.drop.disabled=false;
           panel.input.value="";
-          if(collected.candidates.length===0){
+          if(collected.candidates.length===0 && people.length>0){
+            // 名簿の名前で隠せるので、そのまま変換する
             return runFileConversion(key, file, buffer, ext, base, [], collected.pdfJoined);
           }
           pendingFile={ file:file, buffer:buffer, ext:ext, base:base,
             candidates:collected.candidates, pdfJoined:collected.pdfJoined };
-          panel.status.textContent="「"+file.name+
-            "」から候補を見つけました。確認してから変換してください。";
+          panel.status.textContent=collected.candidates.length===0
+            ? "「"+file.name+"」から名前の候補が見つかりませんでした。"
+            : "「"+file.name+"」から候補を見つけました。確認してから変換してください。";
+          panel.status.classList.toggle("err", collected.candidates.length===0);
           $("maskCandidatePanel")._sig="";
           showFileCandidates();
           panel.candidateArea.scrollIntoView({ block:"nearest" });
@@ -5415,7 +5817,7 @@
 
   /* ---------- 名簿のバックアップ ---------- */
 
-  var APP_VERSION="v1.7.0";
+  var APP_VERSION="v1.7.1";
   var STYLE_LABELS={ student:"生徒A・先生A・保護者A",
                      san:"Aさん・先生Aさん・保護者Aさん",
                      bracket:"[生徒1]・[先生1]・[保護者1]" };
