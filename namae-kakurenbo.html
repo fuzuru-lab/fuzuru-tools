@@ -523,6 +523,25 @@
     background:var(--mint);border-color:transparent;color:var(--on-mint);
   }
   .assign-empty{color:var(--faint);font-size:.9rem;margin:0}
+  .kind-badge{
+    display:inline-flex;align-items:center;vertical-align:middle;
+    font-size:.76rem;font-weight:800;border-radius:999px;padding:2px 10px;margin-left:8px;
+    background:var(--mint);color:var(--on-mint);
+  }
+  .kind-badge[data-kind="teacher"]{background:var(--sky);color:var(--on-sky)}
+  .kind-badge[data-kind="guardian"]{background:var(--peach);color:var(--on-peach)}
+  .preview-list .kind-badge{margin:0 8px 0 0}
+  .assign-name .kind-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:7px}
+  .assign-name .kind-row .kind-caption{color:var(--faint);font-size:.82rem;font-weight:400}
+  .kind-select{
+    min-height:42px;border-radius:999px;padding:7px 12px;
+    background:var(--input);border:1px solid var(--line);
+    font-size:.9rem;font-weight:700;color:var(--text);
+  }
+  .kind-select:focus{outline:none;border-color:var(--sky-text);box-shadow:0 0 0 3px var(--ring-sky)}
+  .residual-item{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:9px}
+  .residual-item .residual-name{font-weight:700}
+  .residual-item .kind-select{min-height:44px;border-color:var(--warn-line)}
   @media (max-width:560px){
     .assign-row{
       grid-template-columns:minmax(0,1fr) auto auto auto;
@@ -645,7 +664,7 @@
       <div class="app-mark" aria-hidden="true">名</div>
       <div>
         <h1 class="app-title">なまえかくれんぼ</h1>
-        <p class="app-sub">AIに渡す前に、名前はかくれんぼ。<br>貼るだけで<b>「生徒A」</b>に置き換えます。</p>
+        <p class="app-sub">AIに渡す前に、名前はかくれんぼ。<br>生徒・先生・保護者の名前を<b>「生徒A」「先生A」「保護者A」</b>に置き換えます。</p>
       </div>
     </div>
     <div class="badges">
@@ -714,7 +733,11 @@
       名簿ファイル（Excel・CSV）を渡すだけでも作れます。手入力もできます。<br>
       手入力のときは1行に1人ずつ書いてください。<code>山田 太郎</code> のように姓と名の間に空白を入れると、
       フルネーム・姓だけ・名だけ・「山田さん」「太郎くん」も自動で隠します。
-      読み方や呼び名は <code>、</code> で足せます。例：<code>山田 太郎、やまだたろう、たろう</code>
+      読み方や呼び名は <code>、</code> で足せます。例：<code>山田 太郎、やまだたろう、たろう</code><br>
+      <b>先生（担任含む）・保護者も入れられます。</b>行の最初に <code>先生：</code> <code>保護者：</code> と書いてください
+      （<code>担任：</code> でも先生として扱います）。何も書かなければ生徒です。<br>
+      例：<code>先生：高橋 一郎、たかはしいちろう</code>　<code>保護者：鈴木 美咲、すずきみさき</code><br>
+      先生は「先生A」、保護者は「保護者A」のように、種類ごとに分けて置き換えます。「高橋先生」「保護者の鈴木さん」「鈴木様」の形も隠します。
     </p>
     <div class="roster-import">
       <button type="button" class="import-btn" id="rosterImportBtn">
@@ -722,7 +745,7 @@
         <span>Excel（.xlsx）・CSV・TSV・テキスト ／ ここに落としてもOK</span>
       </button>
       <input type="file" id="rosterImportFile" accept=".xlsx,.csv,.tsv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/tab-separated-values,text/plain" hidden>
-      <p class="note">学校の名簿Excelをそのまま渡せます。氏名とふりがなの列を自動で探します。「出席番号」の列があれば、その番号順（1番の子が「生徒A」）に並べます。出席番号は並び順にだけ使い、性別・生年月日・住所・電話などの列と一緒に名簿には入れません。取り込む前に中身を確認できます。ファイルはこの端末の中だけで読み、外部に送ることはありません。</p>
+      <p class="note">学校の名簿Excelをそのまま渡せます。氏名とふりがなの列を自動で探します。「出席番号」の列があれば、その番号順（1番の子が「生徒A」）に並べます。出席番号は並び順にだけ使い、性別・生年月日・住所・電話などの列と一緒に名簿には入れません。「担任名」「先生名」「保護者名」「父」「母」などの列があれば、その名前を先生・保護者として取り込みます（同じ人は1人にまとめます）。取り込む前に中身を確認できます。ファイルはこの端末の中だけで読み、外部に送ることはありません。</p>
       <div class="import-panel" id="rosterImportPanel" hidden>
         <p class="field-label" id="rosterImportTitle"></p>
         <div class="sheet-row" id="rosterSheetRow" hidden>
@@ -761,7 +784,7 @@
       <p class="msg" id="rosterImportMsg" aria-live="polite"></p>
     </div>
     <label class="field-label" for="roster">名簿（1行に1人）</label>
-    <textarea id="roster" rows="5" placeholder="山田 太郎、やまだたろう&#10;佐藤 花、さとうはな、はな" autocomplete="off" spellcheck="false"></textarea>
+    <textarea id="roster" rows="5" placeholder="山田 太郎、やまだたろう&#10;佐藤 花、さとうはな、はな&#10;先生：高橋 一郎&#10;保護者：鈴木 美咲" autocomplete="off" spellcheck="false"></textarea>
     <div class="row">
       <span class="count" id="rosterCount">0人</span>
       <label class="check" for="saveRoster">
@@ -773,9 +796,9 @@
     <div class="warn" id="ambiguousWarn" role="status"></div>
 
     <div class="assign" id="assignArea">
-      <p class="field-label" id="assignLabel">割り当てを決める（誰を「生徒A」にするか）</p>
+      <p class="field-label" id="assignLabel">割り当てを決める（誰を「生徒A」「先生A」「保護者A」にするか）</p>
       <p class="hint">
-        自分のクラスで「あの子はいつも生徒A」と決めておけます。置き換え先を選ぶと、すでに使われている場合は相手と入れ替わります。
+        自分のクラスで「あの子はいつも生徒A」「担任はいつも先生A」と決めておけます。割り当ては種類の中で行い、置き換え先を選ぶと、同じ種類ですでに使われている場合は相手と入れ替わります。種類（生徒・先生・保護者）もここで変えられます。
         <b>「固定」した人は、名簿に人を足したり消したり、並び替えたり、名簿ファイルを入れ替えたりしても置き換え先が変わりません。</b>
       </p>
       <div class="assign-list" id="assignList" role="group" aria-labelledby="assignLabel"></div>
@@ -790,7 +813,7 @@
         <button type="button" class="btn" id="backupImportBtn">バックアップ（.txt）を読み込む</button>
         <input type="file" id="backupFile" accept=".txt,text/plain" hidden>
       </div>
-      <p class="note" style="margin:8px 0 0">バックアップには生徒の名前が入ります。保管場所に気をつけてください。</p>
+      <p class="note" style="margin:8px 0 0">バックアップには生徒・先生・保護者の名前が入ります。保管場所に気をつけてください。</p>
       <div class="backup-confirm" id="backupConfirm" role="group" aria-labelledby="backupConfirmText">
         <p id="backupConfirmText"></p>
         <p class="note" id="backupConfirmNote"></p>
@@ -811,9 +834,9 @@
 
     <p class="field-label" id="styleLabel">置き換え方</p>
     <div class="seg" role="radiogroup" aria-labelledby="styleLabel">
-      <label><input type="radio" name="style" value="student" checked>生徒A・生徒B</label>
-      <label><input type="radio" name="style" value="san">Aさん・Bさん</label>
-      <label><input type="radio" name="style" value="bracket">[生徒1]・[生徒2]</label>
+      <label><input type="radio" name="style" value="student" checked>生徒A・先生A・保護者A</label>
+      <label><input type="radio" name="style" value="san">Aさん・先生Aさん・保護者Aさん</label>
+      <label><input type="radio" name="style" value="bracket">[生徒1]・[先生1]・[保護者1]</label>
     </div>
     <div class="row" style="margin-top:2px">
       <label class="check" for="maskContact">
@@ -918,7 +941,7 @@
   <!-- 3. 逆変換 -->
   <section class="card accent-peach" aria-labelledby="h-reverse">
     <h2 id="h-reverse"><span class="step-dot dot3" aria-hidden="true">↩</span>AIの返事を元の名前に戻す</h2>
-    <p class="hint">AIの返事（「生徒A」など）を貼ると、名簿の名前に戻します。どの置き換え方で書かれていても戻せます。割り当てが変換したときと同じである必要があります（「固定」しておくとずれません）。</p>
+    <p class="hint">AIの返事（「生徒A」「先生A」「保護者A」など）を貼ると、名簿の名前に戻します。どの置き換え方で書かれていても戻せます。割り当てが変換したときと同じである必要があります（「固定」しておくとずれません）。</p>
     <div class="cols">
       <div>
         <label class="field-label" for="reverseSource">AIの返事</label>
@@ -937,7 +960,7 @@
 
   <!-- 対応表 -->
   <details class="mapping" id="mappingDetails">
-    <summary>対応表を見る（誰が「生徒A」か）</summary>
+    <summary>対応表を見る（誰が「生徒A」「先生A」「保護者A」か）</summary>
     <div class="inner" id="mappingInner">
       <p class="hint" style="margin:0">名簿を入れると、ここに対応表が出ます。</p>
     </div>
@@ -961,7 +984,7 @@
 </main>
 
 <footer>
-  <span class="f-title">なまえかくれんぼ</span> v1.4.0<br>
+  <span class="f-title">なまえかくれんぼ</span> v1.5.0<br>
   ふずる先生 © 2026｜教室・家庭で自由に使ってください。再配布や販売はしないでください。
 </footer>
 
@@ -1005,7 +1028,18 @@
     pin:    "namekakushi.pin.v1",
     theme:  "namekakushi.theme.v1"
   };
-  var HONORIFICS = ["さん","くん","ちゃん","様","氏"];
+  var HONORIFICS = ["先生様","さん","くん","ちゃん","先生","様","氏"];
+  // 名簿の種類: 生徒 / 先生（担任含む）/ 保護者
+  var KIND_LABELS = { student:"生徒", teacher:"先生", guardian:"保護者" };
+  var KIND_ORDER = { student:0, teacher:1, guardian:2 };
+  function kindOf(p){
+    return (p && KIND_LABELS[p.kind]) ? p.kind : "student";
+  }
+  function kindFromWord(word){
+    if(word==="先生" || word==="担任") return "teacher";
+    if(word==="保護者" || word==="父" || word==="母") return "guardian";
+    return "student";
+  }
   var sampleMode = false;
   var sampleStash = null;
 
@@ -1031,19 +1065,25 @@
     }
     return s;
   }
-  function labelFor(i, style){
-    if(style==="san") return letters(i)+"さん";
-    if(style==="bracket") return "[生徒"+(i+1)+"]";
-    return "生徒"+letters(i);
+  function labelFor(i, style, kind){
+    kind = KIND_LABELS[kind] ? kind : "student";
+    if(style==="san"){
+      // 生徒は「Aさん」、先生・保護者は種類が分かる形にする
+      return kind==="student" ? letters(i)+"さん"
+        : KIND_LABELS[kind]+letters(i)+"さん";
+    }
+    if(style==="bracket") return "["+KIND_LABELS[kind]+(i+1)+"]";
+    return KIND_LABELS[kind]+letters(i);
   }
   function currentStyle(){
     var r=document.querySelector('input[name="style"]:checked');
     return r ? r.value : "student";
   }
   // シート名では [ ] が使えないため、[生徒1] 方式でもシート名は「生徒1」にする
-  function labelForSheet(i, style){
-    if(style==="bracket") return "生徒"+(i+1);
-    return labelFor(i, style);
+  function labelForSheet(i, style, kind){
+    kind = KIND_LABELS[kind] ? kind : "student";
+    if(style==="bracket") return KIND_LABELS[kind]+(i+1);
+    return labelFor(i, style, kind);
   }
 
   function stripHonorific(s){
@@ -1054,11 +1094,24 @@
     return s;
   }
 
-  // 1行 -> {name, family, given, aliases[]}
+  // 1行 -> {name, family, given, aliases[], kind}
+  // 行頭の「先生：」「担任：」「保護者：」で種類を付ける（無ければ生徒）。
+  // 「山田 一郎（先生）」のように括弧で書いてもよい。
   function parseLine(line){
+    var kind="student";
+    var km=String(line).match(/^(生徒|先生|担任|保護者|父|母)\s*[:：]\s*(.+)$/);
+    if(km){
+      kind=kindFromWord(km[1]);
+      line=km[2];
+    }
     var aliases=[];
-    // 括弧の中は読み方・呼び名として扱う
+    // 括弧の中は読み方・呼び名として扱う（種類だけが書かれていれば種類として扱う）
     var rest=line.replace(/[（(]([^）)]*)[）)]/g, function(m, inner){
+      var whole=inner.trim();
+      if(/^(生徒|先生|担任|保護者|父|母)$/.test(whole)){
+        kind=kindFromWord(whole);
+        return " ";
+      }
       inner.split(/[、,，\/／・]/).forEach(function(a){
         a=a.trim(); if(a) aliases.push(a);
       });
@@ -1074,7 +1127,7 @@
       family=nameParts[0];
       given=nameParts.slice(1).join("");
     }
-    return { name:name, family:family, given:given, aliases:aliases };
+    return { name:name, family:family, given:given, aliases:aliases, kind:kind };
   }
 
   function parseRoster(){
@@ -1101,7 +1154,7 @@
   var pendingAssign=null; // 次の parseRoster で使う特別な引き継ぎ方
 
   function personKey(p){
-    return String(p && p.name ? p.name : "").replace(/[\s　]+/g,"");
+    return kindOf(p)+":"+String(p && p.name ? p.name : "").replace(/[\s　]+/g,"");
   }
   function nameKeyOf(raw){
     return String(raw||"").replace(/[\s　]+/g,"");
@@ -1110,7 +1163,9 @@
     if(!r || typeof r.key!=="string" || !r.key) return null;
     var slot=parseInt(r.slot,10);
     if(isNaN(slot) || slot<0 || slot>10000) return null;
-    return { key:r.key, slot:slot, pinned:!!r.pinned };
+    // 旧形式（種類なし）は生徒として引き継ぐ
+    return { key:r.key, kind:KIND_LABELS[r.kind] ? r.kind : "student",
+             slot:slot, pinned:!!r.pinned };
   }
   function sanitizeAssignList(list){
     if(!Array.isArray(list)) return [];
@@ -1140,9 +1195,10 @@
     var used=pool.map(function(){ return false; });
     var matched=people.map(function(){ return null; });
     people.forEach(function(p, i){
-      var key=personKey(p);
+      var key=nameKeyOf(p.name), kind=kindOf(p);
       for(var j=0;j<pool.length;j++){
-        if(!used[j] && pool[j].key===key){
+        if(!used[j] && pool[j].key===key &&
+           (pool[j].kind||"student")===kind){
           used[j]=true;
           matched[i]=pool[j];
           break;
@@ -1156,9 +1212,10 @@
       var pUsed=pendingRecords.map(function(){ return false; });
       people.forEach(function(p, i){
         if(matched[i]) return;
-        var key=personKey(p);
+        var key=nameKeyOf(p.name), kind=kindOf(p);
         for(var j=0;j<pendingRecords.length;j++){
-          if(!pUsed[j] && pendingRecords[j].key===key){
+          if(!pUsed[j] && pendingRecords[j].key===key &&
+             (pendingRecords[j].kind||"student")===kind){
             pUsed[j]=true;
             preferred[i]=pendingRecords[j];
             break;
@@ -1167,12 +1224,15 @@
       });
     }
 
-    var taken={};
+    // 枠（A・B…）は種類ごとに分ける: 生徒Aと先生Aは別々に数える
+    var taken={ student:{}, teacher:{}, guardian:{} };
     var result=people.map(function(){ return null; });
     function claim(i, rec){
-      if(rec && !taken[rec.slot]){
-        taken[rec.slot]=true;
-        result[i]={ key:personKey(people[i]), slot:rec.slot, pinned:!!rec.pinned };
+      var kind=kindOf(people[i]);
+      if(rec && !taken[kind][rec.slot]){
+        taken[kind][rec.slot]=true;
+        result[i]={ key:nameKeyOf(people[i].name), kind:kind,
+                    slot:rec.slot, pinned:!!rec.pinned };
         return true;
       }
       return false;
@@ -1191,10 +1251,12 @@
     people.forEach(function(p, i){
       if(result[i]) return;
       var rec=matched[i]||preferred[i];
+      var kind=kindOf(p);
       var slot=0;
-      while(taken[slot]) slot++;
-      taken[slot]=true;
-      result[i]={ key:personKey(p), slot:slot, pinned:rec ? !!rec.pinned : false };
+      while(taken[kind][slot]) slot++;
+      taken[kind][slot]=true;
+      result[i]={ key:nameKeyOf(p.name), kind:kind, slot:slot,
+                  pinned:rec ? !!rec.pinned : false };
     });
 
     var orphans=[];
@@ -1227,16 +1289,17 @@
     if(index<0 || index>=people.length) return;
     var oldSlot=people[index].slot;
     if(newSlot===oldSlot) return;
+    var kind=kindOf(people[index]);
     var other=-1;
     people.forEach(function(p, i){
-      if(i!==index && p.slot===newSlot) other=i;
+      if(i!==index && kindOf(p)===kind && p.slot===newSlot) other=i;
     });
     assignCurrent[index].slot=newSlot;
     if(other>=0) assignCurrent[other].slot=oldSlot;
     var style=currentStyle();
-    assignMsg(people[index].name+"を「"+labelFor(newSlot,style)+"」にしました"+
+    assignMsg(people[index].name+"を「"+labelFor(newSlot,style,kind)+"」にしました"+
       (other>=0
-        ? "（"+people[other].name+"は「"+labelFor(oldSlot,style)+"」と入れ替わりました）"
+        ? "（"+people[other].name+"は「"+labelFor(oldSlot,style,kind)+"」と入れ替わりました）"
         : "")+"。");
     convert();
     invalidateFileResults();
@@ -1249,31 +1312,58 @@
     assignCurrent[index].pinned=!assignCurrent[index].pinned;
     var style=currentStyle();
     assignMsg(assignCurrent[index].pinned
-      ? people[index].name+"を「"+labelFor(people[index].slot,style)+"」に固定しました。名簿を変えてもこの割り当ては変わりません。"
+      ? people[index].name+"を「"+labelFor(people[index].slot,style,kindOf(people[index]))+"」に固定しました。名簿を変えてもこの割り当ては変わりません。"
       : people[index].name+"の固定を外しました。");
     convert();
     invalidateFileResults();
     focusAssignControl(index, "pin");
   }
 
-  // 上下ボタンで並び替える。固定していない人同士は置き換え先も入れ替わり、
-  // 固定した人が関わるときは、どちらの置き換え先も変わらない
-  function movePerson(index, dir){
-    var people=parseRoster();
-    var target=index+dir;
-    if(index<0 || index>=people.length || target<0 || target>=people.length) return;
-    if(!people[index].pinned && !people[target].pinned){
-      var tmp=assignCurrent[index].slot;
-      assignCurrent[index].slot=assignCurrent[target].slot;
-      assignCurrent[target].slot=tmp;
-    }
-    var lines=rosterEl.value.split(/\r?\n/)
+  // 名簿の「人として読める行」だけを順に返す（割り当て一覧の並びと1対1）
+  function rosterPersonLines(){
+    return rosterEl.value.split(/\r?\n/)
       .map(function(s){ return s.trim(); })
       .filter(function(s){
         if(!s) return false;
         var p=parseLine(s);
         return !!(p && p.name);
       });
+  }
+
+  // 種類（生徒・先生・保護者）を変える。名簿の行頭の書き方に反映する
+  function setPersonKind(index, newKind){
+    if(!KIND_LABELS[newKind]) return;
+    var people=parseRoster();
+    if(index<0 || index>=people.length) return;
+    if(kindOf(people[index])===newKind) return;
+    var lines=rosterPersonLines();
+    if(lines.length!==people.length) return;
+    var stripped=lines[index]
+      .replace(/^(生徒|先生|担任|保護者|父|母)\s*[:：]\s*/,"")
+      .replace(/[（(](生徒|先生|担任|保護者|父|母)[）)]/g,"")
+      .trim();
+    lines[index]=(newKind==="student" ? "" : KIND_LABELS[newKind]+"：")+stripped;
+    rosterEl.value=lines.join("\n");
+    assignMsg(people[index].name+"を「"+KIND_LABELS[newKind]+"」にしました。"+
+      "置き換え先は"+KIND_LABELS[newKind]+"の中で割り当てます。");
+    convert();
+    invalidateFileResults();
+    focusAssignControl(index, "kind");
+  }
+
+  // 上下ボタンで並び替える。同じ種類で固定していない人同士は置き換え先も入れ替わり、
+  // 固定した人・種類の違う人が関わるときは、どちらの置き換え先も変わらない
+  function movePerson(index, dir){
+    var people=parseRoster();
+    var target=index+dir;
+    if(index<0 || index>=people.length || target<0 || target>=people.length) return;
+    if(kindOf(people[index])===kindOf(people[target]) &&
+       !people[index].pinned && !people[target].pinned){
+      var tmp=assignCurrent[index].slot;
+      assignCurrent[index].slot=assignCurrent[target].slot;
+      assignCurrent[target].slot=tmp;
+    }
+    var lines=rosterPersonLines();
     if(lines.length!==people.length) return;
     var tmpLine=lines[index];
     lines[index]=lines[target];
@@ -1300,14 +1390,19 @@
     if(people.length===0){
       var empty=document.createElement("p");
       empty.className="assign-empty";
-      empty.textContent="名簿を入れると、ここで誰を「生徒A」にするか決められます。";
+      empty.textContent="名簿を入れると、ここで誰を「生徒A」「先生A」「保護者A」にするか決められます。";
       list.appendChild(empty);
       return;
     }
-    var maxSlot=people.reduce(function(m,p){ return Math.max(m,p.slot); },0);
-    var optionCount=Math.max(people.length+5, maxSlot+1);
+    // 選べる枠の数と「誰が使っているか」は種類ごとに数える
+    var kindCount={}, kindMaxSlot={};
+    people.forEach(function(p){
+      var k=kindOf(p);
+      kindCount[k]=(kindCount[k]||0)+1;
+      kindMaxSlot[k]=Math.max(kindMaxSlot[k]||0, p.slot);
+    });
     var holderBySlot={};
-    people.forEach(function(p, i){ holderBySlot[p.slot]=i; });
+    people.forEach(function(p, i){ holderBySlot[kindOf(p)+":"+p.slot]=i; });
 
     people.forEach(function(p, i){
       var row=document.createElement("div");
@@ -1318,13 +1413,16 @@
       select.setAttribute("data-assign-index", String(i));
       select.setAttribute("data-assign-kind", "select");
       select.setAttribute("aria-label", p.name+"の置き換え先");
+      var optionCount=Math.max((kindCount[kindOf(p)]||0)+5,
+                               (kindMaxSlot[kindOf(p)]||0)+1);
       for(var s=0;s<optionCount;s++){
         var opt=document.createElement("option");
         opt.value=String(s);
-        var label=labelFor(s, style);
+        var label=labelFor(s, style, kindOf(p));
         if(s!==p.slot){
-          if(holderBySlot[s]!==undefined){
-            label+="（"+people[holderBySlot[s]].name+"と入れ替え）";
+          var holder=holderBySlot[kindOf(p)+":"+s];
+          if(holder!==undefined){
+            label+="（"+people[holder].name+"と入れ替え）";
           }else{
             label+="（空き）";
           }
@@ -1340,13 +1438,41 @@
 
       var nameBox=document.createElement("div");
       nameBox.className="assign-name";
-      nameBox.textContent=p.name;
+      nameBox.appendChild(document.createTextNode(p.name));
+      var kindBadge=document.createElement("span");
+      kindBadge.className="kind-badge";
+      kindBadge.setAttribute("data-kind", kindOf(p));
+      kindBadge.textContent=KIND_LABELS[kindOf(p)];
+      nameBox.appendChild(kindBadge);
       if(p.aliases && p.aliases.length>0){
         var alias=document.createElement("span");
         alias.className="assign-alias";
         alias.textContent=p.aliases.join("、");
         nameBox.appendChild(alias);
       }
+      var kindRow=document.createElement("div");
+      kindRow.className="kind-row";
+      var kindCaption=document.createElement("span");
+      kindCaption.className="kind-caption";
+      kindCaption.textContent="種類";
+      kindRow.appendChild(kindCaption);
+      var kindSelect=document.createElement("select");
+      kindSelect.className="kind-select";
+      kindSelect.setAttribute("data-assign-index", String(i));
+      kindSelect.setAttribute("data-assign-kind", "kind");
+      kindSelect.setAttribute("aria-label", p.name+"の種類");
+      ["student","teacher","guardian"].forEach(function(k){
+        var kOpt=document.createElement("option");
+        kOpt.value=k;
+        kOpt.textContent=KIND_LABELS[k];
+        kindSelect.appendChild(kOpt);
+      });
+      kindSelect.value=kindOf(p);
+      kindSelect.addEventListener("change", function(){
+        setPersonKind(i, this.value);
+      });
+      kindRow.appendChild(kindSelect);
+      nameBox.appendChild(kindRow);
       row.appendChild(nameBox);
 
       var up=document.createElement("button");
@@ -1379,7 +1505,7 @@
       pin.setAttribute("data-assign-index", String(i));
       pin.setAttribute("data-assign-kind", "pin");
       pin.setAttribute("aria-label",
-        p.name+"を「"+labelFor(p.slot,style)+"」に"+(p.pinned ? "固定中。押すと固定を外す" : "固定する"));
+        p.name+"を「"+labelFor(p.slot,style,kindOf(p))+"」に"+(p.pinned ? "固定中。押すと固定を外す" : "固定する"));
       pin.addEventListener("click", function(){ togglePersonPin(i); });
       row.appendChild(pin);
 
@@ -1409,11 +1535,30 @@
       addBase(a);
       addBase(stripHonorific(a.replace(/[\s　]+/g,"")));
     });
+    // 敬称は種類に合わせる（「山田先生」は先生だけ、「○○様」は先生・保護者）。
+    // 同姓の生徒と先生がいても「山田先生」を先生として隠せるようにするため。
+    var honorifics = kindOf(p)==="teacher"
+      ? ["先生様","先生","さん","様","氏"]
+      : kindOf(p)==="guardian"
+        ? ["さん","様","氏"]
+        : ["さん","くん","ちゃん","氏"];
     var variants=bases.slice();
     bases.forEach(function(b){
-      HONORIFICS.forEach(function(h){
+      honorifics.forEach(function(h){
         var v=b+h;
         if(variants.indexOf(v)===-1) variants.push(v);
+      });
+    });
+    // 「担任の○○先生」「保護者の○○さん」の形も、まるごと置き換える
+    var prefixes = kindOf(p)==="guardian"
+      ? ["保護者の","お母さんの","お父さんの"]
+      : kindOf(p)==="teacher" ? ["担任の"] : [];
+    prefixes.forEach(function(pre){
+      bases.forEach(function(b){
+        [pre+b].concat(honorifics.map(function(h){ return pre+b+h; }))
+          .forEach(function(v){
+            if(variants.indexOf(v)===-1) variants.push(v);
+          });
       });
     });
     return variants;
@@ -1466,70 +1611,123 @@
   }
 
   var EXCLUDE_RESIDUAL = [
-    "皆","みな","母","父","兄","姉","客","子","たく","おじい","おばあ","おじ","おば",
+    "皆","みな","みんな","母","父","兄","姉","客","子","たく","おじい","おばあ","おじ","おば",
     "先生","誰","何","皆様","みなさま","お母","お父","お兄","お姉","お客","お子",
-    "赤ちゃん","坊","嬢","奥","旦那","ご主人","奥様"
+    "赤ちゃん","赤","坊","嬢","奥","旦那","ご主人","主人","奥様",
+    "生徒","児童","園児","学生","担任","保護者","校長","副校長","教頭","主任","学年主任",
+    "保健","養護","司書","栄養","事務","世話","神","仏","王","姫","殿","あなた"
   ];
   var STRIP_PREFIX = ["昨日","今日","明日","先週","今週","来週","午前","午後","その","この","あの","毎朝","毎晩","先ほど","さっき"];
 
+  // 変換後に残った「○○さん」「○○先生」「○○様」を探す。
+  // 返り値は {full, base, kind} の一覧（kindは文脈からの推測）
   function findResidual(text, ambiguousSet){
-    var found={};
-    var re=/([一-龯々]{1,4}|[ァ-ヶー]{2,6}|[ぁ-ん]{2,4})(さん|くん|ちゃん)/g;
+    var found={}, order=[];
+    var re=/([一-龯々]{1,4}|[ァ-ヶー]{2,6}|[ぁ-ん]{2,4})(先生|さん|くん|ちゃん|様)/g;
     var m;
     while((m=re.exec(text))!==null){
-      var name=m[1], full=m[0];
-      // 「昨日田中さん」のような先行語を落とす
-      for(var i=0;i<STRIP_PREFIX.length;i++){
-        var pre=STRIP_PREFIX[i];
+      var name=m[1], honor=m[2];
+      var kind = honor==="先生" ? "teacher"
+        : honor==="様" ? "guardian" : null;
+      // 「昨日田中さん」「担任山田先生」のような先行語を落とす
+      var strips=[["学級担任","teacher"],["担任","teacher"],["保護者","guardian"]]
+        .concat(STRIP_PREFIX.map(function(pre){ return [pre,null]; }));
+      for(var i=0;i<strips.length;i++){
+        var pre=strips[i][0];
         if(name.length>pre.length && name.indexOf(pre)===0){
           name=name.slice(pre.length);
-          full=name+m[2];
+          if(strips[i][1]) kind=strips[i][1];
           break;
         }
       }
       if(EXCLUDE_RESIDUAL.indexOf(name)!==-1) continue;
+      // 前後の文脈から種類を推測する（「保護者の○○さん」など）
+      var before=text.slice(Math.max(0,m.index-10), m.index);
+      var after=text.slice(m.index+m[0].length, m.index+m[0].length+8);
+      if(/保護者の$|お母さんの$|お父さんの$|保護者である$/.test(before)){
+        kind="guardian";
+      }else if(/担任の$|担任である$/.test(before)){
+        kind="teacher";
+      }
+      if(/^[（(]保護者[）)]/.test(after)) kind="guardian";
+      else if(/^[（(](担任|先生)[）)]/.test(after)) kind="teacher";
+      if(!kind) kind="student";
+      var full=name+honor;
       if(ambiguousSet && ambiguousSet[full]) continue; // あいまい警告で別に知らせる
-      found[full]=true;
+      if(!found[full]){
+        found[full]={ full:full, base:name, kind:kind };
+        order.push(found[full]);
+      }
     }
-    return Object.keys(found);
+    return order;
   }
 
-  // 「○○さん」の残り警告に、名簿へ足すボタンを付けて表示する
+  // 「○○さん」「○○先生」などの残り警告に、種類を選んで名簿へ足す操作を付けて表示する
   function renderResidualWarn(el, residual, noteText){
+    var items=residual.map(function(r){
+      return typeof r==="string"
+        ? { full:r, base:stripHonorific(r), kind:"student" } : r;
+    });
     el.innerHTML="";
     var head=document.createElement("b");
     head.textContent="名簿にない名前かもしれません：";
     el.appendChild(head);
     el.appendChild(document.createTextNode(
-      residual.map(function(s){ return "「"+s+"」"; }).join("、")));
+      items.map(function(r){ return "「"+r.full+"」"; }).join("、")));
     el.appendChild(document.createElement("br"));
     el.appendChild(document.createTextNode(noteText));
-    var actions=document.createElement("div");
-    actions.className="residual-actions";
-    var seen={};
-    residual.forEach(function(full){
-      var base=stripHonorific(full);
-      if(!base || seen[base]) return;
-      seen[base]=true;
+    // 同じ名前は1行にまとめ、種類の推測は先生・保護者を優先する
+    var byBase={}, bases=[];
+    items.forEach(function(r){
+      if(!r.base) return;
+      if(!byBase[r.base]){
+        byBase[r.base]={ base:r.base, kind:r.kind||"student" };
+        bases.push(r.base);
+      }else if(byBase[r.base].kind==="student" && r.kind && r.kind!=="student"){
+        byBase[r.base].kind=r.kind;
+      }
+    });
+    bases.forEach(function(base){
+      var item=byBase[base];
+      var row=document.createElement("div");
+      row.className="residual-item";
+      var nameSpan=document.createElement("span");
+      nameSpan.className="residual-name";
+      nameSpan.textContent="「"+base+"」を";
+      row.appendChild(nameSpan);
+      var kindSelect=document.createElement("select");
+      kindSelect.className="kind-select";
+      kindSelect.setAttribute("aria-label", base+"の種類");
+      ["student","teacher","guardian"].forEach(function(k){
+        var opt=document.createElement("option");
+        opt.value=k;
+        opt.textContent=KIND_LABELS[k];
+        kindSelect.appendChild(opt);
+      });
+      kindSelect.value=item.kind;
+      row.appendChild(kindSelect);
       var btn=document.createElement("button");
       btn.type="button";
       btn.className="residual-add-btn";
-      btn.textContent="「"+base+"」を名簿に足す";
-      btn.addEventListener("click", function(){ addNameToRoster(base); });
-      actions.appendChild(btn);
+      btn.textContent="として名簿に足す";
+      btn.addEventListener("click", function(){
+        addNameToRoster(base, kindSelect.value);
+      });
+      row.appendChild(btn);
+      el.appendChild(row);
     });
-    if(actions.childNodes.length>0) el.appendChild(actions);
   }
 
-  // 残り警告からワンタップで名簿に足す
-  function addNameToRoster(rawName){
+  // 残り警告からワンタップで名簿に足す（種類を指定できる）
+  function addNameToRoster(rawName, kind){
+    kind=KIND_LABELS[kind] ? kind : "student";
     var name=stripHonorific(String(rawName||"").trim());
     if(!name) return;
     var lines=rosterLines();
     var key=rosterLineKey(name);
     var exists=lines.some(function(line){
       var p=parseLine(line);
-      if(!p) return false;
+      if(!p || kindOf(p)!==kind) return false;
       var forms=[p.name, p.family, p.given].concat(p.aliases||[]);
       return forms.some(function(f){
         return f && rosterLineKey(f)===key;
@@ -1538,17 +1736,17 @@
     var msgEl=$("rosterImportMsg");
     if(exists){
       if(msgEl){
-        msgEl.textContent="「"+name+"」はすでに名簿にあります。";
+        msgEl.textContent="「"+name+"」はすでに"+KIND_LABELS[kind]+"として名簿にあります。";
         msgEl.classList.remove("err");
       }
       return;
     }
-    lines.push(name);
+    lines.push(kind==="student" ? name : KIND_LABELS[kind]+"："+name);
     rosterEl.value=lines.join("\n");
     convert();
     invalidateFileResults();
     if(msgEl){
-      msgEl.textContent="「"+name+"」を名簿に足しました（全部で "+lines.length+"人）。"
+      msgEl.textContent="「"+name+"」を"+KIND_LABELS[kind]+"として名簿に足しました（全部で "+lines.length+"人）。"
         +(sampleMode ? "見本のため保存はされません。"
           : (saveEl.checked ? "この端末にも保存しました。" : "保存はオフのため、この画面を閉じると消えます。"));
       msgEl.classList.remove("err");
@@ -1583,7 +1781,9 @@
         text=text.replace(/\uE000(\d+)\uE001/g, function(m, n){
           var i=parseInt(n,10);
           var slot=people[i] ? people[i].slot : i;
-          return sheetSafe ? labelForSheet(slot, style) : labelFor(slot, style);
+          var kind=people[i] ? kindOf(people[i]) : "student";
+          return sheetSafe ? labelForSheet(slot, style, kind)
+            : labelFor(slot, style, kind);
         });
         var inText=[];
         built.ambiguous.forEach(function(v){
@@ -1599,14 +1799,26 @@
     var pairs=[];
     people.forEach(function(p){
       var idx=p.slot;
+      var kind=kindOf(p);
+      var word=KIND_LABELS[kind];
       var full=p.name;
       var short=p.family || p.name.replace(/[\s　]+/g,"");
-      var bases=["生徒"+letters(idx), "[生徒"+(idx+1)+"]", "［生徒"+(idx+1)+"］", "生徒"+(idx+1)];
+      var bases=[word+letters(idx), "["+word+(idx+1)+"]",
+                 "［"+word+(idx+1)+"］", word+(idx+1)];
+      if(kind==="teacher"){
+        bases.push("担任"+letters(idx), "担任"+(idx+1));
+      }
       bases.forEach(function(b){ pairs.push([b, full]); });
-      bases.concat([letters(idx)]).forEach(function(b){
+      bases.forEach(function(b){
         HONORIFICS.forEach(function(h){ pairs.push([b+h, short+h]); });
       });
-      pairs.push([letters(idx)+"さん", full]);
+      if(kind==="student"){
+        // 「Aさん」方式（生徒だけ種類なしの表記）
+        HONORIFICS.forEach(function(h){
+          pairs.push([letters(idx)+h, short+h]);
+        });
+        pairs.push([letters(idx)+"さん", full]);
+      }
     });
     var seen={}, uniq=[];
     pairs.forEach(function(pr){
@@ -1638,7 +1850,13 @@
   function convert(){
     var people=parseRoster();
     var style=currentStyle();
-    $("rosterCount").textContent=people.length+"人";
+    var kindCounts={ student:0, teacher:0, guardian:0 };
+    people.forEach(function(p){ kindCounts[kindOf(p)]++; });
+    $("rosterCount").textContent=people.length+"人"+
+      ((kindCounts.teacher>0 || kindCounts.guardian>0)
+        ? "（生徒"+kindCounts.student+"・先生"+kindCounts.teacher+
+          "・保護者"+kindCounts.guardian+"）"
+        : "");
 
     var masker=buildMasker(people, style, false);
     var ambiguous=masker.ambiguous;
@@ -1696,7 +1914,7 @@
     var resWarn=$("residualWarn");
     if(residual.length>0){
       renderResidualWarn(resWarn, residual,
-        "この表記は隠れていません。生徒の名前なら、ボタンを押すだけで名簿に足せます。");
+        "この表記は隠れていません。生徒・先生・保護者の名前なら、種類を選んでボタンを押すだけで名簿に足せます。");
       resWarn.classList.add("show");
     }else{
       resWarn.classList.remove("show");
@@ -1762,14 +1980,18 @@
       return;
     }
     var rows=people.slice()
-      .sort(function(a,b){ return a.slot-b.slot; })
+      .sort(function(a,b){
+        return (KIND_ORDER[kindOf(a)]-KIND_ORDER[kindOf(b)]) || (a.slot-b.slot);
+      })
       .map(function(p){
-        var i=p.slot;
-        var others=[labelFor(i,"student"), labelFor(i,"san"), labelFor(i,"bracket")]
-          .filter(function(l){ return l!==labelFor(i,style); }).join(" / ");
-        return "<tr><td class=\"label-cell\">"+escapeHtml(labelFor(i,style))+
+        var i=p.slot, kind=kindOf(p);
+        var others=[labelFor(i,"student",kind), labelFor(i,"san",kind),
+                    labelFor(i,"bracket",kind)]
+          .filter(function(l){ return l!==labelFor(i,style,kind); }).join(" / ");
+        return "<tr><td class=\"label-cell\">"+escapeHtml(labelFor(i,style,kind))+
           (p.pinned ? "（固定）" : "")+"</td>"+
-          "<td>"+escapeHtml(p.name)+"</td>"+
+          "<td>"+escapeHtml(p.name)+
+          "<span class=\"note\">（"+KIND_LABELS[kind]+"）</span></td>"+
           "<td class=\"note\">"+escapeHtml(others)+"</td></tr>";
       }).join("");
     inner.innerHTML="<table><thead><tr><th>置き換え</th><th>名前</th><th>ほかの書き方</th></tr></thead><tbody>"+
@@ -1786,7 +2008,7 @@
     if(saveEl.checked){
       lsSet(LS.roster, rosterEl.value);
       lsSet(LS.assign, JSON.stringify({
-        v:1, current:assignCurrent, orphans:assignOrphans
+        v:2, current:assignCurrent, orphans:assignOrphans
       }));
     }else{
       lsDel(LS.roster);
@@ -1867,14 +2089,16 @@
     assignOrphans=[];
     pendingAssign=null;
     assignMsg("");
-    rosterEl.value="山田 太郎、やまだたろう、たろう\n佐藤 花、さとうはな、はな";
+    rosterEl.value="山田 太郎、やまだたろう、たろう\n佐藤 花、さとうはな、はな\n"+
+      "先生：高橋 一郎、たかはしいちろう\n保護者：鈴木 美咲、すずきみさき";
     sourceEl.value=
       "山田 太郎さんは朝から元気で、太郎くんは給食を全部食べました。\n"+
       "佐藤花ちゃんは図工の時間に集中していて、花さんは友だちに色鉛筆を貸していました。\n"+
-      "やまだたろうの連絡帳は明日返します。保護者の連絡先は 090-1234-5678、"+
-      "メールは example@example.com、住所は〒123-4567です。\n"+
-      "鈴木さんにも同じ内容を伝えました。";
-    reverseSourceEl.value="生徒Aは給食の場面で意欲が高まっています。生徒Bさんには、見通しを持てる声かけが合っていそうです。";
+      "担任の高橋先生は、やまだたろうの連絡帳を明日返します。\n"+
+      "保護者の鈴木さんから連絡があり、鈴木様にも同じ内容を伝えました。"+
+      "連絡先は 090-1234-5678、メールは example@example.com、住所は〒123-4567です。\n"+
+      "田中さんと中村先生にも同じ内容を伝えました。";
+    reverseSourceEl.value="生徒Aは給食の場面で意欲が高まっています。先生Aの声かけで、生徒Bさんも見通しを持てそうです。保護者Aさんにも共有してください。";
     $("sampleBanner").classList.add("show");
     clearBackupState();
     clearRosterImportState();
@@ -1924,8 +2148,8 @@
     if(transformer.isMask){
       r.ambiguousInText.forEach(function(v){ stats.ambiguous[v]=true; });
       if(opts.residual!==false){
-        findResidual(r.text, transformer.ambiguousSet).forEach(function(v){
-          stats.residual[v]=true;
+        findResidual(r.text, transformer.ambiguousSet).forEach(function(item){
+          stats.residual[item.full]=item;
         });
       }
     }
@@ -3237,14 +3461,16 @@
       if(ext==="pdf") msg+="PDFの文字を取り出してテキストにしました。";
       panel.status.innerHTML=msg;
 
-      var residual=Object.keys(stats.residual);
+      var residual=Object.keys(stats.residual).map(function(k){
+        return stats.residual[k];
+      });
       var ambiguous=cleanAmbiguousList(stats);
       if(residual.length>0 || ambiguous.length>0){
         panel.warn.innerHTML="";
         if(residual.length>0){
           var resBox=document.createElement("div");
           renderResidualWarn(resBox, residual,
-            "この表記は隠れていません。生徒の名前なら、ボタンを押して名簿に足してから、もう一度ファイルを選んでください。");
+            "この表記は隠れていません。生徒・先生・保護者の名前なら、種類を選んでボタンを押して名簿に足してから、もう一度ファイルを選んでください。");
           panel.warn.appendChild(resBox);
         }
         if(ambiguous.length>0){
@@ -3316,8 +3542,10 @@
 
   /* ---------- 名簿のバックアップ ---------- */
 
-  var APP_VERSION="v1.4.0";
-  var STYLE_LABELS={ student:"生徒A・生徒B", san:"Aさん・Bさん", bracket:"[生徒1]・[生徒2]" };
+  var APP_VERSION="v1.5.0";
+  var STYLE_LABELS={ student:"生徒A・先生A・保護者A",
+                     san:"Aさん・先生Aさん・保護者Aさん",
+                     bracket:"[生徒1]・[先生1]・[保護者1]" };
   var pendingBackup=null;
 
   function backupMsg(text, isErr){
@@ -3356,13 +3584,17 @@
     var people=parseRoster();
     var style=currentStyle();
     var assignLines=people.slice()
-      .sort(function(a,b){ return a.slot-b.slot; })
+      .sort(function(a,b){
+        return (KIND_ORDER[kindOf(a)]-KIND_ORDER[kindOf(b)]) || (a.slot-b.slot);
+      })
       .map(function(p){
-        return p.name+" = "+labelFor(p.slot, style)+(p.pinned ? "（固定）" : "");
+        var prefix=kindOf(p)==="student" ? "" : KIND_LABELS[kindOf(p)]+"：";
+        return prefix+p.name+" = "+labelFor(p.slot, style, kindOf(p))+
+          (p.pinned ? "（固定）" : "");
       });
     var text=
       "なまえかくれんぼ 名簿バックアップ\n"+
-      "これは名簿のバックアップです。生徒の名前が入っているので、AIに送ったり人に渡したりしないでください。\n"+
+      "これは名簿のバックアップです。生徒・先生・保護者の名前が入っているので、AIに送ったり人に渡したりしないでください。\n"+
       "作成日: "+now.getFullYear()+"年"+(now.getMonth()+1)+"月"+now.getDate()+"日\n"+
       "バージョン: "+APP_VERSION+"\n"+
       "置き換え方: "+STYLE_LABELS[style]+"\n"+
@@ -3388,16 +3620,27 @@
     backupMsg("「"+filename+"」を書き出しました（"+lines.length+"人分）。保管場所に気をつけてください。", false);
   });
 
-  // 「生徒A」「Aさん」「[生徒1]」などの表記から割り当て番号を取り出す
-  function slotFromLabel(raw){
+  // 「生徒A」「先生Aさん」「[保護者1]」「Aさん」などの表記から
+  // 割り当て番号と種類を取り出す（旧形式は生徒として読む）
+  function assignmentFromLabel(raw){
     var v=String(raw||"").replace(/[\s　]+/g,"");
-    var num=v.match(/生徒(\d{1,4})/);
-    if(num) return parseInt(num[1],10)-1;
-    var letMatch=v.match(/生徒([A-Za-z]+)/) || v.match(/^([A-Za-z]+)さん/);
+    var num=v.match(/(生徒|先生|担任|保護者)(\d{1,4})/);
+    if(num){
+      return { slot:parseInt(num[2],10)-1, kind:kindFromWord(num[1]) };
+    }
+    var letMatch=v.match(/(生徒|先生|担任|保護者)([A-Za-z]+)/);
+    var kind="student", lettersPart=null;
     if(letMatch){
-      var s=letMatch[1].toUpperCase(), n=0;
+      kind=kindFromWord(letMatch[1]);
+      lettersPart=letMatch[2];
+    }else{
+      var sanMatch=v.match(/^([A-Za-z]+)さん/);
+      if(sanMatch) lettersPart=sanMatch[1];
+    }
+    if(lettersPart){
+      var s=lettersPart.toUpperCase(), n=0;
       for(var i=0;i<s.length;i++) n=n*26+(s.charCodeAt(i)-64);
-      return n-1;
+      return { slot:n-1, kind:kind };
     }
     return null;
   }
@@ -3445,12 +3688,16 @@
       rawLines.slice(assignStart+1, assignEnd).forEach(function(line){
         var m=line.trim().match(/^(.+?)\s*[=＝]\s*(.+)$/);
         if(!m) return;
-        var slot=slotFromLabel(m[2]);
-        if(slot===null || slot<0) return;
-        var key=nameKeyOf(m[1]);
+        var info=assignmentFromLabel(m[2]);
+        if(!info || info.slot<0) return;
+        var parsedName=parseLine(m[1].trim());
+        var key=parsedName ? nameKeyOf(parsedName.name) : nameKeyOf(m[1]);
         if(!key) return;
+        // 名前の行頭に種類があればそちらを、無ければ置き換え先の表記から読む
+        var kind=/^(生徒|先生|担任|保護者|父|母)\s*[:：]/.test(m[1].trim()) && parsedName
+          ? parsedName.kind : info.kind;
         assignments.push({
-          key:key, slot:slot, pinned:/固定/.test(m[2])
+          key:key, kind:kind, slot:info.slot, pinned:/固定/.test(m[2])
         });
       });
       if(assignments.length===0) assignments=null;
@@ -3657,10 +3904,23 @@
       .replace(/[・\-_：:／\/．.]/g,"")
       .toLowerCase();
   }
-  // 見出しの種類を判定する: name / kana / family / given / number（出席番号）/ other / null
+  // 見出しの種類を判定する:
+  // name / kana / family / given / number（出席番号）/ teacher（担任・先生）/
+  // guardian（保護者・父・母）/ other / null
   function classifyHeader(raw){
     var h=normalizeHeaderCell(raw);
     if(!h || h.length>16) return null;
+    // 先生・保護者のふりがな列は、生徒のふりがなとまちがえないよう対象外にする
+    if(/ふりがな|フリガナ|よみ|読み|かな|カナ|ルビ/.test(h) &&
+       /保護者|担任|先生|父|母/.test(h)) return "other";
+    if(/^(学級担任|クラス担任|担任|副担任|担任教員|担任教師|担任者|担当教員|担当教師|教員|教師|先生)(名|氏名|名前)?(漢字|かんじ)?$/.test(h) ||
+       /^(担任|先生)の(名|氏名|名前)$/.test(h) || h==="担任の先生"){
+      return "teacher";
+    }
+    if(/^(保護者|父親|母親|父|母|お父さん|お母さん)(名|氏名|名前)?(漢字|かんじ)?(父|母)?$/.test(h) ||
+       /^(保護者|父|母)の(名|氏名|名前)$/.test(h)){
+      return "guardian";
+    }
     if(/保護者|担任|担当者|教員|教師/.test(h)) return "other";
     if(/^(姓|名)(ふりがな|フリガナ|よみがな|読み方|よみかた|読みかた|読み仮名|読み|よみ|かな|カナ|ルビ)$/.test(h)) return "kana";
     if(/^(児童|生徒|園児|学生)?(氏名|名前|姓名)?(ふりがな|フリガナ|よみがな|ヨミガナ|読み方|よみかた|読みかた|読み仮名|読み|よみ|かな|カナ|ルビ)(姓|名)?$/.test(h)) return "kana";
@@ -3679,9 +3939,22 @@
 
   function cleanNameValue(raw){
     var v=String(raw==null?"":raw).replace(/　/g," ").replace(/\s+/g," ").trim();
-    v=stripHonorific(v.replace(/\s/g,""))===v.replace(/\s/g,"") ? v
-      : v.replace(/(さん|くん|ちゃん|様|氏)$/,"").trim();
+    // 「山田先生」「鈴木 様」のような敬称を外す
+    v=v.replace(/[\s　]*(先生様|さん|くん|ちゃん|先生|様|氏)$/,"").trim();
     return v;
+  }
+  // 担任・保護者の列の値。「鈴木 美咲（母）」「高橋 一郎（たかはしいちろう）」も読める
+  function cleanExtraNameValue(raw){
+    var kana="";
+    var v=String(raw==null?"":raw).replace(/[（(]([^）)]*)[）)]/g,
+      function(m, inner){
+        var t=inner.replace(/[\s　]+/g,"").trim();
+        if(t.length>1 && /^[ぁ-んァ-ヶー]+$/.test(t)) kana=t;
+        return " ";
+      });
+    var name=cleanNameValue(v);
+    if(kana===name.replace(/\s/g,"")) kana="";
+    return { name:name, kana:kana };
   }
   function isValidNameValue(v, minLen){
     if(!v) return false;
@@ -3690,6 +3963,7 @@
     if(/[0-9０-９@。！？、]/.test(v)) return false;
     if(!/^[ぁ-んァ-ヶー一-龯々・\sA-Za-z.'\-]+$/.test(v)) return false;
     if(/^(合計|小計|総計|計|人数|平均|備考|注|※|合計人数|名簿|一覧)/.test(noSpace)) return false;
+    if(/^(同上|同左|なし|無し|未定|不明|空欄)$/.test(noSpace)) return false;
     if(classifyHeader(v)) return false;
     return true;
   }
@@ -3729,16 +4003,20 @@
       var score=0;
       rows[r].forEach(function(cell){
         var cat=classifyHeader(cell);
-        if(cat==="name"||cat==="kana"||cat==="family"||cat==="given") score+=3;
+        if(cat==="name"||cat==="kana"||cat==="family"||cat==="given"||
+           cat==="teacher"||cat==="guardian") score+=3;
         else if(cat==="other"||cat==="number") score+=1;
       });
       if(score>=3 && score>bestScore){ bestScore=score; headerRow=r; }
     }
-    var auto={ name:-1, family:-1, given:-1, kana:-1, number:-1, confident:false };
+    var auto={ name:-1, family:-1, given:-1, kana:-1, number:-1,
+               teacherCols:[], guardianCols:[], confident:false, extraOnly:false };
     if(headerRow>=0){
       rows[headerRow].forEach(function(cell, idx){
         var cat=classifyHeader(cell);
-        if(cat && cat!=="other" && auto[cat]===-1) auto[cat]=idx;
+        if(cat==="teacher") auto.teacherCols.push(idx);
+        else if(cat==="guardian") auto.guardianCols.push(idx);
+        else if(cat && cat!=="other" && auto[cat]===-1) auto[cat]=idx;
       });
       if(auto.name>=0){
         auto.family=-1; auto.given=-1;
@@ -3747,6 +4025,8 @@
         auto.confident=true;
       }
       if(auto.kana===auto.name) auto.kana=-1;
+      auto.extraOnly=!auto.confident &&
+        (auto.teacherCols.length>0 || auto.guardianCols.length>0);
     }else if(rows.length>0 && colCount>0){
       // 見出しなし: 名前らしい値が多い列を推測する
       var stats=[];
@@ -3822,17 +4102,22 @@
   }
 
   // 選んだ列から名簿の行を作る。空行・見出し・合計行などは除いて数える。
-  // 出席番号の列があれば、その番号順に並べる（1番の子が「生徒A」になる）
+  // 出席番号の列があれば、生徒はその番号順に並べる（1番の子が「生徒A」になる）。
+  // 担任・保護者の列があれば、種類付きで取り込む（同じ人は1人にまとめる）。
   function computeImportLines(rows, analysis, sel){
-    var entries=[], excluded=0, dupRemoved=0;
+    var entries=[], extraEntries=[], excluded=0, dupRemoved=0, extraDupRemoved=0;
     var startRow=analysis.headerRow>=0 ? analysis.headerRow+1 : 0;
     for(var r=0;r<startRow;r++){
       if(r===analysis.headerRow) excluded++;
       else if(rows[r].some(function(c){ return c!==""; })) excluded++;
     }
     var usePair=sel.family>=0 && sel.given>=0;
-    if(!usePair && sel.name<0){
+    var hasStudent=usePair || sel.name>=0;
+    var teacherCols=sel.teacherCols||[];
+    var guardianCols=sel.guardianCols||[];
+    if(!hasStudent && teacherCols.length===0 && guardianCols.length===0){
       return { lines:[], items:[], excluded:excluded, dupRemoved:0,
+               extraDupRemoved:0, counts:{ student:0, teacher:0, guardian:0 },
                sortedByNumber:false,
                needsSelection:true,
                needsPair:(sel.family>=0) !== (sel.given>=0) };
@@ -3840,21 +4125,42 @@
     for(var i=startRow;i<rows.length;i++){
       var row=rows[i];
       if(row.every(function(c){ return c===""; })){ excluded++; continue; }
-      var name="";
-      if(usePair){
-        var fam=cleanNameValue(row[sel.family]||"").replace(/\s/g,"");
-        var giv=cleanNameValue(row[sel.given]||"").replace(/\s/g,"");
-        if(!isValidNameValue(fam,1) || !isValidNameValue(giv,1)){ excluded++; continue; }
-        name=fam+" "+giv;
-      }else{
-        name=cleanNameValue(row[sel.name]||"");
-        if(!isValidNameValue(name,2)){ excluded++; continue; }
+      var rowUsed=false;
+      if(hasStudent){
+        var name="";
+        if(usePair){
+          var fam=cleanNameValue(row[sel.family]||"").replace(/\s/g,"");
+          var giv=cleanNameValue(row[sel.given]||"").replace(/\s/g,"");
+          if(isValidNameValue(fam,1) && isValidNameValue(giv,1)){
+            name=fam+" "+giv;
+          }
+        }else{
+          var cleaned=cleanNameValue(row[sel.name]||"");
+          if(isValidNameValue(cleaned,2)) name=cleaned;
+        }
+        if(name){
+          var kana=sel.kana>=0
+            ? cleanKanaValue(row[sel.kana]||"", name.replace(/\s/g,"")) : "";
+          var line=kana ? name+"、"+kana : name;
+          var num=sel.number>=0 ? parseAttendanceNumber(row[sel.number]) : null;
+          entries.push({ line:line, display:name, kind:"student",
+                         num:num, order:i });
+          rowUsed=true;
+        }
       }
-      var kana=sel.kana>=0
-        ? cleanKanaValue(row[sel.kana]||"", name.replace(/\s/g,"")) : "";
-      var line=kana ? name+"、"+kana : name;
-      var num=sel.number>=0 ? parseAttendanceNumber(row[sel.number]) : null;
-      entries.push({ line:line, num:num, order:i });
+      [["teacher",teacherCols],["guardian",guardianCols]].forEach(function(pair){
+        var kind=pair[0];
+        pair[1].forEach(function(col){
+          var extra=cleanExtraNameValue(row[col]||"");
+          if(!isValidNameValue(extra.name,1)) return;
+          var extraLine=KIND_LABELS[kind]+"："+extra.name+
+            (extra.kana ? "、"+extra.kana : "");
+          extraEntries.push({ line:extraLine, display:extra.name,
+                              kind:kind, num:null, order:i });
+          rowUsed=true;
+        });
+      });
+      if(!rowUsed) excluded++;
     }
     var sortedByNumber=sel.number>=0 &&
       entries.some(function(e){ return e.num!==null; });
@@ -3867,15 +4173,53 @@
         return a.order-b.order;
       });
     }
+    // 生徒（出席番号順）→ 先生 → 保護者 の順に並べる
+    var combined=entries
+      .concat(extraEntries.filter(function(e){ return e.kind==="teacher"; }))
+      .concat(extraEntries.filter(function(e){ return e.kind==="guardian"; }));
     var lines=[], items=[], seen={};
-    entries.forEach(function(entry){
+    var counts={ student:0, teacher:0, guardian:0 };
+    combined.forEach(function(entry){
       var key=rosterLineKey(entry.line);
-      if(seen[key]){ dupRemoved++; return; }
+      if(seen[key]){
+        if(entry.kind==="student") dupRemoved++;
+        else extraDupRemoved++;
+        return;
+      }
+      if(entry.kind!=="student"){
+        // 「高橋 一郎」と「高橋先生」→「高橋」のように、姓だけの表記が
+        // 同じ種類のフルネーム1人だけに当たる場合は、同じ人としてまとめる
+        var entryFamily=entry.display.split(" ")[0];
+        var familyMatches=items.filter(function(it){
+          return it.kind===entry.kind &&
+            it.display.split(" ")[0]===entryFamily;
+        });
+        var entryIsSurnameOnly=entry.display.indexOf(" ")===-1;
+        if(entryIsSurnameOnly && familyMatches.length===1 &&
+           familyMatches[0].display.indexOf(" ")!==-1){
+          extraDupRemoved++;
+          return;
+        }
+        if(!entryIsSurnameOnly && familyMatches.length===1 &&
+           familyMatches[0].display.indexOf(" ")===-1){
+          // 先に姓だけが入っていた場合は、フルネームに置き換える
+          var at=items.indexOf(familyMatches[0]);
+          delete seen[rosterLineKey(items[at].line)];
+          items[at]=entry;
+          lines[at]=entry.line;
+          seen[key]=true;
+          extraDupRemoved++;
+          return;
+        }
+      }
       seen[key]=true;
       lines.push(entry.line);
       items.push(entry);
+      counts[entry.kind]++;
     });
-    return { lines:lines, items:items, excluded:excluded, dupRemoved:dupRemoved,
+    return { lines:lines, items:items, excluded:excluded,
+             dupRemoved:dupRemoved, extraDupRemoved:extraDupRemoved,
+             counts:counts,
              sortedByNumber:sortedByNumber,
              needsSelection:false, needsPair:false };
   }
@@ -4020,13 +4364,16 @@
     select.value=String(selected);
   }
   function currentImportSelection(){
+    var auto=pendingImport && pendingImport.analysis
+      ? pendingImport.analysis.auto : null;
     return {
       name:parseInt($("rosterNameCol").value,10),
       kana:parseInt($("rosterKanaCol").value,10),
       family:parseInt($("rosterFamilyCol").value,10),
       given:parseInt($("rosterGivenCol").value,10),
-      number:pendingImport && pendingImport.analysis
-        ? pendingImport.analysis.auto.number : -1
+      number:auto ? auto.number : -1,
+      teacherCols:auto ? auto.teacherCols : [],
+      guardianCols:auto ? auto.guardianCols : []
     };
   }
 
@@ -4048,8 +4395,13 @@
         ? "姓と名の両方の列を選んでください。"
         : "名前の列（または姓・名の列）を選んでください。";
     }else{
+      var counts=result.counts;
       countEl.innerHTML="<b>"+result.lines.length+"人分</b>見つかりました"+
-        (result.sortedByNumber ? "（出席番号順）" : "")+
+        (counts && (counts.teacher>0 || counts.guardian>0)
+          ? "（生徒"+counts.student+"・先生"+counts.teacher+
+            "・保護者"+counts.guardian+"）"
+          : "")+
+        (result.sortedByNumber ? "（生徒は出席番号順）" : "")+
         "。今の名簿は "+rosterLines().length+"人です。";
     }
     var list=$("rosterPreviewList");
@@ -4059,8 +4411,16 @@
       : result.lines.map(function(line){ return { line:line, num:null }; });
     previewItems.slice(0,100).forEach(function(item){
       var li=document.createElement("li");
-      li.textContent=(item.num!==null && item.num!==undefined
-        ? item.num+"番：" : "")+item.line;
+      if(item.kind && item.kind!=="student"){
+        var badge=document.createElement("span");
+        badge.className="kind-badge";
+        badge.setAttribute("data-kind", item.kind);
+        badge.textContent=KIND_LABELS[item.kind];
+        li.appendChild(badge);
+      }
+      li.appendChild(document.createTextNode(
+        (item.num!==null && item.num!==undefined
+          ? item.num+"番：" : "")+(item.display || item.line)));
       list.appendChild(li);
     });
     if(result.lines.length>100){
@@ -4077,6 +4437,10 @@
     }
     if(result.dupRemoved>0){
       notes.push("重なっていた "+result.dupRemoved+"人は除きました。");
+    }
+    if(result.extraDupRemoved>0){
+      notes.push("担任・保護者で同じ人が何行にも出ていた "+
+        result.extraDupRemoved+"件は、1人にまとめました。");
     }
     if(pendingImport.style){
       notes.push("置き換え方「"+STYLE_LABELS[pendingImport.style]+"」も一緒に読み込みます。");
@@ -4108,6 +4472,8 @@
       note.textContent="名前とふりがなの列を自動で見つけました。ちがうときは選び直してください。";
     }else if(auto.confident){
       note.textContent="名前の列を自動で見つけました。ふりがなの列があれば選んでください。";
+    }else if(auto.extraOnly){
+      note.textContent="生徒の名前の列は自動で見つかりませんでしたが、先生・保護者の列を取り込みます。生徒も入れる場合は、列の見本を見て名前の列（または姓・名の列）を選んでください。";
     }else if(analysis.headerRow>=0){
       note.textContent="名前の列を自動で見つけられませんでした。列の見本を見て、名前の列（または姓・名の列）を選んでください。";
     }else if(auto.name>=0 || auto.family>=0){
@@ -4117,6 +4483,15 @@
     }
     if(auto.number>=0){
       note.textContent+="「出席番号」の列も見つけたので、番号順に並べます。";
+    }
+    var extraCols=auto.teacherCols.map(function(c){
+        return columnLabel(analysis, sheet.rows, c)+"（先生）";
+      }).concat(auto.guardianCols.map(function(c){
+        return columnLabel(analysis, sheet.rows, c)+"（保護者）";
+      }));
+    if(extraCols.length>0){
+      note.textContent+="「担任名」「保護者名」などの列も見つけたので、"+
+        extraCols.join("、")+"を先生・保護者として取り込みます（同じ人は1人にまとめます）。";
     }
 
     var samples=$("rosterColumnSamples");
@@ -4227,7 +4602,8 @@
         var headCells=firstLine.split(delimiter);
         var hasHeader=headCells.some(function(cell){
           var cat=classifyHeader(cell);
-          return cat==="name"||cat==="kana"||cat==="family"||cat==="given";
+          return cat==="name"||cat==="kana"||cat==="family"||cat==="given"||
+            cat==="teacher"||cat==="guardian";
         });
         if(hasHeader){
           return { kind:"grid",
