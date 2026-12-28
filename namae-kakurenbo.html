@@ -682,6 +682,97 @@
     min-height:52px;padding:10px 20px;border:none;border-radius:14px;
     background:var(--mint);color:var(--on-mint);font-weight:800;font-size:1rem;
   }
+  /* ===== v1.7.0: ファイル主役の初期画面 ===== */
+  .app-header{padding:18px 22px 16px;margin-bottom:12px}
+  .app-mark{width:50px;height:50px;border-radius:15px;font-size:1.45rem}
+  .app-title{font-size:clamp(1.55rem,4.5vw,2rem);margin:0 0 4px}
+  .app-sub{font-size:.96rem;line-height:1.55}
+  .badges{margin-top:11px}
+  .top-actions{margin-top:12px;padding-top:12px}
+  .steps{margin-bottom:12px}
+  .step-card{padding:10px 12px;display:flex;align-items:center;gap:9px}
+  .step-card .step-name{margin-top:0;font-size:.94rem}
+  .step-card .step-sub{margin-top:0}
+  .step-text{min-width:0}
+  .sub-short{display:none}
+  .card.file-hero{padding:20px 22px 18px}
+  .file-hero .chips{margin-bottom:12px}
+  .file-hero .file-panel{padding:15px}
+  @media (max-width:560px){
+    .app-header{padding:14px 16px 12px;margin-bottom:10px}
+    .header-top{gap:12px}
+    .app-mark{width:44px;height:44px;border-radius:13px;font-size:1.25rem}
+    .app-title{font-size:1.45rem}
+    .app-sub{font-size:.92rem;line-height:1.5}
+    .sub-detail{display:none}
+    .sub-short{display:inline}
+    .badges{margin-top:9px;gap:6px}
+    .badge{font-size:.78rem;padding:4px 10px}
+    .badge.neutral{display:none}
+    .top-actions{margin-top:10px;padding-top:10px;gap:7px}
+    .top-actions .btn{min-height:40px;padding:6px 12px;font-size:.86rem}
+    .btn-theme .theme-swatches{display:none}
+    .steps{gap:6px;margin-bottom:10px}
+    .step-card{gap:6px;padding:7px 7px;border-radius:12px}
+    .step-card .step-dot{width:24px;height:24px;font-size:.85rem}
+    .step-card .step-name{font-size:.8rem;line-height:1.3}
+    .step-card .step-sub{display:none}
+    .card.file-hero{padding:16px 14px 14px;display:flex;flex-direction:column}
+    .file-hero .file-grid{order:1}
+    .file-hero .chips{order:2;margin:12px 0 0}
+    .file-hero .file-flow,.file-hero>.hint,.file-hero .settings-box,.file-hero .fineprint{order:3}
+    .file-hero h2{font-size:1.12rem;gap:8px;margin-bottom:8px}
+    .file-hero h2 .step-dot{width:30px;height:30px;font-size:.95rem}
+    .h2-tag{font-size:.72rem;padding:2px 9px}
+    .file-hero .chips{gap:5px;margin-bottom:10px}
+    .chip{font-size:.74rem;padding:2px 9px}
+    .file-hero .file-panel{padding:12px}
+    .file-panel h3{font-size:.98rem;margin-bottom:8px}
+    .file-panel .hint{display:none}
+    .file-hero .dropzone{min-height:150px;padding:14px 12px;gap:3px}
+    .file-hero .dropzone .dz-icon{width:42px;height:42px;margin-bottom:2px}
+  }
+  .file-hero .dropzone{min-height:190px;border-width:3px;padding:26px 16px}
+  .file-hero .dropzone .dz-icon{width:58px;height:58px}
+  .file-hero .dz-main{font-size:1.28rem}
+  .dz-choose{
+    margin-top:8px;display:inline-flex;align-items:center;min-height:48px;
+    padding:10px 26px;border-radius:999px;background:var(--mint);color:var(--on-mint);
+    font-weight:800;font-size:1.02rem;box-shadow:0 6px 18px var(--shadow);
+  }
+  .dropzone.reverse .dz-choose{background:var(--peach);color:var(--on-peach);min-height:44px;padding:8px 20px;font-size:.95rem}
+  details.settings-box{
+    margin:0 0 16px;border:1px solid var(--line-soft);border-radius:16px;
+    padding:4px 18px 10px;background:var(--panel-bg);
+  }
+  details.settings-box summary{
+    min-height:52px;display:flex;align-items:center;cursor:pointer;
+    font-weight:700;font-size:.98rem;color:var(--muted);
+  }
+  details.settings-box .settings-inner{padding:4px 0 8px}
+  details.roster-details{
+    margin:0 0 18px;background:var(--surface);border:1px solid var(--line-soft);
+    border-radius:var(--radius);padding:6px 24px;
+  }
+  details.roster-details>summary{
+    min-height:60px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    cursor:pointer;font-weight:800;font-size:1.05rem;list-style:none;
+  }
+  details.roster-details>summary::-webkit-details-marker{display:none}
+  details.roster-details>summary::after{
+    content:"開く ＋";margin-left:auto;font-size:.86rem;font-weight:700;color:var(--mint-text);
+    border:1px solid var(--sample-line);background:var(--sample-bg);
+    border-radius:999px;padding:5px 14px;white-space:nowrap;
+  }
+  details.roster-details[open]>summary::after{content:"閉じる −"}
+  details.roster-details .roster-sub{color:var(--faint);font-size:.84rem;font-weight:400}
+  details.roster-details .card{margin:6px 0 18px;box-shadow:none}
+  @media (max-width:560px){
+    .file-hero .dropzone{min-height:150px}
+    .file-hero .dz-main{font-size:1.16rem}
+    details.roster-details{padding:4px 14px}
+    details.settings-box{padding:2px 14px 8px}
+  }
   @media (max-width:560px){
     main{padding:14px 12px 8px}
     .app-header{padding:20px 18px 18px;border-radius:20px}
@@ -708,7 +799,7 @@
       <div class="app-mark" aria-hidden="true">名</div>
       <div>
         <h1 class="app-title">なまえかくれんぼ</h1>
-        <p class="app-sub">AIに渡す前に、名前はかくれんぼ。<br>生徒・先生・保護者の名前を<b>「生徒A」「先生A」「保護者A」</b>に置き換えます。<br>名簿がなくても、「氏名：」「担任名：」「クラス：」などの文言から見つけて、確認してから隠せます。</p>
+        <p class="app-sub">AIに渡す前に、名前はかくれんぼ。<br><b>ファイルを渡すだけ。</b><span class="sub-detail">「氏名：」「担任名：」「クラス：」などの文言から名前を見つけて、確認してから隠し、同じ形式のファイルで返します。</span><span class="sub-short">名前を見つけて、確認してから隠して返します。</span><br>名簿の登録は不要です。<span class="sub-detail">文章を貼っても使えます。</span></p>
       </div>
     </div>
     <div class="badges">
@@ -749,31 +840,200 @@
 
   <div class="steps" aria-hidden="true">
     <div class="step-card">
-      <span class="step-dot dot1">1</span>
-      <span class="step-name">名簿を入れる</span>
-      <span class="step-sub">最初だけ（なくても可）</span>
+      <span class="step-dot dot1">1</span><span class="step-text"><span class="step-name">渡す</span><span class="step-sub">ファイルを落とすか選ぶだけ</span></span>
     </div>
     <div class="step-card">
-      <span class="step-dot dot2">2</span>
-      <span class="step-name">文章・ファイル<br>を渡す</span>
-      <span class="step-sub">貼るか、落とす</span>
+      <span class="step-dot dot2">2</span><span class="step-text"><span class="step-name">確認する</span><span class="step-sub">見つけた名前を見る</span></span>
     </div>
     <div class="step-card">
-      <span class="step-dot dot3">3</span>
-      <span class="step-name">コピー・<br>ダウンロード</span>
-      <span class="step-sub">そのままAIへ</span>
+      <span class="step-dot dot3">3</span><span class="step-text"><span class="step-name">受け取る</span><span class="step-sub">ダウンロード／コピー</span></span>
     </div>
   </div>
 
   <div class="sample-banner" id="sampleBanner">
-    <span>見本を表示しています（保存されません）。</span>
-    <button type="button" class="btn" id="sampleRestoreBtn">元の名簿と文章に戻す</button>
+    <span>見本を表示しています（保存されません）。下の「文章を貼る」欄で、候補の確認と変換の様子を見られます。</span>
+    <button type="button" class="btn" id="sampleRestoreBtn">元に戻す</button>
   </div>
 
-  <!-- 1. 名簿 -->
-  <section class="card" aria-labelledby="h-roster">
-    <h2 id="h-roster"><span class="step-dot dot1">1</span>名簿を入れる</h2>
+  <!-- 1. ファイル変換（主役） -->
+  <section class="card file-hero" aria-labelledby="h-file">
+    <h2 id="h-file"><span class="step-dot dot1" aria-hidden="true">1</span>ファイルを渡すだけ<span class="h2-tag">名簿登録は不要</span></h2>
+    <div class="chips" aria-label="対応形式">
+      <span class="chip"><b>Excel</b> .xlsx</span>
+      <span class="chip"><b>Word</b> .docx</span>
+      <span class="chip"><b>PowerPoint</b> .pptx</span>
+      <span class="chip"><b>OpenDocument</b> .odt .ods</span>
+      <span class="chip"><b>テキスト</b> .txt .md .csv .tsv</span>
+      <span class="chip pdf"><b>PDF</b> .pdf（文字を取り出して .txt で返します）</span>
+    </div>
+    <div class="file-grid">
+      <div class="file-panel">
+        <h3><span class="p-dot" style="background:var(--mint)" aria-hidden="true"></span>名前を隠すファイル</h3>
+        <p class="hint">「元のファイル名_名前かくし済み」で返します。</p>
+        <button type="button" class="dropzone" id="maskDrop">
+          <span class="dz-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></span>
+          <span class="dz-main">ここにファイルを落とす</span>
+          <span class="dz-sub">Excel・Word・PDFなど、そのまま渡せます</span>
+          <span class="dz-choose">ファイルを選ぶ</span>
+        </button>
+        <input type="file" id="maskFile" accept=".xlsx,.docx,.pptx,.odt,.ods,.txt,.md,.csv,.tsv,.pdf" hidden>
+        <p class="file-status" id="maskFileStatus" aria-live="polite"></p>
+        <div class="file-candidate-panel" id="maskCandidateArea" hidden>
+          <div class="candidate-panel" id="maskCandidatePanel">
+            <p class="field-label">文言から見つけた候補（確認してください）</p>
+            <p class="candidate-summary" id="maskCandidateSummary" aria-live="polite"></p>
+            <div class="candidate-list" id="maskCandidateList"></div>
+            <p class="candidate-note">チェックした候補だけ置き換えます。確認できたら下のボタンを押してください。</p>
+            <div class="candidate-actions">
+              <button type="button" class="btn-candidate-go" id="maskCandidateGo">確認して変換する</button>
+              <button type="button" class="btn" id="maskCandidateCancel">やめる</button>
+            </div>
+          </div>
+        </div>
+        <div class="warn" id="maskFileWarn" role="alert"></div>
+        <div id="maskPdfArea" style="display:none">
+          <label class="field-label" for="maskPdfText" style="margin-top:12px">PDFから取り出した文字（名前かくし済み）</label>
+          <textarea id="maskPdfText" readonly></textarea>
+          <button type="button" class="btn" id="maskPdfCopy" style="margin-top:8px">取り出した文字をコピー</button>
+        </div>
+        <button type="button" class="download-btn" id="maskDownload"></button>
+      </div>
+      <div class="file-panel">
+        <h3><span class="p-dot" style="background:var(--peach)" aria-hidden="true"></span>名前を戻すファイル</h3>
+        <p class="hint">AIから返ってきたファイルを入れると「元のファイル名_名前戻し済み」で返します。</p>
+        <button type="button" class="dropzone reverse" id="restoreDrop">
+          <span class="dz-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></span>
+          <span class="dz-main">ここにファイルを落とす</span>
+          <span class="dz-sub">AIから返ってきたファイル</span>
+          <span class="dz-choose">ファイルを選ぶ</span>
+        </button>
+        <input type="file" id="restoreFile" accept=".xlsx,.docx,.pptx,.odt,.ods,.txt,.md,.csv,.tsv,.pdf" hidden>
+        <p class="file-status" id="restoreFileStatus" aria-live="polite"></p>
+        <div class="warn" id="restoreFileWarn" role="alert"></div>
+        <div id="restorePdfArea" style="display:none">
+          <label class="field-label" for="restorePdfText" style="margin-top:12px">PDFから取り出した文字（名前戻し済み）</label>
+          <textarea id="restorePdfText" readonly></textarea>
+          <button type="button" class="btn" id="restorePdfCopy" style="margin-top:8px">取り出した文字をコピー</button>
+        </div>
+        <button type="button" class="download-btn peach" id="restoreDownload"></button>
+      </div>
+    </div>
+    <p class="file-flow">
+      確認したら<b>名前を隠した同じ形式のファイル</b>をダウンロードできます。ファイル名に名前が入っている場合も置き換えます。
+      AIから返ってきたファイルは<b>「名前を戻すファイル」</b>に入れると元の名前でダウンロードできます（対応表はこの画面で保持します）。
+    </p>
     <p class="hint">
+      「氏名：」などの文言や、表の見出し（氏名・担任名・クラスなど）の右隣・下のセルから候補を見つけ、確認してから変換します。
+      置き換え方（生徒Aなど）・学年・クラスの隠し方・電話などの設定は、下の「隠し方の設定」で変えられます（そのままでも使えます。変えるときはファイルを選ぶ前にどうぞ）。
+      ファイルの処理はこの端末の中だけで行い、外部に送ることはありません。元のファイルは上書きされません。
+    </p>
+    <details class="settings-box">
+      <summary>隠し方の設定（置き換え方・学年／クラス・電話など）― そのままでも使えます／変えるときはファイルを選ぶ前に</summary>
+      <div class="settings-inner">
+    <p class="field-label" id="styleLabel">置き換え方</p>
+    <div class="seg" role="radiogroup" aria-labelledby="styleLabel">
+      <label><input type="radio" name="style" value="student" checked>生徒A・先生A・保護者A</label>
+      <label><input type="radio" name="style" value="san">Aさん・先生Aさん・保護者Aさん</label>
+      <label><input type="radio" name="style" value="bracket">[生徒1]・[先生1]・[保護者1]</label>
+    </div>
+    <p class="field-label" id="affilLabel" style="margin-top:14px">学年・クラスの隠し方</p>
+    <div class="seg" role="radiogroup" aria-labelledby="affilLabel">
+      <label><input type="radio" name="affilStyle" value="standard" checked>標準（学年は残す・クラスは学級A）</label>
+      <label><input type="radio" name="affilStyle" value="strict">しっかり（学年も隠す）</label>
+      <label><input type="radio" name="affilStyle" value="distribute">配布用（○年○組）</label>
+    </div>
+    <p class="note" style="margin:2px 0 0">例：高等部2年1組 → 標準「高等部2年 学級A」／しっかり「高等部○年 学級A」／配布用「高等部○年○組」。学校名は「学校A」になります。</p>
+    <div class="row" style="margin-top:2px">
+      <label class="check" for="maskContact">
+        <input type="checkbox" id="maskContact" checked>
+        電話番号・メールアドレス・郵便番号も隠す
+      </label>
+    </div>
+
+      </div>
+    </details>
+    <details class="fineprint">
+      <summary>くわしい注意（書式・対応できないファイルなど）</summary>
+      <p class="note">
+      Excel・Word・PowerPoint・OpenDocumentは、書式・数式・画像・グラフをできる限りそのまま残して文字列だけを置き換えますが、
+      ファイルによっては崩れる場合があります。ダウンロードしたファイルを一度開いて確かめてからAIへ渡してください。
+      数値や日付のセルは変えません。マクロ付き（.xlsmなど）・旧形式（.xls / .doc / .ppt）・パスワード付きファイルには対応していません。
+      シート名ではExcelの決まりで <code>[ ]</code> が使えないため、「[生徒1]」方式でもシート名だけ「生徒1」になります。
+      ハイパーリンク先に名前が入っている場合は置き換えるため、そのリンクは開けなくなることがあります。
+      画像の中の文字や、埋め込まれた別のファイル（オブジェクト）の中身は置き換えません。<br>
+      PDFは文字を取り出して名前を消したテキストで返します。元のPDFの見た目や表の形は残りません。スキャンしただけのPDF（画像）からは文字を取り出せません。
+      .csv / .tsv はBOM付きUTF-8で出力します（Excelでそのまま開けます）。
+      </p>
+    </details>
+  </section>
+
+  <!-- 文章変換 -->
+  <section class="card accent-sky" aria-labelledby="h-convert">
+    <h2 id="h-convert"><span class="step-dot dot2" aria-hidden="true">文</span>または、文章を貼る</h2>
+    <p class="hint">貼るだけで自動で候補を見つけ、右側（スマホでは下）に名前を隠した文章が出ます。「氏名：山田太郎」「担任名：佐藤花子」「保護者名：山田一郎」「学年：2年」「クラス：1組」のような文言も読み取って候補に出します。確かな候補は最初からチェック済み、迷うものは「要確認」としてチェックなしで出るので、確認してからコピーしてください。置き換え方などの設定は、上のファイル欄の「隠し方の設定」で変えられます。</p>
+
+    <div class="candidate-panel" id="candidatePanel" hidden>
+      <p class="field-label">文言から見つけた候補（確認してください）</p>
+      <p class="candidate-summary" id="candidateSummary" aria-live="polite"></p>
+      <div class="candidate-list" id="candidateList"></div>
+      <p class="candidate-note">チェックした候補だけ置き換えます。「今回だけ使う」名前は、この画面を開いている間だけ逆変換で戻せます。「名簿に追加」すると次回も使えて、割り当て（生徒Aなど）もそのまま残ります。「名前ではない」を選ぶと、その文言と語の組み合わせは次から候補に出ません。</p>
+    </div>
+
+    <div class="cols" style="margin-top:8px">
+      <div>
+        <label class="field-label" for="source">元の文章</label>
+        <textarea id="source" placeholder="ここに文章を貼ってください" autocomplete="off" spellcheck="false"></textarea>
+      </div>
+      <div>
+        <label class="field-label" for="result">名前を隠した文章</label>
+        <textarea id="result" readonly placeholder="変換した文章がここに出ます" aria-live="off"></textarea>
+      </div>
+    </div>
+
+    <div class="row">
+      <span class="count" id="convertCount" aria-live="polite">まだ変換していません</span>
+    </div>
+    <div class="warn" id="residualWarn" role="alert"></div>
+    <div class="warn" id="leftWarn" role="alert"></div>
+
+    <button type="button" class="copy-btn" id="copyBtn" disabled>名前を隠した文章をコピー</button>
+  </section>
+
+  <!-- 3. 逆変換 -->
+  <section class="card accent-peach" aria-labelledby="h-reverse">
+    <h2 id="h-reverse"><span class="step-dot dot3" aria-hidden="true">↩</span>AIの返事を元の名前に戻す</h2>
+    <p class="hint">AIの返事（「生徒A」「先生A」「保護者A」など）を貼ると、元の名前に戻します。ファイルで隠したときの対応表はこの画面で保持しているので、同じ画面のままなら名簿なしで戻せます。どの置き換え方で書かれていても戻せます。画面を開き直した場合は、「名簿を使う」に入れた名簿と割り当てが変換したときと同じである必要があります。</p>
+    <div class="cols">
+      <div>
+        <label class="field-label" for="reverseSource">AIの返事</label>
+        <textarea id="reverseSource" placeholder="ここにAIの返事を貼ってください" autocomplete="off" spellcheck="false"></textarea>
+      </div>
+      <div>
+        <label class="field-label" for="reverseResult">名前を戻した文章</label>
+        <textarea id="reverseResult" readonly placeholder="戻した文章がここに出ます"></textarea>
+      </div>
+    </div>
+    <div class="row">
+      <span class="count" id="reverseCount" aria-live="polite"></span>
+    </div>
+    <button type="button" class="copy-btn peach" id="reverseCopyBtn" disabled>名前を戻した文章をコピー</button>
+  </section>
+
+  <!-- 対応表 -->
+  <details class="mapping" id="mappingDetails">
+    <summary>対応表を見る（誰が「生徒A」「先生A」「保護者A」か）</summary>
+    <div class="inner" id="mappingInner">
+      <p class="hint" style="margin:0">名前を隠すと、ここに対応表が出ます。</p>
+    </div>
+  </details>
+
+  <details class="roster-details" id="rosterDetails">
+    <summary>名簿を使う（任意・詳しい設定）<span class="roster-sub">割り当て固定・名簿ファイル取り込み・バックアップ</span></summary>
+  <!-- 名簿（任意・折りたたみ） -->
+  <section class="card" aria-labelledby="h-roster">
+    <h2 id="h-roster"><span class="step-dot dot-lav" aria-hidden="true">名</span>名簿（任意）</h2>
+    <p class="hint">
+      名簿はなくても使えます。自分のクラスで「あの子はいつも生徒A」と割り当てを固定したいときや、文言に表れない名前も隠したいときに使ってください。保存済みの名簿は、ここを開かなくても変換に反映されます。<br>
       名簿ファイル（Excel・CSV）を渡すだけでも作れます。手入力もできます。<br>
       手入力のときは1行に1人ずつ書いてください。<code>山田 太郎</code> のように姓と名の間に空白を入れると、
       フルネーム・姓だけ・名だけ・「山田さん」「太郎くん」も自動で隠します。
@@ -871,170 +1131,6 @@
     </div>
   </section>
 
-  <!-- 2. 変換 -->
-  <section class="card accent-sky" aria-labelledby="h-convert">
-    <h2 id="h-convert"><span class="step-dot dot2">2</span>文章を貼る</h2>
-    <p class="hint">貼った瞬間に右側（スマホでは下）へ変換されます。名簿の名前のほか、「氏名：山田太郎」「担任名：佐藤花子」「保護者名：山田一郎」「学年：2年」「クラス：1組」のような文言も読み取って候補に出します。確かな候補は最初からチェック済み、迷うものは「要確認」としてチェックなしで出るので、確認してからコピーしてください。</p>
-
-    <p class="field-label" id="styleLabel">置き換え方</p>
-    <div class="seg" role="radiogroup" aria-labelledby="styleLabel">
-      <label><input type="radio" name="style" value="student" checked>生徒A・先生A・保護者A</label>
-      <label><input type="radio" name="style" value="san">Aさん・先生Aさん・保護者Aさん</label>
-      <label><input type="radio" name="style" value="bracket">[生徒1]・[先生1]・[保護者1]</label>
-    </div>
-    <p class="field-label" id="affilLabel" style="margin-top:14px">学年・クラスの隠し方</p>
-    <div class="seg" role="radiogroup" aria-labelledby="affilLabel">
-      <label><input type="radio" name="affilStyle" value="standard" checked>標準（学年は残す・クラスは学級A）</label>
-      <label><input type="radio" name="affilStyle" value="strict">しっかり（学年も隠す）</label>
-      <label><input type="radio" name="affilStyle" value="distribute">配布用（○年○組）</label>
-    </div>
-    <p class="note" style="margin:2px 0 0">例：高等部2年1組 → 標準「高等部2年 学級A」／しっかり「高等部○年 学級A」／配布用「高等部○年○組」。学校名は「学校A」になります。</p>
-    <div class="row" style="margin-top:2px">
-      <label class="check" for="maskContact">
-        <input type="checkbox" id="maskContact" checked>
-        電話番号・メールアドレス・郵便番号も隠す
-      </label>
-    </div>
-
-    <div class="candidate-panel" id="candidatePanel" hidden>
-      <p class="field-label">文言から見つけた候補（確認してください）</p>
-      <p class="candidate-summary" id="candidateSummary" aria-live="polite"></p>
-      <div class="candidate-list" id="candidateList"></div>
-      <p class="candidate-note">チェックした候補だけ置き換えます。「今回だけ使う」名前は、この画面を開いている間だけ逆変換で戻せます。「名簿に追加」すると次回も使えて、割り当て（生徒Aなど）もそのまま残ります。「名前ではない」を選ぶと、その文言と語の組み合わせは次から候補に出ません。</p>
-    </div>
-
-    <div class="cols" style="margin-top:8px">
-      <div>
-        <label class="field-label" for="source">元の文章</label>
-        <textarea id="source" placeholder="ここに文章を貼ってください" autocomplete="off" spellcheck="false"></textarea>
-      </div>
-      <div>
-        <label class="field-label" for="result">名前を隠した文章</label>
-        <textarea id="result" readonly placeholder="変換した文章がここに出ます" aria-live="off"></textarea>
-      </div>
-    </div>
-
-    <div class="row">
-      <span class="count" id="convertCount" aria-live="polite">まだ変換していません</span>
-    </div>
-    <div class="warn" id="residualWarn" role="alert"></div>
-    <div class="warn" id="leftWarn" role="alert"></div>
-
-    <button type="button" class="copy-btn" id="copyBtn" disabled>名前を隠した文章をコピー</button>
-  </section>
-
-  <!-- ファイル変換 -->
-  <section class="card accent-sky" aria-labelledby="h-file">
-    <h2 id="h-file"><span class="step-dot dot2" aria-hidden="true">2</span>または、ファイルで変換する<span class="h2-tag">文章の代わりに</span></h2>
-    <p class="file-flow">
-      <b>名前を隠したファイル</b>をダウンロードしてAIへ渡し、返ってきたファイルを
-      <b>「名前を戻す」</b>に入れると、元の名前のファイルとしてダウンロードできます。
-      ファイル名に名前が入っている場合も置き換えます。
-    </p>
-    <div class="chips" aria-label="対応形式">
-      <span class="chip"><b>Excel</b> .xlsx</span>
-      <span class="chip"><b>Word</b> .docx</span>
-      <span class="chip"><b>PowerPoint</b> .pptx</span>
-      <span class="chip"><b>OpenDocument</b> .odt .ods</span>
-      <span class="chip"><b>テキスト</b> .txt .md .csv .tsv</span>
-      <span class="chip pdf"><b>PDF</b> .pdf（文字を取り出して .txt で返します）</span>
-    </div>
-    <p class="hint">
-      上の「置き換え方」「学年・クラスの隠し方」と電話・メール・郵便番号の設定がそのまま効きます。
-      名簿がなくても、「氏名：」などの文言や、表の見出し（氏名・担任名・クラスなど）の右隣・下のセルから候補を見つけ、確認してから変換します。
-      ファイルの処理はこの端末の中だけで行い、外部に送ることはありません。元のファイルは上書きされません。
-    </p>
-    <div class="file-grid">
-      <div class="file-panel">
-        <h3><span class="p-dot" style="background:var(--mint)" aria-hidden="true"></span>名前を隠すファイル</h3>
-        <p class="hint">「元のファイル名_名前かくし済み」で返します。</p>
-        <button type="button" class="dropzone" id="maskDrop">
-          <span class="dz-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></span>
-          <span class="dz-main">ここにファイルを落とす</span>
-          <span class="dz-sub">または、押してファイルを選ぶ</span>
-        </button>
-        <input type="file" id="maskFile" accept=".xlsx,.docx,.pptx,.odt,.ods,.txt,.md,.csv,.tsv,.pdf" hidden>
-        <p class="file-status" id="maskFileStatus" aria-live="polite"></p>
-        <div class="file-candidate-panel" id="maskCandidateArea" hidden>
-          <div class="candidate-panel" id="maskCandidatePanel">
-            <p class="field-label">文言から見つけた候補（確認してください）</p>
-            <p class="candidate-summary" id="maskCandidateSummary" aria-live="polite"></p>
-            <div class="candidate-list" id="maskCandidateList"></div>
-            <p class="candidate-note">チェックした候補だけ置き換えます。確認できたら下のボタンを押してください。</p>
-            <div class="candidate-actions">
-              <button type="button" class="btn-candidate-go" id="maskCandidateGo">確認して変換する</button>
-              <button type="button" class="btn" id="maskCandidateCancel">やめる</button>
-            </div>
-          </div>
-        </div>
-        <div class="warn" id="maskFileWarn" role="alert"></div>
-        <div id="maskPdfArea" style="display:none">
-          <label class="field-label" for="maskPdfText" style="margin-top:12px">PDFから取り出した文字（名前かくし済み）</label>
-          <textarea id="maskPdfText" readonly></textarea>
-          <button type="button" class="btn" id="maskPdfCopy" style="margin-top:8px">取り出した文字をコピー</button>
-        </div>
-        <button type="button" class="download-btn" id="maskDownload"></button>
-      </div>
-      <div class="file-panel">
-        <h3><span class="p-dot" style="background:var(--peach)" aria-hidden="true"></span>名前を戻すファイル</h3>
-        <p class="hint">AIから返ってきたファイルを入れると「元のファイル名_名前戻し済み」で返します。</p>
-        <button type="button" class="dropzone reverse" id="restoreDrop">
-          <span class="dz-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></span>
-          <span class="dz-main">ここにファイルを落とす</span>
-          <span class="dz-sub">または、押してファイルを選ぶ</span>
-        </button>
-        <input type="file" id="restoreFile" accept=".xlsx,.docx,.pptx,.odt,.ods,.txt,.md,.csv,.tsv,.pdf" hidden>
-        <p class="file-status" id="restoreFileStatus" aria-live="polite"></p>
-        <div class="warn" id="restoreFileWarn" role="alert"></div>
-        <div id="restorePdfArea" style="display:none">
-          <label class="field-label" for="restorePdfText" style="margin-top:12px">PDFから取り出した文字（名前戻し済み）</label>
-          <textarea id="restorePdfText" readonly></textarea>
-          <button type="button" class="btn" id="restorePdfCopy" style="margin-top:8px">取り出した文字をコピー</button>
-        </div>
-        <button type="button" class="download-btn peach" id="restoreDownload"></button>
-      </div>
-    </div>
-    <details class="fineprint">
-      <summary>くわしい注意（書式・対応できないファイルなど）</summary>
-      <p class="note">
-      Excel・Word・PowerPoint・OpenDocumentは、書式・数式・画像・グラフをできる限りそのまま残して文字列だけを置き換えますが、
-      ファイルによっては崩れる場合があります。ダウンロードしたファイルを一度開いて確かめてからAIへ渡してください。
-      数値や日付のセルは変えません。マクロ付き（.xlsmなど）・旧形式（.xls / .doc / .ppt）・パスワード付きファイルには対応していません。
-      シート名ではExcelの決まりで <code>[ ]</code> が使えないため、「[生徒1]」方式でもシート名だけ「生徒1」になります。
-      ハイパーリンク先に名前が入っている場合は置き換えるため、そのリンクは開けなくなることがあります。
-      画像の中の文字や、埋め込まれた別のファイル（オブジェクト）の中身は置き換えません。<br>
-      PDFは文字を取り出して名前を消したテキストで返します。元のPDFの見た目や表の形は残りません。スキャンしただけのPDF（画像）からは文字を取り出せません。
-      .csv / .tsv はBOM付きUTF-8で出力します（Excelでそのまま開けます）。
-      </p>
-    </details>
-  </section>
-
-  <!-- 3. 逆変換 -->
-  <section class="card accent-peach" aria-labelledby="h-reverse">
-    <h2 id="h-reverse"><span class="step-dot dot3" aria-hidden="true">↩</span>AIの返事を元の名前に戻す</h2>
-    <p class="hint">AIの返事（「生徒A」「先生A」「保護者A」など）を貼ると、名簿の名前に戻します。どの置き換え方で書かれていても戻せます。割り当てが変換したときと同じである必要があります（「固定」しておくとずれません）。</p>
-    <div class="cols">
-      <div>
-        <label class="field-label" for="reverseSource">AIの返事</label>
-        <textarea id="reverseSource" placeholder="ここにAIの返事を貼ってください" autocomplete="off" spellcheck="false"></textarea>
-      </div>
-      <div>
-        <label class="field-label" for="reverseResult">名前を戻した文章</label>
-        <textarea id="reverseResult" readonly placeholder="戻した文章がここに出ます"></textarea>
-      </div>
-    </div>
-    <div class="row">
-      <span class="count" id="reverseCount" aria-live="polite"></span>
-    </div>
-    <button type="button" class="copy-btn peach" id="reverseCopyBtn" disabled>名前を戻した文章をコピー</button>
-  </section>
-
-  <!-- 対応表 -->
-  <details class="mapping" id="mappingDetails">
-    <summary>対応表を見る（誰が「生徒A」「先生A」「保護者A」か）</summary>
-    <div class="inner" id="mappingInner">
-      <p class="hint" style="margin:0">名簿を入れると、ここに対応表が出ます。</p>
-    </div>
   </details>
 
   <!-- 安全 -->
@@ -1055,7 +1151,7 @@
 </main>
 
 <footer>
-  <span class="f-title">なまえかくれんぼ</span> v1.6.0<br>
+  <span class="f-title">なまえかくれんぼ</span> v1.7.0<br>
   ふずる先生 © 2026｜教室・家庭で自由に使ってください。再配布や販売はしないでください。
 </footer>
 
@@ -3246,7 +3342,7 @@
     if(!reverseSourceEl.value){
       rc.textContent="";
     }else if(people.length===0 && committedTempPeople.length===0){
-      rc.textContent="名簿が空のため、名前は戻りません";
+      rc.textContent="対応表がまだないため、名前は戻りません（先にこの画面で隠すか、名簿を入れてください）";
     }else{
       rc.innerHTML="名前を <b>"+count+"件</b> 戻しました";
     }
@@ -3264,7 +3360,7 @@
   function renderMapping(people, style){
     var inner=$("mappingInner");
     if(people.length===0){
-      inner.innerHTML='<p class="hint" style="margin:0">名簿を入れると、ここに対応表が出ます。</p>';
+      inner.innerHTML='<p class="hint" style="margin:0">名前を隠すと、ここに対応表が出ます。</p>';
       return;
     }
     var rows=people.slice()
@@ -3406,6 +3502,12 @@
     clearRosterImportState();
     convert();
     invalidateFileResults();
+    var sampleTarget=$("candidatePanel").hidden ? $("h-convert") : $("candidatePanel");
+    if(sampleTarget && sampleTarget.scrollIntoView){
+      var reduceMotion=window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      sampleTarget.scrollIntoView({ behavior:reduceMotion?"auto":"smooth", block:"start" });
+    }
   });
 
   $("sampleRestoreBtn").addEventListener("click", function(){
@@ -5115,7 +5217,7 @@
         }).length;
         if(unchecked>0) msg+="要確認が <b>"+unchecked+"件</b> あります。";
         if(totalNames===0){
-          msg+="置き換える名前が見つかりませんでした。名簿や候補と、ファイルの中身が合っているか確かめてください。";
+          msg+="置き換える名前が見つかりませんでした。「氏名：」のような文言や表の見出しがあるか、ファイルの中身を確かめてください。";
         }
         msg+="ダウンロードしたファイルを一度開いて目を通してからAIへ渡してください。";
       }else{
@@ -5134,7 +5236,7 @@
         if(residual.length>0){
           var resBox=document.createElement("div");
           renderResidualWarn(resBox, residual,
-            "この表記は隠れていません。生徒・先生・保護者の名前なら、種類を選んでボタンを押して名簿に足してから、もう一度ファイルを選んでください。イニシャルや「2-1 山田」のような表記は、場所を示すだけの警告です。");
+            "この表記は隠れていません。候補確認で「姓・名だけの表記も置き換える」にチェックするか、種類を選んでボタンを押して名簿に足してから、もう一度ファイルを選んでください。イニシャルや「2-1 山田」のような表記は、場所を示すだけの警告です。");
           panel.warn.appendChild(resBox);
         }
         if(ambiguous.length>0){
@@ -5211,7 +5313,7 @@
       panel.status.classList.add("err");
     }
     if(!isMask && people.length===0 && committedTempPeople.length===0){
-      fail("先に①の名簿を入れてください。名簿がないと名前を戻せません。");
+      fail("戻すための対応表がまだありません。先にこの画面で名前を隠すか、下の「名簿を使う」から名簿を入れてください。");
       return;
     }
     var dot=file.name.lastIndexOf(".");
@@ -5313,7 +5415,7 @@
 
   /* ---------- 名簿のバックアップ ---------- */
 
-  var APP_VERSION="v1.6.0";
+  var APP_VERSION="v1.7.0";
   var STYLE_LABELS={ student:"生徒A・先生A・保護者A",
                      san:"Aさん・先生Aさん・保護者Aさん",
                      bracket:"[生徒1]・[先生1]・[保護者1]" };
