@@ -4,7 +4,7 @@
 
 - `visual-schedule.html` — 視覚スケジュール作成ツール
 - `photo-card-kit.html` — 写真絵カード制作キット
-- `namae-kakurenbo.html` — なまえかくれんぼ（AIに渡す前の名前置き換え、v1.7.1）
+- `namae-kakurenbo.html` — なまえかくれんぼ（AIに渡す前の名前置き換え、v1.7.2）
 - `index.html` — 入口ページ
 
 入力した内容はその端末の中だけに保存され、外部に送信されることはありません。
