@@ -587,12 +587,48 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
     min-height:48px; padding:6px 12px; text-decoration:underline; text-underline-offset:3px;
   }
 
+  /* ---------- v3.0 リニューアル ---------- */
+  body[data-mode="edit"]:not(.tools-on) .card-controls{display:none !important}
+  .now-strip{margin:6px 0 14px}
+  .now-big{display:flex; gap:14px; align-items:center; background:var(--surface); border:3.5px solid var(--yellow-ink); border-radius:20px; padding:12px 16px}
+  .now-big .nb-photo{width:96px; height:96px; flex:none; border-radius:16px; display:grid; place-items:center; font-size:3.4rem; background:var(--bg); border:2.5px solid var(--line); overflow:hidden}
+  .now-big .nb-photo img{width:100%; height:100%; object-fit:contain}
+  .now-big .nb-label{font-size:clamp(1.7rem,5.5vw,2.6rem); font-weight:900; line-height:1.4}
+  .now-big .nb-meta{font-weight:800; color:var(--ink-soft); margin-top:2px}
+  .now-big .nb-actions{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap}
+  .now-big .nb-actions .btn{min-height:56px; font-size:1.15rem; padding:6px 22px}
+  .now-all{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+  .now-chip{display:inline-flex; align-items:center; gap:5px; border:2.5px solid var(--line); border-radius:999px; padding:3px 12px 3px 6px; font-weight:900; background:var(--surface); font-size:.98rem}
+  .now-chip .nc-emoji{font-size:1.25rem}
+  .now-chip.is-done{opacity:.45}
+  .now-chip.is-now{border-color:var(--yellow-ink); border-width:3.5px}
+  .now-chip.is-next{border-style:dashed; border-color:var(--blue-ink)}
+  .timebar-wrap{display:flex; align-items:center; gap:10px; font-weight:900; margin:4px 0 0}
+  .timebar{flex:1; height:12px; border-radius:999px; background:var(--surface); border:2.5px solid var(--line); overflow:hidden}
+  .timebar > span{display:block; height:100%; background:var(--blue-ink); transition:width 1s linear}
+  .undo-bar{position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:55; display:flex; gap:12px; align-items:center; background:var(--surface); color:var(--ink); border:3px solid var(--blue-ink); border-radius:999px; padding:8px 10px 8px 20px; box-shadow:var(--shadow); font-weight:900; max-width:92vw}
+  .undo-bar[hidden]{display:none}
+  .undo-bar .btn{min-height:48px}
+  .share-panel,.tpl-panel{margin-top:14px; border:3px solid var(--line); border-radius:18px; padding:12px 16px; background:var(--surface)}
+  .share-panel summary,.tpl-panel summary{font-weight:900; font-size:1.08rem; cursor:pointer; min-height:44px; display:flex; align-items:center}
+  .share-actions{display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:6px}
+  .tpl-row{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:8px; font-weight:900}
+  .guide-card{margin:0 0 14px; border:3px dashed var(--blue-ink); background:var(--blue-bg); border-radius:20px; padding:14px 18px; display:flex; gap:14px; align-items:center; flex-wrap:wrap}
+  .guide-step{display:flex; flex-direction:column; align-items:center; gap:2px; font-weight:900; font-size:1.05rem}
+  .guide-step .g-emoji{font-size:2.2rem}
+  .guide-arrow{font-size:1.4rem; font-weight:900; color:var(--blue-ink)}
+  .palette-card .p-label{max-width:100%; overflow-wrap:break-word}
+  @media print{
+    body.print-light{--bg:#FFF9EE; --ink:#2B2118; --ink-soft:#6B5B4A; --surface:#FFFFFF}
+    body.print-light .panel{background:#FFF9EE}
+  }
+
   /* ---------- toast（警告・お知らせ） ----------
      消えるときは画面外へ完全に退避＋visibility:hidden で残像を残さない。
      表示中はタップ／×ボタンでも閉じられる。 */
   .toast{
-    position:fixed; left:50%; bottom:calc(24px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-    transform:translate(-50%, calc(100% + 48px)); z-index:30;
+    position:fixed; left:50%; top:calc(10px + env(safe-area-inset-top,0px));
+    transform:translate(-50%, calc(-100% - 30px)); z-index:60;
     background:var(--toast-bg); color:var(--toast-fg); font-weight:900; font-size:1.05rem;
     border:3px solid var(--yellow-ink);
     border-radius:18px; padding:14px 48px 14px 22px; box-shadow:var(--shadow);
@@ -1200,7 +1236,24 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
       </label>
     </div>
 
+    <div class="guide-card no-print" id="guideCard" hidden>
+      <div class="guide-step"><span class="g-emoji">🎴</span><span>えらぶ</span></div>
+      <span class="guide-arrow">➜</span>
+      <div class="guide-step"><span class="g-emoji">👀</span><span>みる</span></div>
+      <span class="guide-arrow">➜</span>
+      <div class="guide-step"><span class="g-emoji">✓</span><span>おわった</span></div>
+      <span style="font-weight:800">カードを タップして 並べたら、「👀 みる」で 見せられます。</span>
+      <button type="button" class="btn" id="guideOk">わかった</button>
+    </div>
+
     <p class="status-line" id="statusLine" aria-live="polite"></p>
+
+    <p class="timebar-wrap no-print" id="timeBarWrap" hidden><span id="timeBarText"></span><span class="timebar"><span id="timeBarFill"></span></span></p>
+
+    <div class="now-strip no-print" id="nowStrip" hidden>
+      <div class="now-big" id="nowBig"></div>
+      <div class="now-all" id="nowAll"></div>
+    </div>
 
     <div class="flow-row">
       
@@ -1230,9 +1283,28 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
       <div class="done-chips" id="doneChips"></div>
     </section>
 
+    <details class="share-panel no-print edit-only" id="sharePanel">
+      <summary>🔁 写真絵カード制作キットと カードを 共有する</summary>
+      <p id="shareCounts" style="font-weight:800;margin:6px 0 0"></p>
+      <div class="share-actions">
+        <button type="button" class="link-btn" id="shareSendBtn2">🔁 共有ライブラリへ送る</button>
+        <button type="button" class="link-btn" id="shareRecvBtn2">🔁 共有ライブラリから受け取る</button>
+        <button type="button" class="link-btn" id="shareExportBtn2">🔁 共有ファイルに書き出す</button>
+        <button type="button" class="link-btn" id="shareImportBtn2">🔁 共有ファイルを読み込む</button>
+      </div>
+      <p style="font-size:.85rem;font-weight:700;margin:6px 0 0">送るのは カードの名前・絵・写真です。子どもの名前は入れないでください。共有ライブラリは同じ端末・同じブラウザのときだけ使えます。ファイルは外に送信されません。</p>
+    </details>
+
+    <details class="tpl-panel no-print edit-only" id="tplPanel">
+      <summary>📂 テンプレート（3つまで）</summary>
+      <div class="tpl-row"><button type="button" class="btn" id="tplSave">いまの予定を テンプレートに 保存</button></div>
+      <div id="tplList"></div>
+    </details>
+
     <p class="print-foot">ふずる先生 © 2026　<span id="printVersion"></span></p>
 
     <div class="schedule-actions">
+      <button type="button" class="btn" id="toolsToggle" aria-pressed="false">✏️ へんしゅう（並び替え・写真・削除）</button>
       <span class="layout-setting">
         <span id="layoutLabel">ならびかた</span>
         <span class="segmented small" role="group" aria-label="表示モード">
@@ -1251,7 +1323,8 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
       <div class="color-setting" id="colorSetting">
         <div class="color-setting-head">
           <span class="color-setting-title" id="colorLabel">🎨 いろ</span>
-          <span id="colorHint">はいけいと もじの いろを えらべます。いんさつにも おなじ いろを つかいます。</span>
+          <span id="colorHint">はいけいと もじの いろを えらべます。</span>
+          <label style="display:flex;gap:8px;align-items:center;font-weight:900;margin-top:8px"><input type="checkbox" id="printLightChk" checked style="width:24px;height:24px"> 🖨️ 印刷のときだけ 明るい背景にする（インク節約・おすすめ）</label>
         </div>
         <div class="color-presets" id="colorPresets" role="group" aria-label="色のプリセット"></div>
         <div class="color-pickers">
@@ -1318,13 +1391,6 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
 
     <div class="palette-foot">
       <button type="button" class="link-btn" id="sampleBtn">サンプルに もどす</button>
-      <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 14px">
-        <button type="button" class="link-btn" id="shareExportBtn">🔁 カードを共有ファイルに書き出す</button>
-        <button type="button" class="link-btn" id="shareImportBtn">🔁 共有ファイルを読み込む</button>
-        <button type="button" class="link-btn" id="shareSendBtn">🔁 共有ライブラリへ送る</button>
-        <button type="button" class="link-btn" id="shareRecvBtn">🔁 共有ライブラリから受け取る</button>
-      </div>
-      <p style="font-size:.8rem;opacity:.85;margin:6px 0 0">写真絵カード制作キットとの受け渡し用です。読み込んだカードは「じぶんのカード」に入ります。共有ライブラリは同じ端末・同じブラウザで両方の道具を開いているときだけ使えます。ファイルは外に送信されません。</p>
       <input type="file" id="shareImportInput" accept="application/json,.json" hidden aria-hidden="true" tabindex="-1">
     </div>
   </aside>
@@ -1384,12 +1450,14 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
     </div>
     <div class="present-actions">
       <button type="button" class="btn" id="presentBack">↩ もどる</button>
+      <button type="button" class="btn" id="presentVoice" aria-pressed="false">🔊 よむ</button>
       <button type="button" class="btn btn-primary present-done-btn" id="presentDone">✓ おわった</button>
       <button type="button" class="btn" id="presentClose">とじる</button>
     </div>
   </div>
 </div>
 
+<div class="undo-bar no-print" id="undoBar" hidden><span id="undoMsg"></span><button type="button" class="btn btn-primary" id="undoBtn">↩️ 元に戻す</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" class="toast-close" id="toastClose" aria-label="お知らせを閉じる">✕</button></div>
 
 <script>
@@ -1399,6 +1467,19 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
   /* ============================================================
      視覚スケジュール作成ツール
      更新履歴:
+       3.0.0 (2026-12-31) フルリニューアル（他のAIと2巡見合い、強豪比較のうえ実施）。
+                          日付が過ぎた保存データは開いた日に合わせる。「いま」の
+                          表示を時刻と連動させ、時刻が合わないときは「つぎは」に
+                          変える。「みる」に二層提示（今を大きく＋全体の帯）を追加。
+                          ルビを語の単位に変更。トーストを画面上部へ移動。
+                          完了ボタンに「おわった」の文字。編集ボタンは
+                          「へんしゅう」モードに集約し、削除は元に戻せる。
+                          共有を予定パネル上部の1か所に集約し、送る前に
+                          枚数を確認表示。読み上げ（端末内・既定オフ）、
+                          次までの残り時間バー、テンプレート3つまで保存、
+                          印刷時だけ明るい背景（既定オン）、初回3ステップ
+                          ガイドを追加。保存形式は変更なし（schemaVersion 6のまま、
+                          テンプレートは任意項目として追加）
        2.0.0 (2026-12-28) 写真と文字を別エリアに分けた。上→下モードの
                           カードは左1/3が写真（カードの高さいっぱい）、
                           右2/3が文字の専用エリアになり、文字は枠に
@@ -1505,7 +1586,7 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
            localStorage）のみに保存し、外部通信・外部リソース
            読み込みは行わない。
      ============================================================ */
-  var APP_VERSION = "2.6.0";
+  var APP_VERSION = "3.0.0";
   var SCHEMA_VERSION = 6;
   var STORAGE_KEY = "visual-schedule-v1";
   var META_KEY = "visual-schedule-meta-v1"; /* 色だけの小さな控え（起動時の色先読み用） */
@@ -1607,7 +1688,7 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
     return { schemaVersion:SCHEMA_VERSION, theme:"dark",
              colors:{ bg:DEFAULT_COLORS.bg, ink:DEFAULT_COLORS.ink, preset:DEFAULT_COLORS.preset },
              title:"きょうのよてい", date:todayStr(),
-             items:[], customCards:[], textMode:"kanji", lockHash:null, doneStyle:"hide",
+             items:[], customCards:[], templates:[], textMode:"kanji", lockHash:null, doneStyle:"hide",
              layoutMode:"h-tb", cardPhotos:{} };
   }
   var state = defaultState();
@@ -1847,6 +1928,9 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
     migrated.date  = typeof data.date==="string" && data.date ? data.date : migrated.date;
     migrated.items = data.items.filter(function(it){ return it && it.label; });
     migrated.customCards = Array.isArray(data.customCards) ? data.customCards : [];
+    migrated.templates = Array.isArray(data.templates) ? data.templates.slice(0,3) : [];
+    /* 日付が過ぎた保存データは、開いた日に合わせる（昨日の日付のまま「今日の予定」にならないように） */
+    if(migrated.date && migrated.date < todayStr()) migrated.date = todayStr();
     migrated.textMode = data.textMode === "kana" ? "kana" : "kanji";
     /* 色: colors があれば保持。ない旧データは theme から引き継ぐ
        （light=あかるいクリーム、dark／なし=くらいグレー既定） */
@@ -2010,6 +2094,9 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
   };
   function isKana(){ return state.textMode === "kana"; }
   function rubyHtml(label, reading){
+    if(reading && reading !== label && /[\u4E00-\u9FFF]/.test(label)){
+      return "<ruby>"+esc(label)+"<rt>"+esc(reading)+"</rt></ruby>";
+    }
     var seg = RUBY[label];
     if(seg){
       return seg.map(function(p){
@@ -2035,7 +2122,7 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
       progressDone:"おわった", now:"いま", donePill:"✓ おわった",
       statusEmpty:"カードを えらんで、よていを つくろう",
       statusAllDone:"ぜんぶ おわったね！ すごい！",
-      statusNowPre:"いまは 「", statusNowPost:"」の じかんだよ",
+      statusNowPre:"いまは 「", statusNowPost:"」の じかんだよ", statusNextPre:"つぎは 「", statusNextPost:"」だよ",
       defaultTitle:"きょうのよてい",
       phLabel:"なまえ（例：散歩）", phReading:"ふりがな（例：さんぽ）", lock:"🔒 ロック",
       doneStyleLabel:"おわったら", doneStyleHide:"きえる", doneStyleHanamaru:"はなまる",
@@ -2045,7 +2132,7 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
       flowHintTb:"⬆ うえから したへ すすむよ ⬇",
       remainingPre:"あと ", remainingPost:"つ", last:"さいご",
       wrapNext:"⬅ つぎは ひだり",
-      present:"🔍 いまを おおきく", presentDone:"✓ おわった", presentClose:"とじる", presentNextPre:"つぎは ", presentBack:"↩ もどる", pagePrev:"⬅ まえ", pageNext:"つぎ ➡", pageNextPre:"つぎの ページは ",
+      present:"🔍 いまを おおきく", presentDone:"✓ おわった", presentClose:"とじる", presentNextPre:"つぎは ", presentBack:"↩ もどす", pagePrev:"⬅ まえ", pageNext:"つぎ ➡", pageNextPre:"つぎの ページは ",
       layoutLabel:"ならびかた", layoutHLr:"よこ →", layoutHTb:"よこ ↓", layoutVLr:"たて →", layoutVRl:"たて ←",
       customPhoto:"しゃしんを つける", customPhotoClear:"しゃしんを 外す",
       customPhotoNote:"写真はこの端末の中だけに保存されます",
@@ -2069,7 +2156,7 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
       progressDone:R("終","お")+"わった", now:"いま", donePill:"✓ "+R("終","お")+"わった",
       statusEmpty:"カードを "+R("選","えら")+"んで、"+R("予定","よてい")+"を "+R("作","つく")+"ろう",
       statusAllDone:"ぜんぶ "+R("終","お")+"わったね！ すごい！",
-      statusNowPre:"いまは 「", statusNowPost:"」の "+R("時間","じかん")+"だよ",
+      statusNowPre:"いまは 「", statusNowPost:"」の "+R("時間","じかん")+"だよ", statusNextPre:R("次","つぎ")+"は 「", statusNextPost:"」だよ",
       defaultTitle:R("今日","きょう")+"の"+R("予定","よてい"),
       phLabel:"なまえ（例：散歩）", phReading:"ふりがな（例：さんぽ）", lock:"🔒 ロック",
       doneStyleLabel:R("終","お")+"わったら", doneStyleHide:R("消","き")+"える",
@@ -2082,7 +2169,7 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
       remainingPre:"あと ", remainingPost:"つ", last:R("最後","さいご"),
       wrapNext:"⬅ "+R("次","つぎ")+"は "+R("左","ひだり"),
       present:"🔍 "+R("今","いま")+"を "+R("大","おお")+"きく",
-      presentDone:"✓ "+R("終","お")+"わった", presentClose:R("閉","と")+"じる", presentBack:"↩ "+R("戻","もど")+"る", pagePrev:"⬅ "+R("前","まえ"), pageNext:R("次","つぎ")+" ➡", pageNextPre:R("次","つぎ")+"の ページは ",
+      presentDone:"✓ "+R("終","お")+"わった", presentClose:R("閉","と")+"じる", presentBack:"↩ "+R("戻","もど")+"す", pagePrev:"⬅ "+R("前","まえ"), pageNext:R("次","つぎ")+" ➡", pageNextPre:R("次","つぎ")+"の ページは ",
       presentNextPre:R("次","つぎ")+"は ",
       layoutLabel:R("並","なら")+"び"+R("方","かた"),
       layoutHLr:R("横","よこ")+" →", layoutHTb:R("横","よこ")+" ↓", layoutVLr:R("縦","たて")+" →", layoutVRl:R("縦","たて")+" ←",
@@ -2523,6 +2610,112 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
     layoutResizeTimer = setTimeout(layoutScheduleGrid, 120);
   });
 
+  function timedIndex(){
+    var d = new Date(), nowMin = d.getHours()*60 + d.getMinutes(), idx = -1;
+    state.items.forEach(function(it,i){
+      if(it.time){ var pp = it.time.split(":"); if(pp.length===2 && (+pp[0])*60+(+pp[1]) <= nowMin) idx = i; }
+    });
+    return idx;
+  }
+  function updateTimeBar(){
+    var wrap = $("timeBarWrap"); if(!wrap) return;
+    var ti = timedIndex();
+    if(ti < 0){ wrap.hidden = true; return; }
+    var cur = state.items[ti], nxt = null;
+    for(var j=ti+1;j<state.items.length;j++){ if(state.items[j].time){ nxt = state.items[j]; break; } }
+    if(!nxt){ wrap.hidden = true; return; }
+    var d = new Date(), nowMin = d.getHours()*60 + d.getMinutes();
+    var cp = cur.time.split(":"), np = nxt.time.split(":");
+    var cs = (+cp[0])*60+(+cp[1]), ns = (+np[0])*60+(+np[1]);
+    if(ns <= cs || nowMin >= ns){ wrap.hidden = true; return; }
+    wrap.hidden = false;
+    $("timeBarText").textContent = "つぎの「" + (nxt.reading||nxt.label) + "」まで あと" + (ns - nowMin) + "分";
+    $("timeBarFill").style.width = Math.max(0, Math.min(100, Math.round((ns - nowMin) / (ns - cs) * 100))) + "%";
+  }
+  function renderNowStrip(firstUndone, total, remaining){
+    var strip = $("nowStrip"); if(!strip) return;
+    if(document.body.dataset.mode !== "view" || total === 0 || firstUndone < 0){ strip.hidden = true; return; }
+    strip.hidden = false;
+    var it = state.items[firstUndone];
+    var nextIdx = -1;
+    for(var j=firstUndone+1;j<state.items.length;j++){ if(!state.items[j].done){ nextIdx = j; break; } }
+    $("nowBig").innerHTML =
+        '<span class="nb-photo">' + (isPhoto(it.photo) ? '<img src="'+it.photo+'" alt="" decoding="async">' : esc(it.emoji)) + "</span>"
+      + '<div><div class="nb-label">' + labelHtml(it.label, it.reading) + "</div>"
+      + '<div class="nb-meta">' + (it.time ? "🕐 " + esc(it.time) + "　" : "") + "あと " + remaining + " つ</div>"
+      + '<div class="nb-actions"><button type="button" class="btn" id="nbVoice" aria-pressed="false">🔊 よむ</button>'
+      + '<button type="button" class="btn btn-primary" id="nbDone">✓ おわった</button></div></div>';
+    $("nowAll").innerHTML = state.items.map(function(x,i){
+      var cls = "now-chip" + (x.done ? " is-done" : "") + (i===firstUndone ? " is-now" : "") + (i===nextIdx ? " is-next" : "");
+      return '<span class="'+cls+'"><span class="nc-emoji">' + (isPhoto(x.photo) ? "🖼️" : esc(x.emoji)) + "</span>"
+        + esc(x.reading || x.label) + (x.done ? " ✓" : "") + "</span>";
+    }).join("");
+    var dv = $("nbDone"); if(dv) dv.addEventListener("click", function(){ toggleDone(firstUndone); });
+    var vv = $("nbVoice"); if(vv){ vv.setAttribute("aria-pressed", voiceOn ? "true" : "false"); vv.addEventListener("click", toggleVoice); }
+  }
+  /* ---------- 読み上げ（端末内・既定オフ） ---------- */
+  var voiceOn = false;
+  try{ voiceOn = localStorage.getItem("visual-schedule-voice-v1") === "1"; }catch(e){}
+  function speakNowNext(){
+    if(!("speechSynthesis" in window)) { toast("この端末では 読み上げが 使えません"); return; }
+    var i = presentIndex(); if(i < 0) return;
+    var it = state.items[i];
+    var text = "いまは " + (it.reading || it.label) + " だよ。";
+    for(var j=i+1;j<state.items.length;j++){ if(!state.items[j].done){ text += "つぎは " + (state.items[j].reading || state.items[j].label) + " だよ。"; break; } }
+    try{
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "ja-JP"; u.rate = 0.95;
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  function toggleVoice(){
+    voiceOn = !voiceOn;
+    try{ localStorage.setItem("visual-schedule-voice-v1", voiceOn ? "1" : "0"); }catch(e){}
+    var pv = $("presentVoice"); if(pv) pv.setAttribute("aria-pressed", voiceOn ? "true" : "false");
+    var nv = $("nbVoice"); if(nv) nv.setAttribute("aria-pressed", voiceOn ? "true" : "false");
+    if(voiceOn) speakNowNext();
+    else if("speechSynthesis" in window) speechSynthesis.cancel();
+  }
+  /* ---------- 元に戻す（直前1回） ---------- */
+  var undoSnapshot = null, undoTimer = null;
+  function pushUndo(msg){
+    try{ undoSnapshot = JSON.stringify(state.items); }catch(e){ undoSnapshot = null; }
+    if(!undoSnapshot) return;
+    $("undoMsg").textContent = msg;
+    $("undoBar").hidden = false;
+    if(undoTimer) clearTimeout(undoTimer);
+    undoTimer = setTimeout(function(){ $("undoBar").hidden = true; undoSnapshot = null; }, 12000);
+  }
+  /* ---------- テンプレート ---------- */
+  function renderTpl(){
+    var box = $("tplList"); if(!box) return;
+    var tpls = state.templates || [];
+    box.innerHTML = tpls.map(function(tp,i){
+      return '<div class="tpl-row"><span>📂 ' + esc(tp.name) + "（" + tp.items.length + '枚）</span>'
+        + '<button type="button" class="btn" data-tpl-load="'+i+'">読み込む</button>'
+        + '<button type="button" class="btn" data-tpl-del="'+i+'">削除</button></div>';
+    }).join("") || '<p style="font-weight:800;margin:8px 0 0">まだ テンプレートは ありません。</p>';
+    Array.prototype.forEach.call(box.querySelectorAll("[data-tpl-load]"), function(b){
+      b.addEventListener("click", function(){
+        var tp = (state.templates||[])[+b.dataset.tplLoad]; if(!tp) return;
+        if(!confirm("テンプレート「" + tp.name + "」を読み込みます。今の予定は置き換わります。よろしいですか？")) return;
+        pushUndo("テンプレートを 読み込みました");
+        state.items = JSON.parse(JSON.stringify(tp.items));
+        state.items.forEach(function(x){ x.done = false; });
+        save(); renderSchedule(); toast("テンプレートを 読み込みました");
+      });
+    });
+    Array.prototype.forEach.call(box.querySelectorAll("[data-tpl-del]"), function(b){
+      b.addEventListener("click", function(){
+        var tp = (state.templates||[])[+b.dataset.tplDel]; if(!tp) return;
+        if(!confirm("テンプレート「" + tp.name + "」を削除しますか？")) return;
+        state.templates.splice(+b.dataset.tplDel, 1);
+        save(); renderTpl(); toast("テンプレートを 削除しました");
+      });
+    });
+  }
+
   function renderSchedule(){
     titleInput.value = state.title;
     dateInput.value = state.date;
@@ -2549,14 +2742,21 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
     } else if(firstUndone < 0){
       statusEl.innerHTML = '<span class="status-emoji">🌈</span> '+T("statusAllDone");
     } else {
-      var now = state.items[firstUndone];
+      var tIdx = timedIndex();
+      var useNow = tIdx >= 0 && !state.items[tIdx].done;
+      var now = state.items[useNow ? tIdx : firstUndone];
       statusEl.innerHTML = '<span class="status-emoji">'
         + (isPhoto(now.photo) ? '<img src="'+now.photo+'" alt="" decoding="async">' : esc(now.emoji))
         + '</span><span class="status-text"><span class="status-nowrap">'
-        + T("statusNowPre") + labelHtml(now.label, now.reading) + "」</span> "
+        + (useNow ? T("statusNowPre") : T("statusNextPre")) + labelHtml(now.label, now.reading) + "」</span> "
         + '<span class="status-nowrap">'
-        + T("statusNowPost").replace(/^」\s*/, "") + "</span></span>";
+        + (useNow ? T("statusNowPost") : T("statusNextPost")).replace(/^」\s*/, "") + "</span></span>";
     }
+    updateTimeBar();
+    renderNowStrip(firstUndone, total, total - doneCount);
+    var sc = $("shareCounts");
+    if(sc) sc.textContent = shareSummaryText();
+    renderTpl();
 
     emptyEl.hidden = total !== 0;
 
@@ -2645,6 +2845,7 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
       if(down) down.addEventListener("click", function(){ move(idx(), 1); });
       if(del) del.addEventListener("click", function(){
         var i = idx(); if(i<0) return;
+        pushUndo("カードを けしました");
         var removed = state.items.splice(i,1)[0];
         save(); renderSchedule();
         toast((removed.reading||removed.label)+"を けしました");
@@ -3290,6 +3491,10 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
     });
     return out;
   }
+  function shareSummaryText(){
+    return "送るカード: 予定 " + (state.items||[]).length + " 枚・じぶんのカード " + (state.customCards||[]).length
+      + " 枚（写真 " + uniquePhotoCount() + " 枚を含みます）。子どもの名前は含まれません。";
+  }
   function sharedPayloadVS(){
     return { app:"fuzuru-cards", format:1, from:"visual-schedule",
              exportedAt:new Date().toISOString(), cards:collectSharedCards() };
@@ -3326,8 +3531,8 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
     toast("共有ファイルを書き出しました（写真絵カード制作キットで読み込めます）");
   }
-  $("shareExportBtn").addEventListener("click", downloadSharedFile);
-  $("shareImportBtn").addEventListener("click", function(){ $("shareImportInput").click(); });
+  $("shareExportBtn2").addEventListener("click", function(){ if(confirm(shareSummaryText()+"\n共有ファイルに書き出しますか？")) downloadSharedFile(); });
+  $("shareImportBtn2").addEventListener("click", function(){ $("shareImportInput").click(); });
   $("shareImportInput").addEventListener("change", function(){
     var f = this.files && this.files[0]; this.value = "";
     if (!f) return;
@@ -3345,14 +3550,15 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
     };
     reader.readAsText(f);
   });
-  $("shareSendBtn").addEventListener("click", function(){
+  $("shareSendBtn2").addEventListener("click", function(){
+    if(!confirm(shareSummaryText()+"\n共有ライブラリへ送りますか？")) return;
     try{
       var payload = sharedPayloadVS();
       localStorage.setItem(SHARED_KEY, JSON.stringify(payload));
       toast("共有ライブラリへ " + payload.cards.length + " 枚置きました。写真絵カード制作キットで「受け取る」を押してください");
     }catch(e){ toast("共有ライブラリへ置けませんでした（容量がいっぱいかもしれません）"); }
   });
-  $("shareRecvBtn").addEventListener("click", function(){
+  $("shareRecvBtn2").addEventListener("click", function(){
     var raw = null;
     try{ raw = localStorage.getItem(SHARED_KEY); }catch(e){}
     if (!raw){ toast("共有ライブラリは空です。先に写真絵カード制作キットで「送る」を押してください"); return; }
@@ -3362,6 +3568,56 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
       appendSharedToCustom(data.cards);
     }catch(e){ toast("共有ライブラリを読み込めませんでした"); }
   });
+
+  /* ---------- v3.0: 追加機能の配線 ---------- */
+  $("toolsToggle").addEventListener("click", function(){
+    var on = document.body.classList.toggle("tools-on");
+    this.setAttribute("aria-pressed", on ? "true" : "false");
+    this.textContent = on ? "✏️ へんしゅうを おわる" : "✏️ へんしゅう（並び替え・写真・削除）";
+  });
+  $("undoBtn").addEventListener("click", function(){
+    if(!undoSnapshot) return;
+    try{ state.items = JSON.parse(undoSnapshot); }catch(e){ return; }
+    undoSnapshot = null;
+    $("undoBar").hidden = true;
+    save(); renderSchedule(); toast("元に戻しました");
+  });
+  (function(){
+    var seen = false;
+    try{ seen = localStorage.getItem("visual-schedule-guide-v1") === "1"; }catch(e){}
+    if(!seen) $("guideCard").hidden = false;
+    $("guideOk").addEventListener("click", function(){
+      $("guideCard").hidden = true;
+      try{ localStorage.setItem("visual-schedule-guide-v1", "1"); }catch(e){}
+    });
+  })();
+  (function(){
+    var on = true;
+    try{ on = localStorage.getItem("visual-schedule-printlight-v1") !== "0"; }catch(e){}
+    var chk = $("printLightChk");
+    chk.checked = on;
+    document.body.classList.toggle("print-light", on);
+    chk.addEventListener("change", function(){
+      document.body.classList.toggle("print-light", chk.checked);
+      try{ localStorage.setItem("visual-schedule-printlight-v1", chk.checked ? "1" : "0"); }catch(e){}
+    });
+  })();
+  $("tplSave").addEventListener("click", function(){
+    if(!state.items.length){ toast("予定が ありません"); return; }
+    state.templates = state.templates || [];
+    if(state.templates.length >= 3){ toast("テンプレートは 3つまでです。いらないものを 削除してください"); return; }
+    var name = prompt("テンプレートの名前（例: いつもの1日）", "");
+    if(name === null) return;
+    name = String(name).trim() || "テンプレート" + (state.templates.length + 1);
+    var items = JSON.parse(JSON.stringify(state.items));
+    items.forEach(function(x){ x.done = false; });
+    state.templates.push({ name:name, items:items });
+    save(); renderTpl(); toast("テンプレート「" + name + "」を 保存しました");
+  });
+  $("presentVoice").addEventListener("click", toggleVoice);
+  $("presentVoice").setAttribute("aria-pressed", voiceOn ? "true" : "false");
+  renderTpl();
+  setInterval(function(){ updateTimeBar(); }, 60000);
 
   /* ---------- init ---------- */
   load();
