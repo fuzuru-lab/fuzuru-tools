@@ -1318,6 +1318,14 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
 
     <div class="palette-foot">
       <button type="button" class="link-btn" id="sampleBtn">サンプルに もどす</button>
+      <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 14px">
+        <button type="button" class="link-btn" id="shareExportBtn">🔁 カードを共有ファイルに書き出す</button>
+        <button type="button" class="link-btn" id="shareImportBtn">🔁 共有ファイルを読み込む</button>
+        <button type="button" class="link-btn" id="shareSendBtn">🔁 共有ライブラリへ送る</button>
+        <button type="button" class="link-btn" id="shareRecvBtn">🔁 共有ライブラリから受け取る</button>
+      </div>
+      <p style="font-size:.8rem;opacity:.85;margin:6px 0 0">写真絵カード制作キットとの受け渡し用です。読み込んだカードは「じぶんのカード」に入ります。共有ライブラリは同じ端末・同じブラウザで両方の道具を開いているときだけ使えます。ファイルは外に送信されません。</p>
+      <input type="file" id="shareImportInput" accept="application/json,.json" hidden aria-hidden="true" tabindex="-1">
     </div>
   </aside>
 </main>
@@ -1497,7 +1505,7 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
            localStorage）のみに保存し、外部通信・外部リソース
            読み込みは行わない。
      ============================================================ */
-  var APP_VERSION = "2.5.3";
+  var APP_VERSION = "2.6.0";
   var SCHEMA_VERSION = 6;
   var STORAGE_KEY = "visual-schedule-v1";
   var META_KEY = "visual-schedule-meta-v1"; /* 色だけの小さな控え（起動時の色先読み用） */
@@ -3262,6 +3270,98 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
       showStorageNoticeOnce("quota");
     }
   }
+
+  /* ---------- 写真絵カード制作キットとのカード共有（共通形式 fuzuru-cards） ---------- */
+  var SHARED_KEY = "fuzuru-shared-cards-v1";
+  var VS_TO_PHOTO_CAT = { study:"blue", body:"green", flow:"orange", fun:"pink", custom:"purple" };
+  function collectSharedCards(){
+    var seen = {}, out = [];
+    function add(emoji, label, reading, cat, photo){
+      var key = (cat||"") + "|" + (label||"");
+      if (!label || seen[key]) return; seen[key] = true;
+      out.push({ hiragana: reading||"", kanji: label||"", furigana: reading||"",
+                 emoji: emoji||"🖼️", category: VS_TO_PHOTO_CAT[cat] || "purple",
+                 photo: isPhoto(photo) ? photo : null, crop:{scale:1,x:0,y:0} });
+    }
+    (state.customCards||[]).forEach(function(c){ add(c.emoji, c.label, c.reading, "custom", c.photo); });
+    (state.items||[]).forEach(function(it){
+      var photo = it.photo || (state.cardPhotos||{})[cardKey(it.cat, it.label)] || null;
+      add(it.emoji, it.label, it.reading, it.cat, photo);
+    });
+    return out;
+  }
+  function sharedPayloadVS(){
+    return { app:"fuzuru-cards", format:1, from:"visual-schedule",
+             exportedAt:new Date().toISOString(), cards:collectSharedCards() };
+  }
+  function appendSharedToCustom(list){
+    if (!Array.isArray(list) || !list.length){ toast("共有できるカードがありませんでした"); return; }
+    var seen = {};
+    state.customCards.forEach(function(c){ seen[(c.label||"")+"|"+(c.emoji||"")] = true; });
+    var fresh = [];
+    list.forEach(function(c){
+      if (!c || typeof c !== "object") return;
+      var label = String(c.kanji || c.hiragana || "");
+      var reading = String(c.furigana || c.hiragana || "");
+      var emoji = String(c.emoji || "🖼️");
+      var key = label + "|" + emoji;
+      if (!label || seen[key]) return; seen[key] = true;
+      fresh.push({ emoji:emoji, label:label, reading:reading,
+                   photo: isPhoto(c.photo) ? c.photo : null });
+    });
+    if (!fresh.length){ toast("新しいカードはありませんでした（全部すでにあります）"); return; }
+    if (!confirm("カード " + fresh.length + " 枚を「じぶんのカード」に追加します。よろしいですか？")) return;
+    fresh.forEach(function(c){ state.customCards.push(c); });
+    if (save()){ renderPalette(); toast("カードを " + fresh.length + " 枚追加しました"); }
+    else { fresh.forEach(function(){ state.customCards.pop(); }); toast("保存できませんでした（容量がいっぱいかもしれません）"); }
+  }
+  function downloadSharedFile(){
+    var payload = { app:"visual-schedule", shared: sharedPayloadVS() };
+    var blob = new Blob([JSON.stringify(payload)], {type:"application/json"});
+    var a = document.createElement("a");
+    var d = new Date();
+    a.href = URL.createObjectURL(blob);
+    a.download = "カード共有_" + d.getFullYear() + String(d.getMonth()+1).padStart(2,"0") + String(d.getDate()).padStart(2,"0") + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    toast("共有ファイルを書き出しました（写真絵カード制作キットで読み込めます）");
+  }
+  $("shareExportBtn").addEventListener("click", downloadSharedFile);
+  $("shareImportBtn").addEventListener("click", function(){ $("shareImportInput").click(); });
+  $("shareImportInput").addEventListener("change", function(){
+    var f = this.files && this.files[0]; this.value = "";
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var data = JSON.parse(String(reader.result||""));
+        var shared = null;
+        if (data && data.app === "fuzuru-cards") shared = data;
+        else if (data && data.shared && data.shared.app === "fuzuru-cards") shared = data.shared;
+        else if (data && data.app === "photo-card-kit" && data.state) shared = { cards: data.state.cards };
+        if (!shared) throw new Error("bad");
+        appendSharedToCustom(shared.cards);
+      }catch(e){ toast("共有ファイルを読み込めませんでした"); }
+    };
+    reader.readAsText(f);
+  });
+  $("shareSendBtn").addEventListener("click", function(){
+    try{
+      var payload = sharedPayloadVS();
+      localStorage.setItem(SHARED_KEY, JSON.stringify(payload));
+      toast("共有ライブラリへ " + payload.cards.length + " 枚置きました。写真絵カード制作キットで「受け取る」を押してください");
+    }catch(e){ toast("共有ライブラリへ置けませんでした（容量がいっぱいかもしれません）"); }
+  });
+  $("shareRecvBtn").addEventListener("click", function(){
+    var raw = null;
+    try{ raw = localStorage.getItem(SHARED_KEY); }catch(e){}
+    if (!raw){ toast("共有ライブラリは空です。先に写真絵カード制作キットで「送る」を押してください"); return; }
+    try{
+      var data = JSON.parse(raw);
+      if (!data || data.app !== "fuzuru-cards") throw new Error("bad");
+      appendSharedToCustom(data.cards);
+    }catch(e){ toast("共有ライブラリを読み込めませんでした"); }
+  });
 
   /* ---------- init ---------- */
   load();
