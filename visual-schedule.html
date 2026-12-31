@@ -1586,7 +1586,7 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
            localStorage）のみに保存し、外部通信・外部リソース
            読み込みは行わない。
      ============================================================ */
-  var APP_VERSION = "3.0.0";
+  var APP_VERSION = "3.0.1";
   var SCHEMA_VERSION = 6;
   var STORAGE_KEY = "visual-schedule-v1";
   var META_KEY = "visual-schedule-meta-v1"; /* 色だけの小さな控え（起動時の色先読み用） */
@@ -2617,6 +2617,12 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
     });
     return idx;
   }
+  function currentIndex(){
+    var ti = timedIndex();
+    if(ti >= 0 && !state.items[ti].done) return ti;
+    for(var i=0;i<state.items.length;i++){ if(!state.items[i].done) return i; }
+    return -1;
+  }
   function updateTimeBar(){
     var wrap = $("timeBarWrap"); if(!wrap) return;
     var ti = timedIndex();
@@ -2753,7 +2759,7 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
         + (useNow ? T("statusNowPost") : T("statusNextPost")).replace(/^」\s*/, "") + "</span></span>";
     }
     updateTimeBar();
-    renderNowStrip(firstUndone, total, total - doneCount);
+    renderNowStrip(currentIndex(), total, total - doneCount);
     var sc = $("shareCounts");
     if(sc) sc.textContent = shareSummaryText();
     renderTpl();
@@ -2773,9 +2779,10 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
     $("allDonePanel").hidden = !(hideView && total > 0 && firstUndone < 0);
 
     var remainingNum = 0;
+    var curIdx = currentIndex();
     listEl.innerHTML = state.items.map(function(it,i){
       var hasNext = hideView ? (!it.done && i!==lastUndone) : (i < total-1);
-      var cls = "sched-card" + (it.done ? " is-done" : "") + (i===firstUndone ? " is-now" : "")
+      var cls = "sched-card" + (it.done ? " is-done" : "") + (i===curIdx ? " is-now" : "")
         + (hasNext ? " has-next" : "");
       var timeLabel = it.time ? it.time : "";
       if(!it.done) remainingNum++;
@@ -2788,7 +2795,7 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
         + '<div class="card-main">'
         +   '<div class="card-label">'+labelHtml(it.label,it.reading)+"</div>"
         +   '<div class="card-meta">'
-        +     (i===firstUndone ? '<span class="now-pill">'+T("now")+"</span>" : "")
+        +     (i===curIdx ? '<span class="now-pill">'+T("now")+"</span>" : "")
         +     (i===lastUndone && remaining >= 2 ? '<span class="last-pill">'+T("last")+"</span>" : "")
         +     '<span class="done-pill">'+T("donePill")+"</span>"
         +     (timeLabel ? '<span class="time-view">🕐 '+esc(timeLabel)+"</span>" : "")
@@ -3032,10 +3039,7 @@ else{_d.dataset.theme=_th?_th[1]:"dark";}
 
   /* ---------- v2.0: 全画面提示（いまを おおきく） ---------- */
   var presentOverlay = $("presentOverlay");
-  function presentIndex(){
-    for(var i=0;i<state.items.length;i++){ if(!state.items[i].done) return i; }
-    return -1;
-  }
+  function presentIndex(){ return currentIndex(); }
   function renderPresent(){
     var i = presentIndex();
     if(i < 0){ closePresent(); return; }
