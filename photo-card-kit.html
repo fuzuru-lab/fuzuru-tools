@@ -1,12 +1,15 @@
 <!doctype html>
 <!--
-  写真絵カード制作キット v1.1.0
+  写真絵カード制作キット v1.2.0
   実物の写真から絵カードを作って印刷・保存できる単体HTMLツール。
   外部通信・外部リソースなし。データ（写真含む）は端末内 localStorage のみ。
   ふずる先生 © 2026
   教室・家庭で自由に使ってください。再配布や販売はしないでください。
 
   更新履歴:
+    v1.2.0 (2026-12-31) 視覚スケジュール作成ツールとカードデータを共有できるようにした。
+      - 共通形式（fuzuru-cards）で書き出し／読み込み（相手側は追加取り込み）
+      - 同じブラウザ内では「共有ライブラリ」経由でも受け渡し可能
     v1.1.0 (2026-12-31) 強豪比較と他のAIとの見合いを経た必須改善5点。
       - 固定ヘッダーに内容が隠れないようスクロール余白を追加
       - 印刷時だけ明るい背景に切り替える設定（既定オン）を追加
@@ -400,15 +403,21 @@ _h.style.background=_b?_b[1]:"#1A1A1A";
       <span class="hint" id="storageInfo"></span>
     </div>
     <p class="hint">カードはこの端末の中だけに保存されます。端末を変えるときや、ブラウザのデータを消す前に、書き出しておくと安心です。書き出したファイルは外に送信されません。読み込むと、今のカードはバックアップの内容に置き換わります（ロックの暗証番号は含まれません）。</p>
+    <div class="row" style="margin-top:12px">
+      <button type="button" class="btn blue" id="shareSendBtn">🔁 共有ライブラリへ送る</button>
+      <button type="button" class="btn" id="shareRecvBtn">🔁 共有ライブラリから受け取る</button>
+    </div>
+    <p class="hint">視覚スケジュール作成ツールとの受け渡し用です。同じ端末・同じブラウザで両方の道具を開いているときに使えます。「送る」でこの道具のカードを置き、相手の道具で「受け取る」と追加されます。別の端末へは、上の書き出しファイル（相手の道具でも読み込めます）を使ってください。</p>
   </section>
 </main>
 
 <footer>
   <p>データ（写真・名前・色の設定）はこの端末の中（localStorage）だけに保存され、外に送信されません。共有パソコンでは「🔒 ロックを設定」と「🗑️ 全消去」を使ってください。ロックは画面を隠すための簡易なもので、暗号化ではありません。</p>
   <p class="terms" id="termsText">きょうしつ・かていで じゆうに つかってください。さいはいふや はんばいは しないでください。</p>
-  <p class="copyright">ふずる先生 © 2026 ・ v1.1.0</p>
+  <p class="copyright">ふずる先生 © 2026 ・ v1.2.0</p>
   <details>
     <summary>更新履歴</summary>
+    <p>v1.2.0（2026-12-31）視覚スケジュール作成ツールとカードデータを共有可能に：共通形式での書き出し／読み込みと、同じブラウザ内の共有ライブラリ受け渡しを追加。</p>
     <p>v1.1.0（2026-12-31）必須改善5点：固定ヘッダーの重なり修正、印刷時だけ明るい背景へ切替（既定オン）、バックアップ書き出し／読み込みと容量表示、削除の「元に戻す」と全消去の2段階確認（枚数表示）、写真のダミー見本・名前未入力の表示と印刷前警告・ルビ点検、簡易ロックは暗号化ではない旨の明記。</p>
     <p>v1.0.1（2026-12-26）著作表示と利用条件を追加：フッターに「ふずる先生 © 2026」とバージョン・利用条件（ひらがな／漢字＋ルビ真上の切替対応）、印刷物の各ページ下の余白にも著作表示。</p>
     <p>v1.0.0（2026-12-26）初版：写真アップロードと切り取り調整、ひらがな／漢字（ルビ真上）切替、カテゴリ色6色、背景色・文字色の選択と印刷反映、A4印刷（4/6/8/12枚・切り取り線）、簡易ロック、全消去。</p>
@@ -453,7 +462,7 @@ _h.style.background=_b?_b[1]:"#1A1A1A";
 <script>
 "use strict";
 /* ================= 写真絵カード制作キット v1.0.1 ================= */
-var VERSION = "1.1.0";
+var VERSION = "1.2.0";
 var COPYRIGHT = "ふずる先生 © 2026";
 /* 利用条件。漢字版のルビは漢字の真上（ruby-position:over）。 */
 var TERMS_HTML = {
@@ -923,10 +932,37 @@ function updateStorageInfo(){
   el.textContent = "保存の目安：約 " + kb + " KB（カード " + state.cards.length + " 枚）／ 端末の上限は約 5 MB です";
   if (bytes > 4 * 1024 * 1024) el.textContent += "。上限に近いので、バックアップして古いカードを整理してください。";
 }
+var SHARED_KEY = "fuzuru-shared-cards-v1";
+function sharedPayload(){
+  return {
+    app: "fuzuru-cards", format: 1, from: "photo-card-kit",
+    exportedAt: new Date().toISOString(),
+    cards: state.cards.map(function(c){
+      return { hiragana:c.hiragana, kanji:c.kanji, furigana:c.furigana, emoji:c.emoji,
+               category:c.category, photo:c.photo, crop:c.crop };
+    })
+  };
+}
+function appendSharedCards(list){
+  if (!Array.isArray(list) || !list.length){ toast("共有できるカードがありませんでした。"); return; }
+  var restored = migrate({ settings: state.settings, cards: list });
+  var seen = {};
+  state.cards.forEach(function(c){ seen[(c.hiragana||"") + "|" + (c.kanji||"")] = true; });
+  var fresh = restored.cards.filter(function(c){
+    var k = (c.hiragana||"") + "|" + (c.kanji||"");
+    if (seen[k]) return false; seen[k] = true; return true;
+  });
+  if (!fresh.length){ toast("新しいカードはありませんでした（全部すでにあります）。"); return; }
+  if (!confirm("カード " + fresh.length + " 枚を追加します（重なるものは除きました）。よろしいですか？")) return;
+  commit(function(s){ fresh.forEach(function(c){ c.sample = false; s.cards.push(c); }); });
+  render();
+  toast("カードを " + fresh.length + " 枚追加しました。");
+}
 function exportBackup(){
   var payload = {
     app: "photo-card-kit", version: VERSION, exportedAt: new Date().toISOString(),
-    state: { settings: state.settings, cards: state.cards }
+    state: { settings: state.settings, cards: state.cards },
+    shared: sharedPayload()
   };
   var blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
   var a = document.createElement("a");
@@ -943,6 +979,10 @@ function importBackup(file){
   reader.onload = function(){
     try{
       var data = JSON.parse(String(reader.result || ""));
+      var shared = null;
+      if (data && data.app === "fuzuru-cards") shared = data;
+      else if (data && data.shared && data.shared.app === "fuzuru-cards") shared = data.shared;
+      if (shared){ appendSharedCards(shared.cards); return; }
       if (!data || data.app !== "photo-card-kit" || !data.state) throw new Error("bad");
       var restored = migrate(data.state);
       if (!confirm("バックアップのカード " + restored.cards.length + " 枚を読み込みます。今のカード " +
@@ -1119,6 +1159,22 @@ function init(){
   });
 
   $("exportBtn").addEventListener("click", exportBackup);
+  $("shareSendBtn").addEventListener("click", function(){
+    try{
+      localStorage.setItem(SHARED_KEY, JSON.stringify(sharedPayload()));
+      toast("共有ライブラリへ " + state.cards.length + " 枚置きました。視覚スケジュールで「受け取る」を押してください。");
+    }catch(e){ toast("共有ライブラリへ置けませんでした（容量がいっぱいかもしれません）。"); }
+  });
+  $("shareRecvBtn").addEventListener("click", function(){
+    var raw = null;
+    try{ raw = localStorage.getItem(SHARED_KEY); }catch(e){}
+    if (!raw){ toast("共有ライブラリは空です。先に視覚スケジュールで「送る」を押してください。"); return; }
+    try{
+      var data = JSON.parse(raw);
+      if (!data || data.app !== "fuzuru-cards") throw new Error("bad");
+      appendSharedCards(data.cards);
+    }catch(e){ toast("共有ライブラリを読み込めませんでした。"); }
+  });
   $("importBtn").addEventListener("click", function(){ $("importInput").click(); });
   $("importInput").addEventListener("change", function(){
     var f = this.files && this.files[0]; this.value = "";
