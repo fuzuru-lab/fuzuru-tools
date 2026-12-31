@@ -1,12 +1,19 @@
 <!doctype html>
 <!--
-  写真絵カード制作キット v1.0.1
+  写真絵カード制作キット v1.1.0
   実物の写真から絵カードを作って印刷・保存できる単体HTMLツール。
   外部通信・外部リソースなし。データ（写真含む）は端末内 localStorage のみ。
   ふずる先生 © 2026
   教室・家庭で自由に使ってください。再配布や販売はしないでください。
 
   更新履歴:
+    v1.1.0 (2026-12-31) 強豪比較と他のAIとの見合いを経た必須改善5点。
+      - 固定ヘッダーに内容が隠れないようスクロール余白を追加
+      - 印刷時だけ明るい背景に切り替える設定（既定オン）を追加
+      - バックアップ書き出し／読み込みと保存容量の目安表示を追加
+      - カード削除に「元に戻す」、全消去は枚数を示した2段階確認に
+      - 写真のダミー見本2〜3枚、名前未入力の表示と印刷前警告、ルビ表示の点検
+      - 簡易ロックは暗号化ではない旨を明記
     v1.0.1 (2026-12-26) 著作表示と利用条件を追加。
       - フッターに「ふずる先生 © 2026」とバージョン・利用条件を表示
         （利用条件はひらがな／漢字＋ルビ真上の表示切替に対応）
@@ -75,6 +82,7 @@ _h.style.background=_b?_b[1]:"#1A1A1A";
     --cat-yellow-bg:#3A341C; --cat-yellow-ink:#E8CE7A;
   }
   *{box-sizing:border-box}
+  html{scroll-padding-top:118px}
   [hidden]{display:none !important}
   html{background:#1A1A1A}
   body{
@@ -89,6 +97,8 @@ _h.style.background=_b?_b[1]:"#1A1A1A";
   /* ルビは漢字の真上 */
   ruby{ruby-align:center;ruby-position:over}
   ruby rt{font-size:.42em;color:var(--ink-soft);font-weight:700;letter-spacing:.06em}
+  .name ruby{max-width:100%;overflow-wrap:anywhere}
+  .unnamed-badge{background:var(--cat-yellow-bg);color:var(--cat-yellow-ink);border:2px solid var(--cat-yellow-ink);border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:800;text-align:center}
 
   .toolbar{
     position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;
@@ -115,7 +125,7 @@ _h.style.background=_b?_b[1]:"#1A1A1A";
   main{max-width:1100px;margin:0 auto;padding:16px}
   .panel{
     background:var(--surface);border:2.5px solid var(--line);border-radius:var(--radius);
-    padding:16px 18px;margin-bottom:16px;box-shadow:var(--shadow);scroll-margin-top:88px;
+    padding:16px 18px;margin-bottom:16px;box-shadow:var(--shadow);scroll-margin-top:118px;
   }
   .panel h2{margin:0 0 10px;font-size:1rem;display:flex;gap:8px;align-items:center}
   .hint{color:var(--ink-soft);font-size:.88rem;margin:6px 0 0}
@@ -147,6 +157,7 @@ _h.style.background=_b?_b[1]:"#1A1A1A";
     grid-template-columns:repeat(auto-fill,minmax(170px,1fr));
   }
   .card{
+    scroll-margin-top:118px;
     background:var(--surface);border:3px solid var(--line);border-radius:20px;
     padding:10px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;
   }
@@ -264,6 +275,15 @@ _h.style.background=_b?_b[1]:"#1A1A1A";
       font-weight:800;text-align:center;line-height:1.5;word-break:break-all;
     }
     .print-card .name ruby rt{color:inherit;opacity:.75}
+    /* 印刷時だけ明るい背景（画面の色設定は変えない） */
+    #printArea.print-light .print-card{background:#FFF9EE !important;color:#333333 !important}
+    #printArea.print-light .print-card .photo{background:#FFF9EE !important}
+    #printArea.print-light .cat-blue{background:#E3F0FA;color:#2F6FA3;border-color:#2F6FA3}
+    #printArea.print-light .cat-green{background:#E4F2DF;color:#3E7D33;border-color:#3E7D33}
+    #printArea.print-light .cat-orange{background:#FDEBD7;color:#C96A1B;border-color:#C96A1B}
+    #printArea.print-light .cat-pink{background:#FBE3EC;color:#B84A72;border-color:#B84A72}
+    #printArea.print-light .cat-purple{background:#EAE6F7;color:#6553A3;border-color:#6553A3}
+    #printArea.print-light .cat-yellow{background:#FBF3D3;color:#9A7B14;border-color:#9A7B14}
   }
 </style>
 </head>
@@ -364,16 +384,32 @@ _h.style.background=_b?_b[1]:"#1A1A1A";
       </label>
       <button type="button" class="btn primary" id="printBtn">🖨️ 印刷する</button>
     </div>
-    <p class="hint">切り取り線（点線）付きで印刷されます。印刷ダイアログで「背景のグラフィック」をオンにすると、選んだ背景色・カテゴリ色がそのまま出ます。</p>
+    <label class="row" style="margin-top:10px;font-weight:700">
+      <input type="checkbox" id="printLightChk" checked style="width:1.3em;height:1.3em">
+      印刷のときだけ、明るい背景（クリーム）にする（インク節約・既定オン）
+    </label>
+    <p class="hint">切り取り線（点線）付きで印刷されます。上の設定がオンのときは、画面の色はそのままに、印刷だけ明るい背景と濃い文字になります。カテゴリは色＋ラベルで出るので、白黒印刷でも分かります。</p>
+  </section>
+
+  <section class="panel" aria-labelledby="dataHeading">
+    <h2 id="dataHeading">💾 データの保存・バックアップ</h2>
+    <div class="row">
+      <button type="button" class="btn blue" id="exportBtn">⬇️ バックアップを書き出す</button>
+      <button type="button" class="btn" id="importBtn">⬆️ バックアップを読み込む</button>
+      <input type="file" id="importInput" accept="application/json,.json" hidden>
+      <span class="hint" id="storageInfo"></span>
+    </div>
+    <p class="hint">カードはこの端末の中だけに保存されます。端末を変えるときや、ブラウザのデータを消す前に、書き出しておくと安心です。書き出したファイルは外に送信されません。読み込むと、今のカードはバックアップの内容に置き換わります（ロックの暗証番号は含まれません）。</p>
   </section>
 </main>
 
 <footer>
-  <p>データ（写真・名前・色の設定）はこの端末の中（localStorage）だけに保存され、外に送信されません。共有パソコンでは「🔒 ロックを設定」と「🗑️ 全消去」を使ってください。</p>
+  <p>データ（写真・名前・色の設定）はこの端末の中（localStorage）だけに保存され、外に送信されません。共有パソコンでは「🔒 ロックを設定」と「🗑️ 全消去」を使ってください。ロックは画面を隠すための簡易なもので、暗号化ではありません。</p>
   <p class="terms" id="termsText">きょうしつ・かていで じゆうに つかってください。さいはいふや はんばいは しないでください。</p>
-  <p class="copyright">ふずる先生 © 2026 ・ v1.0.1</p>
+  <p class="copyright">ふずる先生 © 2026 ・ v1.1.0</p>
   <details>
     <summary>更新履歴</summary>
+    <p>v1.1.0（2026-12-31）必須改善5点：固定ヘッダーの重なり修正、印刷時だけ明るい背景へ切替（既定オン）、バックアップ書き出し／読み込みと容量表示、削除の「元に戻す」と全消去の2段階確認（枚数表示）、写真のダミー見本・名前未入力の表示と印刷前警告・ルビ点検、簡易ロックは暗号化ではない旨の明記。</p>
     <p>v1.0.1（2026-12-26）著作表示と利用条件を追加：フッターに「ふずる先生 © 2026」とバージョン・利用条件（ひらがな／漢字＋ルビ真上の切替対応）、印刷物の各ページ下の余白にも著作表示。</p>
     <p>v1.0.0（2026-12-26）初版：写真アップロードと切り取り調整、ひらがな／漢字（ルビ真上）切替、カテゴリ色6色、背景色・文字色の選択と印刷反映、A4印刷（4/6/8/12枚・切り取り線）、簡易ロック、全消去。</p>
   </details>
@@ -398,7 +434,7 @@ _h.style.background=_b?_b[1]:"#1A1A1A";
   <div class="box" role="dialog" aria-labelledby="pinDialogTitle">
     <div class="big">🔑</div>
     <h2 id="pinDialogTitle">ロックを設定</h2>
-    <p class="hint" id="pinDialogHint">4桁の暗証番号を決めてください。番号そのものは保存されません。</p>
+    <p class="hint" id="pinDialogHint">4桁の暗証番号を決めてください。番号そのものは保存されません。これは画面を隠すための簡易ロックで、暗号化ではありません。共有パソコンでは全消去とあわせて使ってください。</p>
     <input class="pin-input" type="password" id="pinNew1" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="新しい暗証番号">
     <input class="pin-input" type="password" id="pinNew2" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="暗証番号の確認">
     <div class="row">
@@ -409,11 +445,15 @@ _h.style.background=_b?_b[1]:"#1A1A1A";
 </div>
 
 <div id="toast" hidden role="status"></div>
+<div id="undoBar" hidden style="position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:60;background:var(--surface-2);color:var(--ink);border:2.5px solid var(--line);border-radius:999px;padding:10px 18px;font-weight:700;box-shadow:var(--shadow);max-width:92vw;text-align:center">
+  <span id="undoText"></span>
+  <button type="button" class="btn small primary" id="undoBtn" style="margin-left:10px">↩️ 元に戻す</button>
+</div>
 <div id="printArea" aria-hidden="true"></div>
 <script>
 "use strict";
 /* ================= 写真絵カード制作キット v1.0.1 ================= */
-var VERSION = "1.0.1";
+var VERSION = "1.1.0";
 var COPYRIGHT = "ふずる先生 © 2026";
 /* 利用条件。漢字版のルビは漢字の真上（ruby-position:over）。 */
 var TERMS_HTML = {
@@ -444,19 +484,29 @@ var PRESETS = [
 var PRINT_LAYOUTS = { "4":[2,2], "6":[2,3], "8":[2,4], "12":[3,4] };
 
 function uid(){ return "c" + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+/* 人物なしのダミー写真見本（軽いSVGを画像として内蔵。外部読み込みなし） */
+function dummyPhoto(emoji, bg1, bg2){
+  var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='480' height='480'>" +
+    "<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'>" +
+    "<stop offset='0' stop-color='" + bg1 + "'/><stop offset='1' stop-color='" + bg2 + "'/></linearGradient></defs>" +
+    "<rect width='480' height='480' fill='url(#g)'/>" +
+    "<circle cx='240' cy='255' r='150' fill='rgba(255,255,255,.55)'/>" +
+    "<text x='240' y='300' font-size='190' text-anchor='middle'>" + emoji + "</text></svg>";
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
 function sampleCards(){
   return [
-    { id:uid(), hiragana:"あさごはん", kanji:"朝ご飯", furigana:"あさごはん", emoji:"🍚", category:"orange", photo:null, crop:{scale:1,x:0,y:0}, sample:true },
+    { id:uid(), hiragana:"あさごはん", kanji:"朝ご飯", furigana:"あさごはん", emoji:"🍚", category:"orange", photo:dummyPhoto("🍚","#FDEBD7","#F7C98B"), crop:{scale:1,x:0,y:0}, sample:true },
     { id:uid(), hiragana:"てあらい",   kanji:"手洗い", furigana:"てあらい",   emoji:"🧼", category:"blue",   photo:null, crop:{scale:1,x:0,y:0}, sample:true },
-    { id:uid(), hiragana:"といれ",     kanji:"",       furigana:"",           emoji:"🚻", category:"pink",   photo:null, crop:{scale:1,x:0,y:0}, sample:true },
-    { id:uid(), hiragana:"ほん",       kanji:"本",     furigana:"ほん",       emoji:"📖", category:"purple", photo:null, crop:{scale:1,x:0,y:0}, sample:true },
-    { id:uid(), hiragana:"そと",       kanji:"外",     furigana:"そと",       emoji:"🌳", category:"green",  photo:null, crop:{scale:1,x:0,y:0}, sample:true }
+    { id:uid(), hiragana:"といれ",     kanji:"トイレ", furigana:"といれ",   emoji:"🚻", category:"pink",   photo:null, crop:{scale:1,x:0,y:0}, sample:true },
+    { id:uid(), hiragana:"ほん",       kanji:"本",     furigana:"ほん",       emoji:"📖", category:"purple", photo:dummyPhoto("📖","#EAE6F7","#B7AEE8"), crop:{scale:1,x:0,y:0}, sample:true },
+    { id:uid(), hiragana:"そと",       kanji:"外",     furigana:"そと",       emoji:"🌳", category:"green",  photo:dummyPhoto("🌳","#E4F2DF","#9BD18F"), crop:{scale:1,x:0,y:0}, sample:true }
   ];
 }
 function defaultState(){
   return {
     schemaVersion: SCHEMA_VERSION,
-    settings: { bg:"#1A1A1A", fg:"#E8E2D6", textMode:"hiragana", printPerPage:8 },
+    settings: { bg:"#1A1A1A", fg:"#E8E2D6", textMode:"hiragana", printPerPage:8, printLight:true },
     cards: sampleCards(),
     lock: null
   };
@@ -472,6 +522,8 @@ function migrate(raw){
       s.settings.textMode = raw.settings.textMode;
     if (PRINT_LAYOUTS[String(raw.settings.printPerPage)])
       s.settings.printPerPage = Number(raw.settings.printPerPage);
+    if (typeof raw.settings.printLight === "boolean")
+      s.settings.printLight = raw.settings.printLight;
   }
   if (Array.isArray(raw.cards)){
     s.cards = raw.cards.map(function(c){
@@ -493,6 +545,14 @@ function migrate(raw){
         },
         sample: !!c.sample
       };
+    });
+    /* v1.1.0: 旧見本カードの不整合（といれの漢字なし・写真見本なし）を直す */
+    s.cards.forEach(function(card){
+      if (!card.sample) return;
+      if (card.hiragana === "といれ" && !card.kanji){ card.kanji = "トイレ"; card.furigana = "といれ"; }
+      if (!card.photo && card.hiragana === "あさごはん") card.photo = dummyPhoto("🍚","#FDEBD7","#F7C98B");
+      if (!card.photo && card.hiragana === "ほん") card.photo = dummyPhoto("📖","#EAE6F7","#B7AEE8");
+      if (!card.photo && card.hiragana === "そと") card.photo = dummyPhoto("🌳","#E4F2DF","#9BD18F");
     });
   }
   if (raw.lock && typeof raw.lock.salt === "string" && typeof raw.lock.hash === "string")
@@ -616,6 +676,8 @@ function render(){
   $("modeHiragana").setAttribute("aria-pressed", String(state.settings.textMode === "hiragana"));
   $("modeKanji").setAttribute("aria-pressed", String(state.settings.textMode === "kanji"));
   $("printPerPage").value = String(state.settings.printPerPage);
+  var plc = $("printLightChk"); if (plc) plc.checked = state.settings.printLight !== false;
+  updateStorageInfo();
   $("lockBtn").textContent = state.lock ? "🔓 ロックを解除・変更" : "🔒 ロックを設定";
   $("lockOverlay").hidden = !locked;
 
@@ -634,6 +696,7 @@ function render(){
       '<span class="cat-pill cat-' + cat.id + '">' + cat.icon + " " + esc(cat.label) + "</span>" +
       '<div class="photo">' + photoHTML(card) + "</div>" +
       '<div class="name">' + nameHTML(card) + "</div>" +
+      ((!card.hiragana && !card.kanji) ? '<div class="unnamed-badge">⚠️ 名前が入っていません</div>' : "") +
       (card.sample ? '<div class="sample-badge">見本カード（削除できます）</div>' : "") +
       '<div class="actions">' +
         '<button type="button" class="icon-btn" data-act="edit">✏️ 編集</button>' +
@@ -659,14 +722,22 @@ function moveCard(id, dir){
   });
   render();
 }
+var lastDeleted = null, undoTimer = null;
+function showUndo(card, index){
+  lastDeleted = { card: JSON.parse(JSON.stringify(card)), index: index };
+  $("undoText").textContent = "「" + (card.hiragana || card.kanji || "名前なし") + "」を削除しました。";
+  $("undoBar").hidden = false;
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(function(){ $("undoBar").hidden = true; lastDeleted = null; }, 15000);
+}
 function deleteCard(id){
+  var idx = state.cards.findIndex(function(c){ return c.id === id; });
   var card = findCard(id);
-  if (!card) return;
-  if (!confirm("「" + (card.hiragana || card.kanji || "名前なし") + "」のカードを削除しますか？")) return;
+  if (!card || idx < 0) return;
   commit(function(s){ s.cards = s.cards.filter(function(c){ return c.id !== id; }); });
   if (editingId === id){ editingId = null; $("editor").hidden = true; }
   render();
-  toast("カードを削除しました。");
+  showUndo(card, idx);
 }
 
 /* ---------- 編集 ---------- */
@@ -811,6 +882,7 @@ function buildPrintArea(){
   var cols = layout[0], rows = layout[1];
   var area = $("printArea");
   area.innerHTML = "";
+  area.className = state.settings.printLight === false ? "" : "print-light";
   var nameSize = per <= 4 ? "11mm" : per <= 6 ? "9mm" : per <= 8 ? "8mm" : "6.5mm";
   for (var p = 0; p < state.cards.length; p += per){
     var page = document.createElement("div");
@@ -824,11 +896,12 @@ function buildPrintArea(){
       var cat = categoryOf(card);
       var el = document.createElement("div");
       el.className = "print-card";
-      el.style.background = state.settings.bg;
-      el.style.color = state.settings.fg;
+      var light = state.settings.printLight !== false;
+      el.style.background = light ? "#FFF9EE" : state.settings.bg;
+      el.style.color = light ? "#333333" : state.settings.fg;
       el.innerHTML =
         '<span class="cat-pill cat-' + cat.id + '">' + cat.icon + " " + esc(cat.label) + "</span>" +
-        '<div class="photo" style="background:' + esc(state.settings.bg) + '">' + photoHTML(card) + "</div>" +
+        '<div class="photo" style="background:' + esc(light ? "#FFF9EE" : state.settings.bg) + '">' + photoHTML(card) + "</div>" +
         '<div class="name" style="font-size:' + nameSize + '">' + nameHTML(card) + "</div>";
       grid.appendChild(el);
     });
@@ -839,6 +912,50 @@ function buildPrintArea(){
     page.appendChild(foot);
     area.appendChild(page);
   }
+}
+
+/* ---------- 保存容量の目安とバックアップ ---------- */
+function updateStorageInfo(){
+  var el = $("storageInfo"); if (!el || locked) return;
+  var bytes = 0;
+  try{ bytes = (localStorage.getItem(STORAGE_KEY) || "").length * 2; }catch(e){}
+  var kb = Math.max(1, Math.round(bytes / 1024));
+  el.textContent = "保存の目安：約 " + kb + " KB（カード " + state.cards.length + " 枚）／ 端末の上限は約 5 MB です";
+  if (bytes > 4 * 1024 * 1024) el.textContent += "。上限に近いので、バックアップして古いカードを整理してください。";
+}
+function exportBackup(){
+  var payload = {
+    app: "photo-card-kit", version: VERSION, exportedAt: new Date().toISOString(),
+    state: { settings: state.settings, cards: state.cards }
+  };
+  var blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
+  var a = document.createElement("a");
+  var d = new Date();
+  a.href = URL.createObjectURL(blob);
+  a.download = "写真絵カード_バックアップ_" + d.getFullYear() +
+    ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2) + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  toast("バックアップを書き出しました（ロックの暗証番号は含まれません）。");
+}
+function importBackup(file){
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var data = JSON.parse(String(reader.result || ""));
+      if (!data || data.app !== "photo-card-kit" || !data.state) throw new Error("bad");
+      var restored = migrate(data.state);
+      if (!confirm("バックアップのカード " + restored.cards.length + " 枚を読み込みます。今のカード " +
+          state.cards.length + " 枚は置き換わります。よろしいですか？")) return;
+      commit(function(s){
+        s.settings = restored.settings; s.cards = restored.cards;
+      });
+      editingId = null; $("editor").hidden = true;
+      applyColors(); render();
+      toast("バックアップを読み込みました。");
+    }catch(e){ toast("バックアップファイルを読み込めませんでした。"); }
+  };
+  reader.readAsText(file);
 }
 
 /* ---------- 簡易ロック（平文保存なし） ---------- */
@@ -923,8 +1040,14 @@ function init(){
     var v = Number(this.value);
     commit(function(s){ s.settings.printPerPage = v; });
   });
+  $("printLightChk").addEventListener("change", function(){
+    var v = this.checked;
+    commit(function(s){ s.settings.printLight = v; });
+  });
   $("printBtn").addEventListener("click", function(){
     if (!state.cards.length){ toast("印刷するカードがありません。"); return; }
+    var unnamed = state.cards.filter(function(c){ return !c.hiragana && !c.kanji; }).length;
+    if (unnamed && !confirm("名前が入っていないカードが " + unnamed + " 枚あります。そのまま印刷しますか？")) return;
     buildPrintArea();
     window.print();
   });
@@ -990,9 +1113,27 @@ function init(){
       wipeAll("初期化しました。見本カードだけの状態に戻りました。");
   });
   $("wipeBtn").addEventListener("click", function(){
-    if (confirm("カード・写真・色の設定・ロックを全部消します。元に戻せません。よろしいですか？") &&
-        confirm("本当に全部消しますか？"))
+    if (confirm("カード全 " + state.cards.length + " 枚・写真・色の設定・ロックを全部消します。元に戻せません。先にバックアップの書き出しをおすすめします。よろしいですか？（1/2）") &&
+        confirm("本当に全部消しますか？（2/2）"))
       wipeAll();
+  });
+
+  $("exportBtn").addEventListener("click", exportBackup);
+  $("importBtn").addEventListener("click", function(){ $("importInput").click(); });
+  $("importInput").addEventListener("change", function(){
+    var f = this.files && this.files[0]; this.value = "";
+    if (f) importBackup(f);
+  });
+  $("undoBtn").addEventListener("click", function(){
+    if (!lastDeleted) return;
+    var item = lastDeleted; lastDeleted = null;
+    $("undoBar").hidden = true; clearTimeout(undoTimer);
+    commit(function(s){
+      var at = Math.min(item.index, s.cards.length);
+      s.cards.splice(at, 0, item.card);
+    });
+    render();
+    toast("カードを元に戻しました。");
   });
 
   bindEditor();
